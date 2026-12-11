@@ -1,0 +1,10 @@
+# Phân tích (chạy local hoặc Kaggle)
+pandas>=2.0
+numpy
+scipy
+scikit-learn
+matplotlib
+seaborn
+jupyter
+# Chỉ notebook 01 (đo trên Colab GPU) cần thêm:
+# codecarbon transformers torch pynvml
