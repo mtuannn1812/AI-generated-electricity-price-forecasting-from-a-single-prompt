@@ -1,6 +1,7 @@
 # Mô tả dữ liệu (data card): `Dataset_raw.csv`
 
 Dataset của **bước thu thập**: chưa làm sạch, chưa tạo đặc trưng.
+Các bước sau: tiền xử lý `notebooks/tien_xu_ly.ipynb` → `data/processed/prep/`; EDA `notebooks/eda.ipynb`.
 
 | Chỉ số | Giá trị |
 |---|---|
@@ -101,7 +102,7 @@ Tóm tắt nguồn gốc: 6 cột tự đo · 8 cột điều kiện đo · 2 c�
 
 1. **Lần lặp không độc lập**: 1.023 dòng là 93 cấu hình, không phải 1.023 quan sát độc lập.
 2. **12 mô hình nhỏ, 1 loại GPU**: không đại diện hệ thống thương mại; số tuyệt đối không so trực tiếp với bài báo (A100, mô hình khác).
-3. **CodeCarbon tính cả lúc khởi động/dừng bộ đo**: `gpu_kwh` cao hơn `gpu_kwh_nvml` trung bình 1,18 lần, lệch nhiều hơn ở lần đo ngắn.
+3. **CodeCarbon cao hơn NVML**: `gpu_kwh` cao hơn `gpu_kwh_nvml` trung bình 1,18 lần (trung vị 1,16). Lệch nhiều hơn khi **GPU chạy dưới tải** (công suất < 90 W: t5-small; distilgpt2 và gpt2 ở batch 1), không phải do lần đo ngắn (`notebooks/eda.ipynb` mục 7.1). Các cấu hình này có thể bị đo cao hơn khoảng 3–10% so với phần còn lại.
 4. **Điện CPU và RAM là ước lượng**, không phải số đo trực tiếp.
 5. **151 lần đo dưới 2 giây** (13 cấu hình): nhiễu hơn một chút (2,7% so với 1,7%).
 6. **Input tổng hợp** (văn bản mẫu lặp lại, ảnh ngẫu nhiên): điện phụ thuộc kích thước input, không phụ thuộc nội dung, nhưng cần nêu rõ.

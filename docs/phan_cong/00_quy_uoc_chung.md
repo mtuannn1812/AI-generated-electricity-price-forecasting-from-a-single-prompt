@@ -1,5 +1,7 @@
 # Quy ước chung (cả nhóm đọc trước)
 
+> Tài liệu của **giai đoạn thu thập** (10/11/2026), giữ lại để lưu cách chia việc. Đường dẫn trong thư mục này là bản kế hoạch lúc đó. Project hiện dùng: `data/raw/runs.csv`, `data/reference/`, `data/processed/Dataset_raw.csv` (thay cho `final/dataset_final.csv`) và `docs/mo_ta_du_lieu.md` (thay cho `DATA_CARD.md`).
+
 Đồ án: đo điện năng suy luận của mô hình AI, ghép với số liệu bài báo và giá điện Việt Nam.
 Hạn: nộp dataset trong 1 ngày.
 
