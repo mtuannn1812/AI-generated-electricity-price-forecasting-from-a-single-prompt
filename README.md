@@ -11,36 +11,50 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 | Bước | Notebook | Vào | Ra | Trạng thái |
 |---|---|---|---|---|
 | 0. Đo | `notebooks/01_do_dien_colab.ipynb` (chỉ chạy trên Colab GPU) | | `data/raw/runs.csv` | Xong |
-| 1. Thu thập và ghép | `notebooks/02_thu_thap_va_ghep.ipynb` | `data/raw/`, `data/reference/` | `data/processed/Dataset_raw.csv` (1.023 × 17) | Xong |
-| 2. Tiền xử lý (Bài 2) | `notebooks/tien_xu_ly.ipynb` | `Dataset_raw.csv` | `data/processed/prep/` | Xong |
-| 3. EDA (Bài 4) | `notebooks/eda.ipynb` | `data/processed/prep/` | `reports/figures/eda_01–07` | Xong |
-| 4. Dự đoán (Bài 5) | | `prep/X.csv`, `y.csv`, `groups.csv` | | Chưa làm |
-| 5. Dashboard Power BI (Bài 3) | | `prep/dataset_clean.csv`, `dataset_by_config.csv` | | Chưa làm |
+| 1. Thu thập và ghép | `notebooks/02_thu_thap_va_ghep.ipynb` | `data/raw/`, `data/reference/` | `data/raw/Dataset_raw.csv` (1.023 × 17) | Xong |
+| 2. Tiền xử lý (Bài 2) | `notebooks/03_tien_xu_ly.ipynb` | `Dataset_raw.csv` | `data/processed/` | Xong |
+| 3. EDA (Bài 4) | `notebooks/04_eda.ipynb` | `data/processed/` | `reports/figures/eda_01–07` | Xong |
+| 4. Dự đoán (Bài 5) | | `data/processed/X.csv`, `y.csv`, `groups.csv` | | Chưa làm |
+| 5. Dashboard Power BI (Bài 3) | | `data/processed/dataset_clean.csv`, `dataset_by_config.csv` | | Chưa làm |
 | 6. Báo cáo cuối | | | | Chưa làm |
 
 ## Cấu trúc thư mục
 
 ```
+├── README.md                    file này
+├── requirements.txt
 ├── data/
-│   ├── raw/runs.csv                 số đo gốc (không sửa)
-│   ├── reference/                   bảng 2 của Luccioni, giá điện EVN, hệ số phát thải (không sửa)
-│   ├── processed/Dataset_raw.csv    dataset bước thu thập
-│   ├── processed/prep/              kết quả tiền xử lý: dataset_clean, dataset_by_config, X, y, groups
-│   └── legacy/                      bản cũ, chỉ để tra cứu
-├── notebooks/                       01 → 02 → tien_xu_ly → eda
-├── reports/figures/                 hình của EDA (legacy/: hình cũ)
+│   ├── raw/                     DỮ LIỆU THÔ (chưa làm sạch)
+│   │   ├── runs.csv             số đo gốc từ Colab, 1.023 × 16. Không sửa tay
+│   │   └── Dataset_raw.csv      runs.csv + cột ghép từ bài báo, 1.023 × 17 (do notebook 02 tạo)
+│   ├── reference/               SỐ LIỆU TRA CỨU BÊN NGOÀI. Không sửa tay
+│   │   ├── luccioni_table2.csv  Bảng 2 của Luccioni và cộng sự (2024)
+│   │   └── constants.csv        giá điện EVN, hệ số phát thải lưới điện Việt Nam
+│   └── processed/               DỮ LIỆU ĐÃ XỬ LÝ (do notebook 03 tạo)
+│       ├── dataset_clean.csv    1.019 lần đo sau làm sạch, 34 cột → EDA, dashboard
+│       ├── dataset_by_config.csv  93 cấu hình (gộp các lần lặp) → kiểm định, dashboard
+│       ├── X.csv, y.csv         9 đặc trưng và biến mục tiêu → Bài 5
+│       └── groups.csv           tên mô hình của từng dòng → chia nhóm khi đánh giá ở Bài 5
+├── notebooks/                   chạy theo thứ tự số
+│   ├── 01_do_dien_colab.ipynb   đo điện trên Colab GPU          → data/raw/runs.csv
+│   ├── 02_thu_thap_va_ghep.ipynb  ghép số đo với bài báo        → data/raw/Dataset_raw.csv
+│   ├── 03_tien_xu_ly.ipynb      tiền xử lý (Bài 2)              → data/processed/
+│   └── 04_eda.ipynb             EDA (Bài 4)                     → reports/figures/
+├── reports/figures/             hình của EDA (eda_01–07)
 ├── docs/
-│   ├── mo_ta_du_lieu.md             data card: 17 cột, cách đo, kiểm tra chất lượng, hạn chế
-│   ├── ke_hoach_phan_tich.md        kế hoạch và kết quả từng bước Bài 2 → 4 → 5 → 3
-│   ├── lich_su_va_quyet_dinh.md     dòng thời gian, quyết định và phương án đã bỏ
-│   └── phan_cong/                   chia việc giai đoạn thu thập
-├── PowerBI_Phoi_mau_va_Dashboard_chuyen_nghiep.md
-└── requirements.txt
+│   ├── mo_ta_du_lieu.md         data card: 17 cột, cách đo, kiểm tra chất lượng, hạn chế
+│   ├── ke_hoach_phan_tich.md    kế hoạch và kết quả từng bước Bài 2 → 4 → 5 → 3
+│   ├── lich_su_va_quyet_dinh.md dòng thời gian, quyết định và phương án đã bỏ
+│   ├── huong_dan_powerbi.md     phối màu và dựng dashboard Power BI
+│   └── phan_cong/               chia việc 3 thành viên ở giai đoạn thu thập
+└── archive/                     BẢN CŨ, KHÔNG DÙNG NỮA (chỉ để tra cứu, xem archive/README.md)
 ```
+
+Quy ước: `raw/` là dữ liệu chưa làm sạch, `processed/` là dữ liệu do code làm sạch và biến đổi, `reference/` là số liệu lấy từ nguồn ngoài. `data/raw/Dataset_raw.csv` và mọi file trong `data/processed/` đều tạo lại được bằng cách chạy notebook.
 
 ## Kết quả EDA chính
 
-Chi tiết và bảng tổng kết: `notebooks/eda.ipynb` mục 10.
+Chi tiết và bảng tổng kết: `notebooks/04_eda.ipynb` mục 10.
 
 - 5 task chia thành **2 nhóm**: task sinh nội dung (text generation, summarization) tốn điện gấp 22–39 lần task không sinh (ANOVA η² = 0,716 trên 93 cấu hình).
 - Batch 1 → 8 giảm điện trung vị 6,1 lần ở task sinh nội dung, nhưng chỉ 1,6 lần ở task không sinh.
@@ -49,7 +63,7 @@ Chi tiết và bảng tổng kết: `notebooks/eda.ipynb` mục 10.
 
 ## Quy tắc
 
-1. Không sửa `data/raw/` và `data/reference/`. Mọi biến đổi làm bằng code, ghi ra file mới.
+1. Không sửa tay `data/raw/runs.csv` và `data/reference/`. `Dataset_raw.csv` và mọi file trong `data/processed/` chỉ được tạo lại bằng notebook.
 2. Giữ nguyên tên 5 task (khoá ghép): `text classification`, `question answering`, `image classification`, `text generation`, `summarization`.
 3. 11 lần lặp không độc lập: kiểm định trên 93 cấu hình; mô hình đánh giá bằng `GroupKFold` và `LeaveOneGroupOut` theo `model`, không chia ngẫu nhiên theo dòng.
 4. Mục tiêu: `log10(wh_per_query)`, với `wh_per_query = kwh × 1000 / n_queries`.
@@ -60,8 +74,8 @@ Chi tiết và bảng tổng kết: `notebooks/eda.ipynb` mục 10.
 ```bash
 pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute --inplace notebooks/02_thu_thap_va_ghep.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/tien_xu_ly.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_tien_xu_ly.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/04_eda.ipynb
 ```
 
 `01_do_dien_colab.ipynb` cần Colab có GPU (`codecarbon`, `transformers`, `torch`, `pynvml`); không cần chạy lại vì số đo đã có trong `data/raw/runs.csv`.

@@ -1,7 +1,7 @@
 # Kế hoạch phân tích (Bài 2 → 4 → 5 → 3)
 
-Luồng dữ liệu: `data/processed/Dataset_raw.csv` → `notebooks/tien_xu_ly.ipynb` → `data/processed/prep/` → `notebooks/eda.ipynb` (Bài 4) → Bài 5 → dashboard (Bài 3).
-Số liệu ở mục 1–2 lấy từ output của `tien_xu_ly.ipynb` và `eda.ipynb` (16/12/2026). Mục 3 là kết quả chạy thử ngày 11/12/2026.
+Luồng dữ liệu: `data/raw/Dataset_raw.csv` → `notebooks/03_tien_xu_ly.ipynb` → `data/processed/` → `notebooks/04_eda.ipynb` (Bài 4) → Bài 5 → dashboard (Bài 3).
+Số liệu ở mục 1–2 lấy từ output của `03_tien_xu_ly.ipynb` và `04_eda.ipynb` (16/12/2026). Mục 3 là kết quả chạy thử ngày 11/12/2026.
 
 ---
 
@@ -12,12 +12,12 @@ Số liệu ở mục 1–2 lấy từ output của `tien_xu_ly.ipynb` và `eda.
 | Câu hỏi | Biết task, kích thước mô hình, cấu hình chạy → một truy vấn tốn bao nhiêu Wh? Yếu tố nào quyết định nhiều nhất? | Data → Insight → Decision (Bài 5): ước tính chi phí, chọn cấu hình tiết kiệm trước khi triển khai |
 | Loại bài toán | Hồi quy | Mục tiêu là số liên tục |
 | Mục tiêu `y` | `log10(wh_per_query)` | Giá trị gốc trải 1.640 lần, lệch phải (skew 2,89); sau log gần đối xứng (−0,12) |
-| Đầu vào `X` | 9 cột: one-hot `task` (5), `log10_params`, `log2_batch`, `input_len`, `output_len` (`prep/X.csv`) | Đều biết **trước** khi chạy |
+| Đầu vào `X` | 9 cột: one-hot `task` (5), `log10_params`, `log2_batch`, `input_len`, `output_len` (`data/processed/X.csv`) | Đều biết **trước** khi chạy |
 | Không dùng | cột đo sau khi chạy (`seconds`, `kwh`, `gpu_kwh`, `cpu_kwh`, `ram_kwh`, `gpu_kwh_nvml`, `n_queries`, `co2_g`, `vnd_per_1000q`); `device`, `timestamp`, `run_id`; `model`, `luccioni_kwh_per_1000q` (trùng thông tin) | Rò rỉ đáp án / không mang thông tin |
 
 ---
 
-## 1. Bài 2 · Tiền xử lý → `notebooks/tien_xu_ly.ipynb` (xong)
+## 1. Bài 2 · Tiền xử lý → `notebooks/03_tien_xu_ly.ipynb` (xong)
 
 | Việc (theo slide) | Đã làm |
 |---|---|
@@ -40,7 +40,7 @@ df["flag_short"]   = df["seconds"] < 2                              # 151 dòng,
 df["keep"]         = ~df["flag_outlier"]                            # 1.019 dòng, đủ 93 cấu hình
 ```
 
-**File xuất ra** (`data/processed/prep/`):
+**File xuất ra** (`data/processed/`):
 
 | File | Kích thước | Dùng cho |
 |---|---|---|
@@ -51,7 +51,7 @@ df["keep"]         = ~df["flag_outlier"]                            # 1.019 dòn
 
 ---
 
-## 2. Bài 4 · EDA → `notebooks/eda.ipynb` (xong)
+## 2. Bài 4 · EDA → `notebooks/04_eda.ipynb` (xong)
 
 Mô tả và vẽ trên 1.019 lần đo; **kiểm định và tương quan trên 93 cấu hình** (11 lần lặp không độc lập). Hình: `reports/figures/eda_01–07`.
 
@@ -67,7 +67,7 @@ Mô tả và vẽ trên 1.019 lần đo; **kiểm định và tương quan trên
 | 8. So với Luccioni | Bảng thứ hạng | Spearman 0,80; hai cặp đổi chỗ đều không khác biệt có ý nghĩa; số tuyệt đối thấp hơn 6–36 lần |
 | 9. VND và CO2 | Quy cho 1 triệu truy vấn | ~242 VND (không sinh) so với 6.596–7.780 VND (sinh); đắt nhất gấp 1.474 lần rẻ nhất |
 
-Bảng tổng kết đầy đủ và hệ quả cho Bài 5: `eda.ipynb` mục 10.
+Bảng tổng kết đầy đủ và hệ quả cho Bài 5: `04_eda.ipynb` mục 10.
 
 ---
 
@@ -104,7 +104,7 @@ Nhóm phải chạy lại trong notebook của mình; số có thể hơi khác.
 
 ## 4. Bài 3 · Dashboard (Power BI)
 
-Hướng dẫn kỹ thuật: `PowerBI_Phoi_mau_va_Dashboard_chuyen_nghiep.md` ở gốc project.
+Hướng dẫn kỹ thuật: `docs/huong_dan_powerbi.md`.
 
 | Thành phần | Nội dung đề xuất |
 |---|---|
@@ -113,7 +113,7 @@ Hướng dẫn kỹ thuật: `PowerBI_Phoi_mau_va_Dashboard_chuyen_nghiep.md` �
 | Key Result (ví dụ) | Chuyển batch 1 → batch 8 giảm điện trung vị 6,1 lần ở task sinh nội dung (EDA mục 6.3) |
 
 Trang gợi ý: (1) Tổng quan KPI theo task · (2) Ảnh hưởng batch và độ dài output · (3) So với Luccioni · (4) Chi tiết từng mô hình.
-Dữ liệu nạp vào Power BI: `data/processed/prep/dataset_clean.csv` (đã lọc; có `wh_per_query`, `vnd_per_1000q`, `co2_g_per_1000q`) và `dataset_by_config.csv` cho trang theo cấu hình. Không nạp file thô.
+Dữ liệu nạp vào Power BI: `data/processed/dataset_clean.csv` (đã lọc; có `wh_per_query`, `vnd_per_1000q`, `co2_g_per_1000q`) và `dataset_by_config.csv` cho trang theo cấu hình. Không nạp file thô.
 
 ---
 

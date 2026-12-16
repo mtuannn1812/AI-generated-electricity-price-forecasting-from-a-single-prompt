@@ -22,8 +22,9 @@ Ghi lại những gì đã làm, vì sao, và các phương án đã bỏ. Giờ
 | 10/11 22:11 | Báo cáo PDF bước thu thập (7 trang) | `bao_cao_thu_thap_du_lieu.pdf` (không có trong project, xem mục 4) |
 | 11/12 | Sắp xếp tài liệu dự án | File này, `docs/` |
 | 11/12 | Tiền xử lý + trực quan hoá trong một notebook | `03_tien_xu_ly_eda.ipynb` (đã thay, xem mục 5) |
-| 16/12 | Tách tiền xử lý thành notebook riêng: bỏ cột chỉ báo `is_image`/`is_generative`, chứng minh rò rỉ bằng dữ liệu, bỏ 4 lần đo ngoại lệ, xuất X/y/groups | `notebooks/tien_xu_ly.ipynb`, `data/processed/prep/` |
-| 16/12 | EDA (Bài 4): kiểm định trên 93 cấu hình, tỉ số cặp cấu hình, so với Luccioni, quy ra VND/CO2 | `notebooks/eda.ipynb`, `reports/figures/eda_01–07` |
+| 16/12 | Tách tiền xử lý thành notebook riêng: bỏ cột chỉ báo `is_image`/`is_generative`, chứng minh rò rỉ bằng dữ liệu, bỏ 4 lần đo ngoại lệ, xuất X/y/groups | `notebooks/03_tien_xu_ly.ipynb`, `data/processed/` |
+| 16/12 | EDA (Bài 4): kiểm định trên 93 cấu hình, tỉ số cặp cấu hình, so với Luccioni, quy ra VND/CO2 | `notebooks/04_eda.ipynb`, `reports/figures/eda_01–07` |
+| 16/12 | Sắp xếp lại repo: `raw/` = dữ liệu thô (`runs.csv`, `Dataset_raw.csv`), `processed/` = dữ liệu đã xử lý; đánh số notebook 01–04; gộp các thư mục `legacy/` vào `archive/` | `README.md` |
 
 ---
 
@@ -73,13 +74,13 @@ Ghi lại những gì đã làm, vì sao, và các phương án đã bỏ. Giờ
 
 ---
 
-## 5. Thư mục `legacy/`
+## 5. Thư mục `archive/` (bản cũ, không dùng nữa)
 
 | File | Là gì | Vì sao không dùng |
 |---|---|---|
-| `data/legacy/Dataset_Nhom_24cot_flag_cu.csv` | Dataset đầy đủ + cột tính toán + flag theo quy tắc 3×MAD | Quy tắc flag cũ; trộn bước thu thập với tiền xử lý |
-| `data/legacy/dataset_final_chay_thu_93dong.csv` | Kết quả lượt chạy thử 93 dòng | Chỉ để tham khảo lượt thử |
-| `notebooks/legacy/finallll_ghep_va_flag_cu.ipynb` | Notebook ghép + flag của nhóm (đường dẫn Kaggle) | Thay bằng `02_thu_thap_va_ghep.ipynb`; flag chuyển sang bước tiền xử lý |
-| `data/legacy/dataset_clean_notebook03.csv`, `data/legacy/dataset_by_config_notebook03.csv` | Kết quả của notebook 03 cũ (1.023 dòng, có `is_image`/`is_generative`) | Thay bằng `data/processed/prep/` |
-| `reports/figures/legacy/01–06` | Hình của notebook 03 cũ | Thay bằng `reports/figures/eda_01–07` |
-| `notebooks/03_tien_xu_ly_eda.ipynb` | Notebook 03 cũ, đã xoá (còn trong lịch sử git) | Thay bằng `tien_xu_ly.ipynb` + `eda.ipynb` |
+| `archive/data/Dataset_Nhom_24cot_flag_cu.csv` | Dataset đầy đủ + cột tính toán + flag theo quy tắc 3×MAD | Quy tắc flag cũ; trộn bước thu thập với tiền xử lý |
+| `archive/data/dataset_final_chay_thu_93dong.csv` | Kết quả lượt chạy thử 93 dòng | Chỉ để tham khảo lượt thử |
+| `archive/notebooks/finallll_ghep_va_flag_cu.ipynb` | Notebook ghép + flag của nhóm (đường dẫn Kaggle) | Thay bằng `02_thu_thap_va_ghep.ipynb`; flag chuyển sang bước tiền xử lý |
+| `archive/data/dataset_clean_cu.csv`, `archive/data/dataset_by_config_cu.csv` | Kết quả của notebook cũ `03_tien_xu_ly_eda.ipynb` (1.023 dòng, có `is_image`/`is_generative`) | Thay bằng `data/processed/` |
+| `archive/figures/01–06` | Hình của notebook cũ `03_tien_xu_ly_eda.ipynb` | Thay bằng `reports/figures/eda_01–07` |
+| `notebooks/03_tien_xu_ly_eda.ipynb` | Notebook cũ gộp tiền xử lý + trực quan hoá, đã xoá (còn trong lịch sử git) | Thay bằng `03_tien_xu_ly.ipynb` + `04_eda.ipynb` |
