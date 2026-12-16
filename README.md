@@ -43,7 +43,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 │   └── 05_du_doan.ipynb         dự đoán (Bài 5)                 → models/, reports/
 ├── models/                      mô hình dự đoán cuối (đa thức bậc 2) + vùng áp dụng (.json)
 ├── reports/
-│   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–04)
+│   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–07)
 │   └── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
 ├── docs/
 │   ├── mo_ta_du_lieu.md         data card: 17 cột, cách đo, kiểm tra chất lượng, hạn chế
@@ -74,6 +74,8 @@ Chi tiết: `notebooks/05_du_doan.ipynb` mục 9. Mô hình chính: hồi quy đ
 | Cấu hình mới của mô hình AI đã đo | 0,992 | 11% |
 | **Mô hình AI mới, đo trước 1 cấu hình** | **0,990** | **12%** |
 | Mô hình AI mới, không đo gì | 0,933 | 51% |
+
+Mục 6.2 của notebook có confusion matrix theo 4 mức điện (đa thức bậc 2 đúng mức 96% ở tình huống "mô hình AI mới, đo trước 1 cấu hình"), residual plot và heatmap sai số theo task (`reports/figures/model_05–07`).
 
 Chỉ dùng trong vùng dữ liệu đã đo (5 task, khoảng số tham số và độ dài đã đo của từng task, GPU T4); không ngoại suy sang LLM lớn hay GPU khác.
 

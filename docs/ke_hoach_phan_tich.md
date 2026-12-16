@@ -104,7 +104,8 @@ Những điểm rút ra:
 1. **Một lần đo đổi được tất cả:** sai trung vị giảm từ 51% (không đo) xuống 12% (đo 1 cấu hình). Đề xuất: đo 1 cấu hình của mô hình mới rồi dùng mô hình để chọn batch và độ dài.
 2. **Không ngoại suy:** ra ngoài vùng dữ liệu (ví dụ LLM 7 tỷ tham số), ba mô hình mâu thuẫn nhau; đa thức bậc 2 còn đoán mô hình lớn hơn *ít* tốn điện hơn. Hàm dự đoán cảnh báo khi đầu vào nằm ngoài vùng đã đo.
 3. **Chia ngẫu nhiên theo dòng cho kết quả ảo** (R² 0,9974). Chỉ nhìn cách A thì không phân biệt được bậc 2, 3, 4 và sẽ chọn nhầm bậc cao.
-4. Lượt chạy thử ngày 11/12 (X dùng `params_million`, `batch_size` dạng gốc) cho bậc 2 bỏ-một-mô-hình chỉ 0,508; lấy log đầu vào nâng lên 0,933.
+4. **Trực quan hoá đánh giá** (mục 6.2, `model_05–07`). Đây là bài toán hồi quy nên confusion matrix được tính trên 4 mức điện theo bậc 10 (< 0,0001; 0,0001–0,001; 0,001–0,01; ≥ 0,01 Wh/truy vấn). Đa thức bậc 2 đoán đúng mức ở 95% / 96% / 83% số dự đoán (cách A / B / C). Mọi lần sai mức đều rơi vào mức kề bên. Residual trung bình gần 0 ở cả 3 cách; ở cách B 100% dự đoán nằm trong khoảng ×2. Riêng ở text classification và question answering, random forest tốt hơn (sai ở cách B 5% và 4%, so với 16% và 17%), nhưng ở ảnh và hai task sinh nội dung thì kém hơn hẳn.
+5. Lượt chạy thử ngày 11/12 (X dùng `params_million`, `batch_size` dạng gốc) cho bậc 2 bỏ-một-mô-hình chỉ 0,508; lấy log đầu vào nâng lên 0,933.
 
 ---
 
