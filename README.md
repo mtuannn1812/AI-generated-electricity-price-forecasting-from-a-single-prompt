@@ -14,7 +14,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 | 1. Thu thập và ghép | `notebooks/02_thu_thap_va_ghep.ipynb` | `data/raw/`, `data/reference/` | `data/raw/Dataset_raw.csv` (1.023 × 17) | Xong |
 | 2. Tiền xử lý (Bài 2) | `notebooks/03_tien_xu_ly.ipynb` | `Dataset_raw.csv` | `data/processed/` | Xong |
 | 3. EDA (Bài 4) | `notebooks/04_eda.ipynb` | `data/processed/` | `reports/figures/eda_01–07` | Xong |
-| 4. Dự đoán (Bài 5) | | `data/processed/X.csv`, `y.csv`, `groups.csv` | | Chưa làm |
+| 4. Dự đoán (Bài 5) | `notebooks/05_du_doan.ipynb` | `data/processed/X.csv`, `y.csv`, `groups.csv` | `models/poly2_log10_wh.joblib`, `reports/ket_qua_mo_hinh.csv` | Xong |
 | 5. Dashboard Power BI (Bài 3) | | `data/processed/dataset_clean.csv`, `dataset_by_config.csv` | | Chưa làm |
 | 6. Báo cáo cuối | | | | Chưa làm |
 
@@ -39,8 +39,12 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 │   ├── 01_do_dien_colab.ipynb   đo điện trên Colab GPU          → data/raw/runs.csv
 │   ├── 02_thu_thap_va_ghep.ipynb  ghép số đo với bài báo        → data/raw/Dataset_raw.csv
 │   ├── 03_tien_xu_ly.ipynb      tiền xử lý (Bài 2)              → data/processed/
-│   └── 04_eda.ipynb             EDA (Bài 4)                     → reports/figures/
-├── reports/figures/             hình của EDA (eda_01–07)
+│   ├── 04_eda.ipynb             EDA (Bài 4)                     → reports/figures/
+│   └── 05_du_doan.ipynb         dự đoán (Bài 5)                 → models/, reports/
+├── models/                      mô hình dự đoán cuối (đa thức bậc 2) + vùng áp dụng (.json)
+├── reports/
+│   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–04)
+│   └── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
 ├── docs/
 │   ├── mo_ta_du_lieu.md         data card: 17 cột, cách đo, kiểm tra chất lượng, hạn chế
 │   ├── ke_hoach_phan_tich.md    kế hoạch và kết quả từng bước Bài 2 → 4 → 5 → 3
@@ -61,6 +65,18 @@ Chi tiết và bảng tổng kết: `notebooks/04_eda.ipynb` mục 10.
 - Điện gần tỉ lệ thuận với số token output: output dài gấp 5 lần thì điện tăng 4,75 lần.
 - Chi phí điện cho 1 triệu truy vấn trên T4: khoảng 242 VND (task không sinh) so với 6.596–7.780 VND (task sinh), trung vị theo cấu hình.
 
+## Kết quả dự đoán (Bài 5)
+
+Chi tiết: `notebooks/05_du_doan.ipynb` mục 9. Mô hình chính: hồi quy đa thức bậc 2 trên `log10(wh_per_query)`; baseline: hồi quy tuyến tính bội.
+
+| Tình huống dùng | R² | Sai trung vị |
+|---|---|---|
+| Cấu hình mới của mô hình AI đã đo | 0,992 | 11% |
+| **Mô hình AI mới, đo trước 1 cấu hình** | **0,990** | **12%** |
+| Mô hình AI mới, không đo gì | 0,933 | 51% |
+
+Chỉ dùng trong vùng dữ liệu đã đo (5 task, khoảng số tham số và độ dài đã đo của từng task, GPU T4); không ngoại suy sang LLM lớn hay GPU khác.
+
 ## Quy tắc
 
 1. Không sửa tay `data/raw/runs.csv` và `data/reference/`. `Dataset_raw.csv` và mọi file trong `data/processed/` chỉ được tạo lại bằng notebook.
@@ -76,6 +92,7 @@ pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute --inplace notebooks/02_thu_thap_va_ghep.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/03_tien_xu_ly.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/04_eda.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/05_du_doan.ipynb
 ```
 
 `01_do_dien_colab.ipynb` cần Colab có GPU (`codecarbon`, `transformers`, `torch`, `pynvml`); không cần chạy lại vì số đo đã có trong `data/raw/runs.csv`.

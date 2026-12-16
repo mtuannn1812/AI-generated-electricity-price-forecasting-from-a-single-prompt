@@ -1,7 +1,7 @@
 # Kế hoạch phân tích (Bài 2 → 4 → 5 → 3)
 
 Luồng dữ liệu: `data/raw/Dataset_raw.csv` → `notebooks/03_tien_xu_ly.ipynb` → `data/processed/` → `notebooks/04_eda.ipynb` (Bài 4) → Bài 5 → dashboard (Bài 3).
-Số liệu ở mục 1–2 lấy từ output của `03_tien_xu_ly.ipynb` và `04_eda.ipynb` (16/12/2026). Mục 3 là kết quả chạy thử ngày 11/12/2026.
+Số liệu ở mục 1–3 lấy từ output của `03_tien_xu_ly.ipynb`, `04_eda.ipynb` và `05_du_doan.ipynb` (16/12/2026).
 
 ---
 
@@ -71,34 +71,40 @@ Bảng tổng kết đầy đủ và hệ quả cho Bài 5: `04_eda.ipynb` mục
 
 ---
 
-## 3. Bài 5 · Dự đoán
+## 3. Bài 5 · Dự đoán → `notebooks/05_du_doan.ipynb` (xong)
 
-**Các bước (theo slide):**
-1. Simple Linear Regression: `output_len` trên nhóm task sinh nội dung.
-2. Multivariable Linear Regression: toàn bộ X.
-3. Polynomial Regression bậc 1–4 trong `Pipeline(StandardScaler → PolynomialFeatures(include_bias=False) → LinearRegression)`.
-4. Đánh giá: MSE, R², distribution plot (thực tế vs dự đoán).
-5. Đánh giá ngoài mẫu theo **3 cách chia** (bảng dưới), chọn bậc bằng `GroupKFold`.
-6. Bàn về overfitting/underfitting từ chính kết quả.
-7. Train lại trên toàn bộ dữ liệu để ra mô hình cuối.
+**Cách chia train/test phải giống tình huống dùng thật** (11 lần lặp của một cấu hình không bao giờ nằm ở cả train lẫn test):
 
-**Kết quả chạy thử nhanh** (R² ngoài mẫu; one-hot `task` + 4 biến số; `random_state=0`):
+| Cách chia | Tình huống | Vai trò |
+|---|---|---|
+| A. GroupKFold(5) theo cấu hình | Mô hình AI đã đo kỹ, đoán thêm cấu hình mới | Mức lạc quan nhất |
+| **B. Bỏ-một-mô-hình + 1 cấu hình đo trước** | **Mô hình AI mới, đo trước 1 cấu hình rồi suy ra phần còn lại** | **Thước đo chính** |
+| C. Bỏ-một-mô-hình thuần (`LeaveOneGroupOut`) | Mô hình AI mới, không đo gì | Mức khó nhất |
 
-| Mục tiêu | Bậc | Ngẫu nhiên 70/30 | GroupKFold(5) theo cấu hình | Bỏ một mô hình |
-|---|---|---|---|---|
-| `wh` gốc | 1 | 0,432 | 0,383 | 0,082 |
-| `wh` gốc | 2 | 0,867 | 0,813 | 0,097 |
-| `wh` gốc | 3 | 0,945 | 0,896 | −1,261 |
-| `log10(wh)` | 1 | 0,841 | 0,835 | 0,739 |
-| `log10(wh)` | 2 | 0,962 | 0,948 | 0,508 |
-| `log10(wh)` | 3 | 0,995 | 0,984 | 0,962 |
+Cách B: 12 vòng (mỗi vòng giấu một mô hình AI), trong mỗi vòng lần lượt cho từng cấu hình của mô hình bị giấu làm cấu hình đo trước → 93 lần fit, không phụ thuộc may rủi.
 
-Ba điều rút ra:
-1. **Log mục tiêu là bước quan trọng nhất** (bậc 1: 0,43 → 0,84).
-2. **Chia ngẫu nhiên cho kết quả đẹp giả**: 11 lần lặp của một cấu hình rơi vào cả train lẫn test. Cột giữa mới là con số chính.
-3. **Cột cuối dao động mạnh** theo bậc (0,96 ↔ 0,51 ↔ −1,26) vì chỉ có 12 mô hình → ví dụ overfitting có sẵn. Kết luận trung thực: dự đoán tốt cho cấu hình mới của mô hình đã đo; chưa đủ tin cậy cho mô hình hoàn toàn mới.
+| Bước (theo slide) | Kết quả |
+|---|---|
+| Hồi quy tuyến tính đơn (`output_len`, task sinh) | Đúng xu hướng (20 → 100 token: ×4,44) nhưng R² chỉ 0,269 |
+| Hồi quy tuyến tính bội (**baseline**) | R² trong mẫu 0,926; không có tương tác nên cách B sai trung vị 76% |
+| Hồi quy đa thức bậc 1–4 | **Bậc 2 tốt nhất ngoài mẫu**; bậc 1 thiếu khớp; bậc 3–4 quá khớp (bậc 4: 714 đặc trưng nhưng hạng ma trận 82) |
+| Đối chứng: random forest | Ngang bậc 2 ở cách A, thua rõ ở cách B (sai 60% so với 12%) vì cây không ngoại suy được |
 
-Nhóm phải chạy lại trong notebook của mình; số có thể hơi khác.
+**Mô hình chính: đa thức bậc 2** (`models/poly2_log10_wh.joblib`, kèm `poly2_log10_wh.json` ghi vùng áp dụng và hệ số khoảng sai số):
+
+| Cách chia | R² | Sai trung vị | 90% dự đoán sai dưới |
+|---|---|---|---|
+| A. Cấu hình mới | 0,992 | 11% | 31% |
+| **B. Mô hình mới, đo trước 1 cấu hình** | **0,990** | **12%** | **34%** |
+| C. Mô hình mới, không đo | 0,933 | 51% | 130% |
+
+Bảng đầy đủ: `reports/ket_qua_mo_hinh.csv`.
+
+Những điểm rút ra:
+1. **Một lần đo đổi được tất cả:** sai trung vị giảm từ 51% (không đo) xuống 12% (đo 1 cấu hình). Đề xuất: đo 1 cấu hình của mô hình mới rồi dùng mô hình để chọn batch và độ dài.
+2. **Không ngoại suy:** ra ngoài vùng dữ liệu (ví dụ LLM 7 tỷ tham số), ba mô hình mâu thuẫn nhau; đa thức bậc 2 còn đoán mô hình lớn hơn *ít* tốn điện hơn. Hàm dự đoán cảnh báo khi đầu vào nằm ngoài vùng đã đo.
+3. **Chia ngẫu nhiên theo dòng cho kết quả ảo** (R² 0,9974). Chỉ nhìn cách A thì không phân biệt được bậc 2, 3, 4 và sẽ chọn nhầm bậc cao.
+4. Lượt chạy thử ngày 11/12 (X dùng `params_million`, `batch_size` dạng gốc) cho bậc 2 bỏ-một-mô-hình chỉ 0,508; lấy log đầu vào nâng lên 0,933.
 
 ---
 

@@ -25,6 +25,7 @@ Ghi lại những gì đã làm, vì sao, và các phương án đã bỏ. Giờ
 | 16/12 | Tách tiền xử lý thành notebook riêng: bỏ cột chỉ báo `is_image`/`is_generative`, chứng minh rò rỉ bằng dữ liệu, bỏ 4 lần đo ngoại lệ, xuất X/y/groups | `notebooks/03_tien_xu_ly.ipynb`, `data/processed/` |
 | 16/12 | EDA (Bài 4): kiểm định trên 93 cấu hình, tỉ số cặp cấu hình, so với Luccioni, quy ra VND/CO2 | `notebooks/04_eda.ipynb`, `reports/figures/eda_01–07` |
 | 16/12 | Sắp xếp lại repo: `raw/` = dữ liệu thô (`runs.csv`, `Dataset_raw.csv`), `processed/` = dữ liệu đã xử lý; đánh số notebook 01–04; gộp các thư mục `legacy/` vào `archive/` | `README.md` |
+| 16/12 | Dự đoán (Bài 5): hồi quy đơn, bội, đa thức bậc 1–4, đối chứng random forest; ba cách chia; mô hình cuối đa thức bậc 2 | `notebooks/05_du_doan.ipynb`, `models/`, `reports/ket_qua_mo_hinh.csv` |
 
 ---
 
@@ -46,6 +47,10 @@ Ghi lại những gì đã làm, vì sao, và các phương án đã bỏ. Giờ
 | 12 | Kiểm định và tương quan ở EDA chạy trên 93 cấu hình | Lần lặp không độc lập; trên 1.019 dòng F phình 11,5 lần | Kiểm định trên từng lần đo |
 | 13 | So tác dụng một yếu tố bằng cặp cấu hình chỉ khác yếu tố đó | Mức của batch/output/input không trực giao giữa các task | So thô theo nhóm trên toàn bộ dữ liệu |
 | 14 | Chênh CodeCarbon/NVML giải thích bằng GPU chạy dưới tải | EDA mục 7.1: tỉ số theo công suất rõ hơn theo thời gian đo | Giả thuyết cũ: do lần đo ngắn |
+| 15 | Thước đo chính của Bài 5: bỏ-một-mô-hình + 1 cấu hình đo trước | Khớp cách dùng thật (đo 1 lần rồi suy ra phần còn lại); GroupKFold theo cấu hình quá lạc quan | Chỉ báo GroupKFold theo cấu hình |
+| 16 | Mô hình chính: đa thức bậc 2; baseline: hồi quy tuyến tính bội | Bậc 2 tốt nhất ngoài mẫu; bậc 3–4 quá khớp | Bậc 3 (tốt hơn chút ở cách A nhưng kém ở cách B, C) |
+| 17 | Random forest chỉ làm đối chứng | Không thắng bậc 2; không ngoại suy được; không nằm trong các bước Bài 5 của kế hoạch | Random forest làm mô hình chính |
+| 18 | Mô hình chỉ dùng trong vùng dữ liệu đã đo | Ngoài vùng, các mô hình mâu thuẫn nhau; không có số đo để kiểm chứng | Ngoại suy sang LLM lớn |
 
 ---
 

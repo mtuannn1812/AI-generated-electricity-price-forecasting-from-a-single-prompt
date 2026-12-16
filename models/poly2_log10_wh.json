@@ -1,0 +1,110 @@
+{
+  "features": [
+    "task_text_classification",
+    "task_question_answering",
+    "task_image_classification",
+    "task_text_generation",
+    "task_summarization",
+    "log10_params",
+    "log2_batch",
+    "input_len",
+    "output_len"
+  ],
+  "target": "log10_wh_per_query",
+  "degree": 2,
+  "gpu": "Tesla T4",
+  "domain": {
+    "image classification": {
+      "params": [
+        11.69,
+        86.57
+      ],
+      "batch": [
+        1,
+        32
+      ],
+      "input": [
+        0,
+        0
+      ],
+      "output": [
+        0,
+        0
+      ]
+    },
+    "question answering": {
+      "params": [
+        65.19,
+        124.06
+      ],
+      "batch": [
+        1,
+        32
+      ],
+      "input": [
+        32,
+        128
+      ],
+      "output": [
+        0,
+        0
+      ]
+    },
+    "summarization": {
+      "params": [
+        60.51,
+        305.51
+      ],
+      "batch": [
+        1,
+        8
+      ],
+      "input": [
+        32,
+        128
+      ],
+      "output": [
+        20,
+        100
+      ]
+    },
+    "text classification": {
+      "params": [
+        66.96,
+        109.48
+      ],
+      "batch": [
+        1,
+        32
+      ],
+      "input": [
+        32,
+        128
+      ],
+      "output": [
+        0,
+        0
+      ]
+    },
+    "text generation": {
+      "params": [
+        81.91,
+        354.82
+      ],
+      "batch": [
+        1,
+        8
+      ],
+      "input": [
+        32,
+        128
+      ],
+      "output": [
+        20,
+        100
+      ]
+    }
+  },
+  "factor_p90_one_shot": 1.3350473122382387,
+  "factor_p90_zero_shot": 2.2961610031399653
+}
