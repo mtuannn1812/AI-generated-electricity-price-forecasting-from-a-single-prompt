@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DS111 · Dashboard Điện năng & Chi phí Suy luận AI</title>
+<style>
+  :root {
+    --bg: #F5F7FA;
+    --surface: #FFFFFF;
+    --navy: #1F3A5F;
+    --navy-dark: #152945;
+    --navy-soft: #EBF1F8;
+    --ink: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --accent: #F18F01;
+    --good: #2E7D32;
+    --good-bg: #ECFDF3;
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --bad: #C62828;
+    --bad-bg: #FEF2F2;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Top Corporate Navy Header */
+  .topbar {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-bottom: 1px solid var(--navy-dark);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-inner {
+    max-width: 1440px; margin: 0 auto;
+    padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; min-height: 56px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--accent); color: #FFFFFF;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 13px; letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11.5px; color: #CBD5E1; }
+
+  .tabs {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent; color: #CBD5E1; border: none;
+    padding: 7px 10px; border-radius: 6px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.10); color: #FFFFFF; }
+  .tab-btn.active { background: #FFFFFF; color: var(--navy); }
+
+  /* Synced Slicer Strip */
+  .slicer-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .slicer-inner {
+    max-width: 1440px; margin: 0 auto;
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .slicers {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .slicer-item { display: flex; align-items: center; gap: 6px; }
+  .slicer-label { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  select.slicer-select {
+    background: var(--bg);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 10px; font-size: 12.5px; font-weight: 500;
+    color: var(--ink); cursor: pointer; font-family: inherit;
+  }
+  select.slicer-select:focus { outline: 2px solid #257de0; outline-offset: 1px; }
+  .slicer-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .status-pill {
+    font-size: 12px; font-weight: 600; color: var(--navy);
+    background: var(--navy-soft); padding: 4px 10px; border-radius: 999px;
+  }
+  .btn-reset {
+    background: #FFFFFF; border: 1px solid var(--border); color: var(--ink);
+    padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-reset:hover { background: var(--bg); border-color: #CBD5E1; }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1440px; margin: 0 auto;
+    padding: 16px 20px 32px;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px 15px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-top: 3px solid var(--navy);
+  }
+  .kpi-card.accent { border-top-color: var(--accent); }
+  .kpi-card.good { border-top-color: var(--good); }
+  .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .kpi-value {
+    font-size: 22px; font-weight: 700; color: var(--ink);
+    margin: 5px 0 3px; letter-spacing: -0.02em;
+  }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+  .badge-good { color: var(--good); font-weight: 700; }
+  .badge-warn { color: var(--warn); font-weight: 700; }
+  .badge-bad  { color: var(--bad); font-weight: 700; }
+
+  /* Visual Grid */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid-12 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid-sim { display: grid; grid-template-columns: 390px 1fr; gap: 16px; align-items: start; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px 17px;
+  }
+  .card-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; margin-bottom: 10px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 0; }
+  .card-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .chart-box { width: 100%; position: relative; }
+  .chart-box svg { display: block; width: 100%; height: auto; }
+
+  /* Legend */
+  .legend {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--muted); margin-top: 6px;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+
+  /* Tables */
+  .table-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .search-input {
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 10px; font-size: 12.5px; width: 260px; font-family: inherit;
+  }
+  .search-input:focus { outline: 2px solid #257de0; outline-offset: 1px; }
+  .table-wrap { overflow-x: auto; max-height: 470px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 11.8px; }
+  table.data-table th {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--navy-soft); color: var(--navy);
+    font-weight: 700; text-align: left; padding: 7px 7px;
+    border-bottom: 1px solid var(--border); cursor: pointer; white-space: nowrap;
+    user-select: none;
+  }
+  table.data-table th:hover { background: #DDE7F3; }
+  table.data-table th.num-col, table.data-table td.num-col { text-align: right; }
+  table.data-table td {
+    padding: 6px 7px; border-bottom: 1px solid #F1F5F9; white-space: nowrap;
+  }
+  table.data-table tr:hover td { background: #F8FAFC; }
+  .task-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 999px;
+    background: var(--bg); color: var(--ink); border: 1px solid var(--border);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .bar-cell { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; min-width: 96px; }
+  .mini-bar-track { width: 38px; height: 6px; background: #E2E8F0; border-radius: 3px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 3px; }
+
+  /* Insight / Callout List */
+  .kr-list { display: flex; flex-direction: column; gap: 10px; }
+  .kr-item {
+    border-left: 3px solid var(--navy); background: #F8FAFC;
+    padding: 9px 12px; border-radius: 0 6px 6px 0;
+  }
+  .kr-item.accent { border-left-color: var(--accent); }
+  .kr-item.good { border-left-color: var(--good); }
+  .kr-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .kr-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Simulator Controls */
+  .form-group { margin-bottom: 13px; }
+  .form-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 5px;
+  }
+  .form-hint { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .form-input, .form-select {
+    width: 100%; padding: 7px 10px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 13px; font-family: inherit; color: var(--ink); background: #FFFFFF;
+  }
+  .form-input:disabled { background: #F1F5F9; color: #94A3B8; cursor: not-allowed; }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row input[type="range"] { flex: 1; accent-color: var(--navy); }
+  .range-row input[type="number"] { width: 86px; }
+  .seg-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg-btn {
+    flex: 1; min-width: 56px; padding: 6px 8px; border: 1px solid var(--border);
+    border-radius: 6px; background: #FFFFFF; color: var(--ink);
+    font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .seg-btn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+  .seg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .preset-btn {
+    background: var(--navy-soft); border: 1px solid #CBD5E1; color: var(--navy);
+    font-size: 11.5px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .preset-btn:hover { background: #DDE7F3; }
+  .preset-btn.warn { background: var(--warn-bg); color: var(--warn); border-color: #FCD34D; }
+
+  .alert {
+    padding: 10px 13px; border-radius: 6px; font-size: 12.5px; margin-bottom: 12px;
+    border: 1px solid transparent;
+  }
+  .alert.ok   { background: var(--good-bg); border-color: #BBF7D0; color: #166534; }
+  .alert.warn { background: var(--bad-bg); border-color: #FECACA; color: #991B1B; font-weight: 600; }
+
+  /* Floating SVG Tooltip */
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 100;
+    background: rgba(15, 23, 42, 0.95); color: #F8FAFC;
+    padding: 8px 11px; border-radius: 6px; font-size: 12px;
+    box-shadow: 0 8px 20px rgba(15,23,42,0.22);
+    max-width: 290px; display: none; line-height: 1.45;
+  }
+  .tooltip strong { color: #FFFFFF; }
+  .tooltip .tt-muted { color: #CBD5E1; font-size: 11px; }
+
+  .footer-bar {
+    max-width: 1440px; margin: 4px auto 0; padding: 12px 20px;
+    border-top: 1px solid var(--border); color: var(--muted); font-size: 11.5px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .grid-12, .grid-sim { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">DS</div>
+      <div>
+        <div class="brand-title">DS111 · Điện năng Suy luận AI</div>
+        <div class="brand-sub" id="hdr-meta">Tesla T4 · 12 mô hình · 93 cấu hình · 1.019 lần đo</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-page="p1">1. Tổng quan KPI</button>
+      <button class="tab-btn" data-page="p2">2. Batch & Độ dài</button>
+      <button class="tab-btn" data-page="p3">3. Luccioni & Đo lường</button>
+      <button class="tab-btn" data-page="p4">4. Chi tiết Mô hình</button>
+      <button class="tab-btn" data-page="p5">5. Mô phỏng Dự đoán</button>
+    </nav>
+  </div>
+</header>
+
+<section class="slicer-bar" id="slicer-bar">
+  <div class="slicer-inner">
+    <div class="slicers">
+      <div class="slicer-item">
+        <span class="slicer-label">Nhóm task:</span>
+        <select id="sl-group" class="slicer-select">
+          <option value="ALL">Tất cả (2 nhóm)</option>
+          <option value="Sinh nội dung">Sinh nội dung (TG, SUM)</option>
+          <option value="Không sinh">Không sinh (TC, QA, IC)</option>
+        </select>
+      </div>
+      <div class="slicer-item">
+        <span class="slicer-label">Task:</span>
+        <select id="sl-task" class="slicer-select">
+          <option value="ALL">Tất cả 5 task</option>
+        </select>
+      </div>
+      <div class="slicer-item">
+        <span class="slicer-label">Batch size:</span>
+        <select id="sl-batch" class="slicer-select">
+          <option value="ALL">Tất cả (1, 8, 32)</option>
+          <option value="1">Batch 1</option>
+          <option value="8">Batch 8</option>
+          <option value="32">Batch 32</option>
+        </select>
+      </div>
+      <div class="slicer-item">
+        <span class="slicer-label">Kiến trúc:</span>
+        <select id="sl-arch" class="slicer-select">
+          <option value="ALL">Tất cả kiến trúc</option>
+        </select>
+      </div>
+    </div>
+    <div class="slicer-right">
+      <span class="status-pill num" id="filter-status">93 / 93 cấu hình · 1.019 lần đo</span>
+      <button class="btn-reset" id="btn-reset">Đặt lại bộ lọc</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- PAGE 1: TỔNG QUAN KPI -->
+  <section id="p1" class="page active">
+    <div class="kpi-grid" id="p1-kpis"></div>
+
+    <div class="grid-12">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Hai task sinh nội dung tốn điện gấp 22–39 lần nhóm không sinh</h2>
+            <div class="card-sub">Trung vị Wh/truy vấn theo task (thang log, đoạn mờ = khoảng min–max giữa các cấu hình). Bấm vào thanh task để lọc.</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p1-task"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Cơ cấu điện năng: GPU ~77%, RAM ước lượng ~21%, CPU ~2%</h2>
+            <div class="card-sub">Tỉ trọng thành phần trong tổng điện CodeCarbon theo từng task (tỉ trọng RAM tăng lên 24% ở summarization do t5-small chạy dưới tải GPU).</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p1-share"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#1F3A5F"></span>GPU (đo trực tiếp)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#2E86AB"></span>RAM (ước lượng)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#94A3B8"></span>CPU (ước lượng)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-12">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Chi phí điện cho 1 triệu truy vấn: ~242 VND (không sinh) vs 6.596–7.780 VND (sinh)</h2>
+            <div class="card-sub">Phân bố 93 cấu hình trên thang log (chấm đậm = trung vị cấu hình; giá điện EVN 2.159,9 VND/kWh, chưa VAT, chưa tính PUE).</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p1-cost"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Mục tiêu & Kết quả then chốt (Goal · Metric · Key Result)</h2>
+            <div class="card-sub">Khung ra quyết định triển khai mô hình AI tiết kiệm điện năng (DS111 Bài 3 → Bài 5).</div>
+          </div>
+        </div>
+        <div class="kr-list">
+          <div class="kr-item">
+            <div class="kr-title">Goal · Giảm chi phí điện trên 1.000 / 1 triệu truy vấn AI</div>
+            <div class="kr-desc">Định lượng tác động của task, batch size, độ dài input/output và kích thước mô hình trên GPU Tesla T4.</div>
+          </div>
+          <div class="kr-item good">
+            <div class="kr-title">KR 1 · Gộp batch 1 → 8 giảm trung vị 6,14× ở task sinh nội dung</div>
+            <div class="kr-desc">Text generation tiết kiệm trung vị 17.397 VND và 5,31 kg CO₂ mỗi triệu truy vấn (tối đa 78.023 VND & 23,81 kg CO₂).</div>
+          </div>
+          <div class="kr-item accent">
+            <div class="kr-title">KR 2 · Giới hạn độ dài output giảm điện gần tỉ lệ thuận</div>
+            <div class="kr-desc">Output tăng 5× (20 → 100 token) làm điện tăng 4,75× (độ co giãn 0,93–1,02). Cấu hình đắt nhất gấp 1.474× cấu hình rẻ nhất.</div>
+          </div>
+          <div class="kr-item">
+            <div class="kr-title">KR 3 · Đo trước 1 cấu hình giúp dự đoán mô hình mới sai ~15,6%</div>
+            <div class="kr-desc">Đa thức bậc 2 (Cách B cân bằng 12 MH: R² = 0,988, macro 16,4%) giảm mạnh sai số so với không đo gì (51,3%).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: BATCH & ĐỘ DÀI -->
+  <section id="p2" class="page">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Batch 1 → 8 giảm mạnh nhất ở task sinh (5,9–6,9×); 8 → 32 chỉ giảm thêm 1,1×</h2>
+            <div class="card-sub">Trung bình nhân Wh/truy vấn theo batch size (trục tung log; đường nét đứt cho TC để không bị QA che khuất).</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p2-batch"></div>
+        <div class="legend" id="legend-p2-batch"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Điện năng tăng gần tỉ lệ thuận với số token sinh ra (20 → 50 → 100)</h2>
+            <div class="card-sub">Trung bình nhân Wh/truy vấn trên hai task sinh nội dung (nét liền = Batch 1, nét đứt = Batch 8).</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p2-output"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#f2a600"></span>text generation (B1 liền / B8 đứt)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#ee7fac"></span>summarization (B1 liền / B8 đứt)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Tương tác yếu tố × task: Input quan trọng ở TC/QA (3,6×), không đáng kể ở task sinh (1,08×)</h2>
+            <div class="card-sub">Trung vị tỉ số giữa các cặp cấu hình chỉ khác nhau đúng 1 yếu tố (cùng mô hình, cố định các mức còn lại).</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p2-pairs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Mô hình nhiều tham số hơn tốn điện hơn, ngoại trừ t5-small chạy dưới tải GPU</h2>
+            <div class="card-sub">So sánh ở mức chuẩn (batch 1, input 32 hoặc 0, output 20 hoặc 0; trục log-log). Di chuột vào điểm để xem công suất GPU.</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p2-params"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: LUCCIONI & CHẤT LƯỢNG ĐO -->
+  <section id="p3" class="page">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Thứ hạng 5 task khớp Luccioni (Spearman 0,80), số tuyệt đối thấp hơn 6–36 lần</h2>
+            <div class="card-sub">kWh / 1.000 truy vấn (thang log): chấm đặc = Nhóm đo (T4, trung bình cấu hình), chấm rỗng = Luccioni (2024, A100). Chỉ so thứ hạng.</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p3-luccioni"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">CodeCarbon cao hơn NVML một độ lệch cộng cố định ~10,1 W (tương quan r = 0,9997)</h2>
+            <div class="card-sub">Tỉ số CodeCarbon/NVML theo công suất GPU NVML trên 93 cấu hình. Đường đứt nét: đường cong lý thuyết 1 + 10,1 / P_NVML.</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p3-ccnvml"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">So sánh mô hình dự đoán (Bài 5): Đa thức bậc 2 ổn định nhất trên 3 cách chia</h2>
+            <div class="card-sub">Sai trung vị (%) càng thấp càng tốt. Cách B cân bằng 12 mô hình (trọng số nghịch đảo) đi kèm Macro 12 MH và Cách C.</div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-p3-models"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#2E86AB"></span>Cách A (cấu hình mới)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#1F3A5F"></span>Cách B cân bằng 12 MH</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#F18F01"></span>Cách B Macro 12 MH</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#94A3B8"></span>Cách C (không đo trước)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Kiểm định chất lượng & Hạn chế đo lường cần lưu ý</h2>
+            <div class="card-sub">Tổng hợp từ bước tiền xử lý (Bài 2) và phân tích chất lượng đo (Bài 4 mục 7).</div>
+          </div>
+        </div>
+        <div class="kr-list" id="p3-quality-notes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: CHI TIẾT 12 MÔ HÌNH & 93 CẤU HÌNH -->
+  <section id="p4" class="page">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Xếp hạng 12 mô hình AI theo trung vị Wh/truy vấn (thang log)</h2>
+          <div class="card-sub">Hiển thị trung vị và khoảng min–max cấu hình trong vùng lọc hiện tại.</div>
+        </div>
+      </div>
+      <div class="chart-box" id="chart-p4-models"></div>
+    </div>
+
+    <div class="card">
+      <div class="table-controls">
+        <div>
+          <h2 class="card-title">Bảng tra cứu chi tiết 93 cấu hình đo (đã gộp 10–11 lần lặp)</h2>
+          <div class="card-sub">Bấm vào tiêu đề cột để sắp xếp tăng/giảm dần. Dữ liệu khớp 100% với <code>FactByConfig.csv</code>.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="tbl-search" class="search-input" placeholder="Tìm mô hình, task, kiến trúc..." />
+          <button class="btn-reset" id="btn-export-csv">Xuất CSV đang lọc</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="cfg-table">
+          <thead>
+            <tr>
+              <th data-col="ms">Mô hình</th>
+              <th data-col="t">Task</th>
+              <th data-col="ar">Kiến trúc</th>
+              <th data-col="p" class="num-col">Params (M)</th>
+              <th data-col="b" class="num-col">Batch</th>
+              <th data-col="in" class="num-col">In</th>
+              <th data-col="out" class="num-col">Out</th>
+              <th data-col="wh" class="num-col">Wh / query</th>
+              <th data-col="vnd1m" class="num-col">VND / 1M</th>
+              <th data-col="co2_1m" class="num-col">kgCO₂ / 1M</th>
+              <th data-col="msq" class="num-col">ms / q</th>
+              <th data-col="pw_nv" class="num-col">NVML (W)</th>
+              <th data-col="cv" class="num-col">CV %</th>
+            </tr>
+          </thead>
+          <tbody id="cfg-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: MÔ PHỎNG DỰ ĐOÁN (POLY2 LIVE) -->
+  <section id="p5" class="page">
+    <div class="grid-sim">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Thông số mô phỏng (Mô hình Poly2 đã huấn luyện)</h2>
+            <div class="card-sub">Chạy trực tiếp bộ trọng số trích xuất từ <code>models/poly2_log10_wh.joblib</code>.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Cấu hình mẫu nhanh</label>
+          <div class="preset-row">
+            <button class="preset-btn" data-preset="sst2">DistilBERT (TC)</button>
+            <button class="preset-btn" data-preset="resnet">ResNet-50 (IC)</button>
+            <button class="preset-btn" data-preset="gpt2">GPT-2 (TG)</button>
+            <button class="preset-btn" data-preset="gpt2m">GPT-2 Medium</button>
+            <button class="preset-btn warn" data-preset="llm7b">Thử LLM 7B (ngoại suy)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="sim-task">Loại task <span class="form-hint" id="sim-task-hint"></span></label>
+          <select id="sim-task" class="form-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="sim-params">Số tham số (triệu) <span class="form-hint" id="sim-params-dom"></span></label>
+          <div class="range-row">
+            <input type="range" id="sim-params-range" min="10" max="400" step="0.5" value="124.44" />
+            <input type="number" id="sim-params" class="form-input num" step="0.1" value="124.44" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Batch size <span class="form-hint" id="sim-batch-dom"></span></label>
+          <div class="seg-group" id="sim-batch-group">
+            <button class="seg-btn" data-batch="1">1</button>
+            <button class="seg-btn active" data-batch="8">8</button>
+            <button class="seg-btn" data-batch="32">32</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="sim-in">Độ dài Input (token) <span class="form-hint" id="sim-in-dom"></span></label>
+          <div class="range-row">
+            <input type="range" id="sim-in-range" min="32" max="128" step="16" value="128" />
+            <input type="number" id="sim-in" class="form-input num" min="0" max="512" value="128" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="sim-out">Độ dài Output (token) <span class="form-hint" id="sim-out-dom"></span></label>
+          <div class="range-row">
+            <input type="range" id="sim-out-range" min="20" max="100" step="5" value="50" />
+            <input type="number" id="sim-out" class="form-input num" min="0" max="500" value="50" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tình huống đo trước (chọn khoảng sai số 90%)</label>
+          <div class="seg-group" id="sim-mode-group">
+            <button class="seg-btn active" data-mode="one_shot">Đã đo 1 cấu hình (÷/×1,39)</button>
+            <button class="seg-btn" data-mode="zero_shot">Chưa đo trước (÷/×2,30)</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0; gap:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="sim-vol">Số truy vấn</label>
+            <select id="sim-vol" class="form-select num">
+              <option value="1000">1.000 truy vấn</option>
+              <option value="100000">100.000 truy vấn</option>
+              <option value="1000000" selected>1.000.000 truy vấn</option>
+              <option value="10000000">10.000.000 truy vấn</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="sim-pue">Hệ số PUE <span class="form-hint">1,0 = chỉ IT</span></label>
+            <input type="number" id="sim-pue" class="form-input num" min="1.0" max="2.0" step="0.1" value="1.0" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div id="sim-domain-alert" class="alert ok"></div>
+
+        <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));" id="sim-kpis"></div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">So sánh kịch bản Batch cho đúng cấu hình bạn đang chọn</h2>
+              <div class="card-sub">Ước tính chi phí điện & phát thải khi thay đổi batch size (giữ nguyên task, số tham số, input, output).</div>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-sim-batch"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Đối chiếu với 3 cấu hình đo thật gần nhất trong dataset</h2>
+              <div class="card-sub">Giúp kiểm chứng dự đoán của Poly2 so với số đo thực tế trên Tesla T4.</div>
+            </div>
+          </div>
+          <div id="sim-nearest"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer-bar">
+  <div>Đồ án DS111 · UIT · Dữ liệu tự đo trên Google Colab Tesla T4 (10/11/2026) · Mốc so sánh: Luccioni và cộng sự (2024)</div>
+  <div>Giá điện EVN bình quân: 2.159,9037 VND/kWh (chưa VAT) · Hệ số phát thải lưới điện VN 2023: 659,2 gCO₂/kWh</div>
+</footer>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = {"constants": {"price_vnd_kwh": 2159.9037, "emission_g_kwh": 659.2, "total_runs": 1019, "total_configs": 93, "total_models": 12, "gpu": "NVIDIA Tesla T4 (TDP 70 W)", "measured_date": "10/11/2026", "cc_nvml_r": 0.9997, "cc_nvml_offset_w": 10.05, "cc_over_tdp_pct": 75.5, "cv_median_pct": 1.52}, "tasks": [{"task": "text classification", "task_vi": "Phân loại văn bản", "task_group": "Không sinh", "is_generative": 0, "sort_order": 1, "color_hex": "#257de0", "luccioni_kwh_per_1000q": 0.002, "luccioni_std": 0.001}, {"task": "question answering", "task_vi": "Hỏi đáp trích xuất", "task_group": "Không sinh", "is_generative": 0, "sort_order": 2, "color_hex": "#f47230", "luccioni_kwh_per_1000q": 0.003, "luccioni_std": 0.001}, {"task": "image classification", "task_vi": "Phân loại ảnh", "task_group": "Không sinh", "is_generative": 0, "sort_order": 3, "color_hex": "#00b894", "luccioni_kwh_per_1000q": 0.007, "luccioni_std": 0.001}, {"task": "text generation", "task_vi": "Sinh văn bản", "task_group": "Sinh nội dung", "is_generative": 1, "sort_order": 4, "color_hex": "#f2a600", "luccioni_kwh_per_1000q": 0.047, "luccioni_std": 0.03}, {"task": "summarization", "task_vi": "Tóm tắt văn bản", "task_group": "Sinh nội dung", "is_generative": 1, "sort_order": 5, "color_hex": "#ee7fac", "luccioni_kwh_per_1000q": 0.049, "luccioni_std": 0.01}], "models": [{"model": "microsoft/resnet-18", "task": "image classification", "params_million": 11.69, "model_short": "ResNet-18", "architecture": "CNN", "task_group": "Không sinh"}, {"model": "microsoft/resnet-50", "task": "image classification", "params_million": 25.56, "model_short": "ResNet-50", "architecture": "CNN", "task_group": "Không sinh"}, {"model": "google/vit-base-patch16-224", "task": "image classification", "params_million": 86.57, "model_short": "ViT-base-224", "architecture": "Vision Transformer", "task_group": "Không sinh"}, {"model": "distilbert-base-cased-distilled-squad", "task": "question answering", "params_million": 65.19, "model_short": "DistilBERT-SQuAD", "architecture": "Encoder-only (BERT)", "task_group": "Không sinh"}, {"model": "deepset/roberta-base-squad2", "task": "question answering", "params_million": 124.06, "model_short": "RoBERTa-SQuAD2", "architecture": "Encoder-only (BERT)", "task_group": "Không sinh"}, {"model": "t5-small", "task": "summarization", "params_million": 60.51, "model_short": "T5-small", "architecture": "Encoder-Decoder", "task_group": "Sinh nội dung"}, {"model": "sshleifer/distilbart-cnn-12-6", "task": "summarization", "params_million": 305.51, "model_short": "DistilBART-CNN", "architecture": "Encoder-Decoder", "task_group": "Sinh nội dung"}, {"model": "distilbert-base-uncased-finetuned-sst-2-english", "task": "text classification", "params_million": 66.96, "model_short": "DistilBERT-SST2", "architecture": "Encoder-only (BERT)", "task_group": "Không sinh"}, {"model": "textattack/bert-base-uncased-SST-2", "task": "text classification", "params_million": 109.48, "model_short": "BERT-base-SST2", "architecture": "Encoder-only (BERT)", "task_group": "Không sinh"}, {"model": "distilgpt2", "task": "text generation", "params_million": 81.91, "model_short": "DistilGPT-2", "architecture": "Decoder-only (GPT)", "task_group": "Sinh nội dung"}, {"model": "gpt2", "task": "text generation", "params_million": 124.44, "model_short": "GPT-2", "architecture": "Decoder-only (GPT)", "task_group": "Sinh nội dung"}, {"model": "gpt2-medium", "task": "text generation", "params_million": 354.82, "model_short": "GPT-2 Medium", "architecture": "Decoder-only (GPT)", "task_group": "Sinh nội dung"}], "configs": [{"k": "ViT-base-224 | B1 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "google/vit-base-patch16-224", "ms": "ViT-base-224", "ar": "Vision Transformer", "p": 86.57, "b": 1, "in": 0, "out": 0, "nr": 11, "wh": 0.0004823675036699, "wh_nvml": 0.00032449006734006737, "cv": 0.55, "msq": 17.831, "sec": 5.35, "pw": 97.39, "pw_cc": 75.61, "pw_nv": 65.52, "cc_nv": 1.154, "vnd1m": 1041.87, "co2_1m": 0.318, "short": 0}, {"k": "ViT-base-224 | B8 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "google/vit-base-patch16-224", "ms": "ViT-base-224", "ar": "Vision Transformer", "p": 86.57, "b": 8, "in": 0, "out": 0, "nr": 11, "wh": 0.0003538445286098, "wh_nvml": 0.00023846524621209657, "cv": 1.3, "msq": 13.074, "sec": 20.92, "pw": 97.44, "pw_cc": 75.71, "pw_nv": 65.66, "cc_nv": 1.152, "vnd1m": 764.27, "co2_1m": 0.2333, "short": 0}, {"k": "ViT-base-224 | B32 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "google/vit-base-patch16-224", "ms": "ViT-base-224", "ar": "Vision Transformer", "p": 86.57, "b": 32, "in": 0, "out": 0, "nr": 11, "wh": 0.0003536967723769, "wh_nvml": 0.00023870276988634945, "cv": 0.81, "msq": 13.083, "sec": 41.86, "pw": 97.33, "pw_cc": 75.62, "pw_nv": 65.69, "cc_nv": 1.151, "vnd1m": 763.95, "co2_1m": 0.2332, "short": 0}, {"k": "ResNet-18 | B1 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "microsoft/resnet-18", "ms": "ResNet-18", "ar": "CNN", "p": 11.69, "b": 1, "in": 0, "out": 0, "nr": 11, "wh": 9.67821680425716e-05, "wh_nvml": 6.31e-05, "cv": 2.2, "msq": 3.753, "sec": 1.13, "pw": 92.84, "pw_cc": 70.82, "pw_nv": 60.53, "cc_nv": 1.163, "vnd1m": 209.04, "co2_1m": 0.0638, "short": 1}, {"k": "ResNet-18 | B8 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "microsoft/resnet-18", "ms": "ResNet-18", "ar": "CNN", "p": 11.69, "b": 8, "in": 0, "out": 0, "nr": 11, "wh": 4.613190347202976e-05, "wh_nvml": 3.0987768308080805e-05, "cv": 2.33, "msq": 1.704, "sec": 2.73, "pw": 97.44, "pw_cc": 75.58, "pw_nv": 65.45, "cc_nv": 1.152, "vnd1m": 99.64, "co2_1m": 0.0304, "short": 0}, {"k": "ResNet-18 | B32 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "microsoft/resnet-18", "ms": "ResNet-18", "ar": "CNN", "p": 11.69, "b": 32, "in": 0, "out": 0, "nr": 11, "wh": 3.109296007903899e-05, "wh_nvml": 2.082947443181818e-05, "cv": 2.42, "msq": 1.149, "sec": 3.68, "pw": 97.42, "pw_cc": 75.61, "pw_nv": 65.26, "cc_nv": 1.154, "vnd1m": 67.16, "co2_1m": 0.0205, "short": 0}, {"k": "ResNet-50 | B1 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "microsoft/resnet-50", "ms": "ResNet-50", "ar": "CNN", "p": 25.56, "b": 1, "in": 0, "out": 0, "nr": 11, "wh": 0.0001852358996816, "wh_nvml": 0.00012294040404040404, "cv": 0.48, "msq": 6.946, "sec": 2.08, "pw": 96.01, "pw_cc": 74.13, "pw_nv": 63.73, "cc_nv": 1.157, "vnd1m": 400.09, "co2_1m": 0.1221, "short": 0}, {"k": "ResNet-50 | B8 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "microsoft/resnet-50", "ms": "ResNet-50", "ar": "CNN", "p": 25.56, "b": 8, "in": 0, "out": 0, "nr": 11, "wh": 0.0001126358513658, "wh_nvml": 7.581930239896023e-05, "cv": 1.25, "msq": 4.171, "sec": 6.67, "pw": 97.23, "pw_cc": 75.47, "pw_nv": 65.45, "cc_nv": 1.151, "vnd1m": 243.28, "co2_1m": 0.0742, "short": 0}, {"k": "ResNet-50 | B32 | In0 | Out0", "t": "image classification", "g": "Không sinh", "m": "microsoft/resnet-50", "ms": "ResNet-50", "ar": "CNN", "p": 25.56, "b": 32, "in": 0, "out": 0, "nr": 11, "wh": 0.0001007954529574, "wh_nvml": 6.792892203281534e-05, "cv": 1.28, "msq": 3.738, "sec": 11.96, "pw": 97.07, "pw_cc": 75.36, "pw_nv": 65.42, "cc_nv": 1.152, "vnd1m": 217.71, "co2_1m": 0.0664, "short": 0}, {"k": "RoBERTa-SQuAD2 | B1 | In32 | Out0", "t": "question answering", "g": "Không sinh", "m": "deepset/roberta-base-squad2", "ms": "RoBERTa-SQuAD2", "ar": "Encoder-only (BERT)", "p": 124.06, "b": 1, "in": 32, "out": 0, "nr": 11, "wh": 0.0001920146417663, "wh_nvml": 0.00012701203703703703, "cv": 1.69, "msq": 7.174, "sec": 2.15, "pw": 96.36, "pw_cc": 74.51, "pw_nv": 63.74, "cc_nv": 1.155, "vnd1m": 414.73, "co2_1m": 0.1266, "short": 0}, {"k": "RoBERTa-SQuAD2 | B1 | In128 | Out0", "t": "question answering", "g": "Không sinh", "m": "deepset/roberta-base-squad2", "ms": "RoBERTa-SQuAD2", "ar": "Encoder-only (BERT)", "p": 124.06, "b": 1, "in": 128, "out": 0, "nr": 11, "wh": 0.0002822327107509, "wh_nvml": 0.00018896506734006734, "cv": 0.99, "msq": 10.519, "sec": 3.16, "pw": 96.6, "pw_cc": 74.81, "pw_nv": 64.68, "cc_nv": 1.155, "vnd1m": 609.6, "co2_1m": 0.186, "short": 0}, {"k": "RoBERTa-SQuAD2 | B8 | In32 | Out0", "t": "question answering", "g": "Không sinh", "m": "deepset/roberta-base-squad2", "ms": "RoBERTa-SQuAD2", "ar": "Encoder-only (BERT)", "p": 124.06, "b": 8, "in": 32, "out": 0, "nr": 11, "wh": 6.392708702121022e-05, "wh_nvml": 4.280943813131313e-05, "cv": 1.39, "msq": 2.355, "sec": 3.77, "pw": 97.74, "pw_cc": 75.92, "pw_nv": 65.45, "cc_nv": 1.153, "vnd1m": 138.08, "co2_1m": 0.0421, "short": 0}, {"k": "RoBERTa-SQuAD2 | B8 | In128 | Out0", "t": "question answering", "g": "Không sinh", "m": "deepset/roberta-base-squad2", "ms": "RoBERTa-SQuAD2", "ar": "Encoder-only (BERT)", "p": 124.06, "b": 8, "in": 128, "out": 0, "nr": 11, "wh": 0.0002304347567055, "wh_nvml": 0.0001553994002524943, "cv": 1.76, "msq": 8.521, "sec": 13.63, "pw": 97.35, "pw_cc": 75.63, "pw_nv": 65.65, "cc_nv": 1.151, "vnd1m": 497.72, "co2_1m": 0.1519, "short": 0}, {"k": "RoBERTa-SQuAD2 | B32 | In32 | Out0", "t": "question answering", "g": "Không sinh", "m": "deepset/roberta-base-squad2", "ms": "RoBERTa-SQuAD2", "ar": "Encoder-only (BERT)", "p": 124.06, "b": 32, "in": 32, "out": 0, "nr": 11, "wh": 5.695431878273864e-05, "wh_nvml": 3.836771622473011e-05, "cv": 0.71, "msq": 2.107, "sec": 6.74, "pw": 97.31, "pw_cc": 75.56, "pw_nv": 65.55, "cc_nv": 1.151, "vnd1m": 123.02, "co2_1m": 0.0375, "short": 0}, {"k": "RoBERTa-SQuAD2 | B32 | In128 | Out0", "t": "question answering", "g": "Không sinh", "m": "deepset/roberta-base-squad2", "ms": "RoBERTa-SQuAD2", "ar": "Encoder-only (BERT)", "p": 124.06, "b": 32, "in": 128, "out": 0, "nr": 11, "wh": 0.0002146333434058, "wh_nvml": 0.0001448532354797841, "cv": 1.69, "msq": 7.935, "sec": 25.39, "pw": 97.38, "pw_cc": 75.66, "pw_nv": 65.72, "cc_nv": 1.151, "vnd1m": 463.59, "co2_1m": 0.1415, "short": 0}, {"k": "DistilBERT-SQuAD | B1 | In32 | Out0", "t": "question answering", "g": "Không sinh", "m": "distilbert-base-cased-distilled-squad", "ms": "DistilBERT-SQuAD", "ar": "Encoder-only (BERT)", "p": 65.19, "b": 1, "in": 32, "out": 0, "nr": 11, "wh": 9.496325174238126e-05, "wh_nvml": 6.145319865319865e-05, "cv": 2.71, "msq": 3.67, "sec": 1.1, "pw": 93.16, "pw_cc": 71.15, "pw_nv": 60.3, "cc_nv": 1.166, "vnd1m": 205.11, "co2_1m": 0.0626, "short": 1}, {"k": "DistilBERT-SQuAD | B1 | In128 | Out0", "t": "question answering", "g": "Không sinh", "m": "distilbert-base-cased-distilled-squad", "ms": "DistilBERT-SQuAD", "ar": "Encoder-only (BERT)", "p": 65.19, "b": 1, "in": 128, "out": 0, "nr": 11, "wh": 0.0001444872623113, "wh_nvml": 9.532466329966331e-05, "cv": 1.34, "msq": 5.424, "sec": 1.63, "pw": 95.9, "pw_cc": 73.95, "pw_nv": 63.27, "cc_nv": 1.162, "vnd1m": 312.08, "co2_1m": 0.0952, "short": 1}, {"k": "DistilBERT-SQuAD | B8 | In32 | Out0", "t": "question answering", "g": "Không sinh", "m": "distilbert-base-cased-distilled-squad", "ms": "DistilBERT-SQuAD", "ar": "Encoder-only (BERT)", "p": 65.19, "b": 8, "in": 32, "out": 0, "nr": 11, "wh": 3.206956332528608e-05, "wh_nvml": 2.130345643939394e-05, "cv": 2.55, "msq": 1.194, "sec": 1.91, "pw": 96.7, "pw_cc": 74.74, "pw_nv": 64.24, "cc_nv": 1.155, "vnd1m": 69.27, "co2_1m": 0.0211, "short": 1}, {"k": "DistilBERT-SQuAD | B8 | In128 | Out0", "t": "question answering", "g": "Không sinh", "m": "distilbert-base-cased-distilled-squad", "ms": "DistilBERT-SQuAD", "ar": "Encoder-only (BERT)", "p": 65.19, "b": 8, "in": 128, "out": 0, "nr": 11, "wh": 0.0001167373256367, "wh_nvml": 7.83817708333125e-05, "cv": 2.34, "msq": 4.324, "sec": 6.92, "pw": 97.2, "pw_cc": 75.45, "pw_nv": 65.26, "cc_nv": 1.153, "vnd1m": 252.14, "co2_1m": 0.077, "short": 0}, {"k": "DistilBERT-SQuAD | B32 | In32 | Out0", "t": "question answering", "g": "Không sinh", "m": "distilbert-base-cased-distilled-squad", "ms": "DistilBERT-SQuAD", "ar": "Encoder-only (BERT)", "p": 65.19, "b": 32, "in": 32, "out": 0, "nr": 11, "wh": 2.874768395917204e-05, "wh_nvml": 1.9225481376262625e-05, "cv": 2.17, "msq": 1.061, "sec": 3.4, "pw": 97.55, "pw_cc": 75.72, "pw_nv": 65.24, "cc_nv": 1.155, "vnd1m": 62.09, "co2_1m": 0.019, "short": 0}, {"k": "DistilBERT-SQuAD | B32 | In128 | Out0", "t": "question answering", "g": "Không sinh", "m": "distilbert-base-cased-distilled-squad", "ms": "DistilBERT-SQuAD", "ar": "Encoder-only (BERT)", "p": 65.19, "b": 32, "in": 128, "out": 0, "nr": 11, "wh": 0.0001072084964241, "wh_nvml": 7.229653566918182e-05, "cv": 2.3, "msq": 3.963, "sec": 12.68, "pw": 97.39, "pw_cc": 75.66, "pw_nv": 65.68, "cc_nv": 1.151, "vnd1m": 231.56, "co2_1m": 0.0707, "short": 0}, {"k": "DistilBART-CNN | B1 | In32 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 1, "in": 32, "out": 20, "nr": 11, "wh": 0.0034794453764938, "wh_nvml": 0.0022815808080808085, "cv": 1.52, "msq": 132.175, "sec": 2.64, "pw": 94.77, "pw_cc": 72.9, "pw_nv": 62.15, "cc_nv": 1.164, "vnd1m": 7515.27, "co2_1m": 2.2937, "short": 0}, {"k": "DistilBART-CNN | B1 | In32 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 1, "in": 32, "out": 50, "nr": 11, "wh": 0.0085735371856822, "wh_nvml": 0.005775809343432273, "cv": 1.22, "msq": 315.995, "sec": 6.32, "pw": 97.68, "pw_cc": 75.9, "pw_nv": 65.8, "cc_nv": 1.152, "vnd1m": 18518.01, "co2_1m": 5.6517, "short": 0}, {"k": "DistilBART-CNN | B1 | In32 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 1, "in": 32, "out": 100, "nr": 11, "wh": 0.017150474255089, "wh_nvml": 0.01165066792929091, "cv": 1.85, "msq": 622.402, "sec": 12.45, "pw": 99.2, "pw_cc": 77.46, "pw_nv": 67.39, "cc_nv": 1.148, "vnd1m": 37043.37, "co2_1m": 11.3056, "short": 0}, {"k": "DistilBART-CNN | B1 | In128 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 1, "in": 128, "out": 20, "nr": 11, "wh": 0.0035720025337411, "wh_nvml": 0.0023554709595959597, "cv": 1.84, "msq": 134.807, "sec": 2.7, "pw": 95.39, "pw_cc": 73.52, "pw_nv": 62.9, "cc_nv": 1.161, "vnd1m": 7715.18, "co2_1m": 2.3547, "short": 0}, {"k": "DistilBART-CNN | B1 | In128 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 1, "in": 128, "out": 50, "nr": 11, "wh": 0.008520896882649, "wh_nvml": 0.005726369949492727, "cv": 0.94, "msq": 314.036, "sec": 6.28, "pw": 97.68, "pw_cc": 75.93, "pw_nv": 65.65, "cc_nv": 1.154, "vnd1m": 18404.32, "co2_1m": 5.617, "short": 0}, {"k": "DistilBART-CNN | B1 | In128 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 1, "in": 128, "out": 100, "nr": 11, "wh": 0.016916420475879, "wh_nvml": 0.0114617020202, "cv": 0.79, "msq": 615.123, "sec": 12.3, "pw": 99.0, "pw_cc": 77.27, "pw_nv": 67.08, "cc_nv": 1.15, "vnd1m": 36537.84, "co2_1m": 11.1513, "short": 0}, {"k": "DistilBART-CNN | B8 | In32 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 8, "in": 32, "out": 20, "nr": 11, "wh": 0.0005444439843293, "wh_nvml": 0.00036266571969696963, "cv": 1.5, "msq": 20.204, "sec": 1.62, "pw": 97.02, "pw_cc": 75.08, "pw_nv": 64.63, "cc_nv": 1.157, "vnd1m": 1175.95, "co2_1m": 0.3589, "short": 1}, {"k": "DistilBART-CNN | B8 | In32 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 8, "in": 32, "out": 50, "nr": 11, "wh": 0.0012462086069748, "wh_nvml": 0.0008401347853535353, "cv": 1.11, "msq": 45.819, "sec": 3.67, "pw": 97.91, "pw_cc": 76.07, "pw_nv": 66.01, "cc_nv": 1.153, "vnd1m": 2691.69, "co2_1m": 0.8215, "short": 0}, {"k": "DistilBART-CNN | B8 | In32 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 8, "in": 32, "out": 100, "nr": 11, "wh": 0.002424619658518, "wh_nvml": 0.0016311496212117046, "cv": 1.11, "msq": 89.361, "sec": 7.15, "pw": 97.68, "pw_cc": 75.94, "pw_nv": 65.71, "cc_nv": 1.153, "vnd1m": 5236.94, "co2_1m": 1.5983, "short": 0}, {"k": "DistilBART-CNN | B8 | In128 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 8, "in": 128, "out": 20, "nr": 11, "wh": 0.0008773433763093, "wh_nvml": 0.0005888213383838383, "cv": 1.32, "msq": 32.499, "sec": 2.6, "pw": 97.18, "pw_cc": 75.3, "pw_nv": 65.23, "cc_nv": 1.156, "vnd1m": 1894.98, "co2_1m": 0.5783, "short": 0}, {"k": "DistilBART-CNN | B8 | In128 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 8, "in": 128, "out": 50, "nr": 11, "wh": 0.0016010253168513, "wh_nvml": 0.0010801089015151514, "cv": 1.82, "msq": 58.862, "sec": 4.71, "pw": 97.92, "pw_cc": 76.07, "pw_nv": 66.06, "cc_nv": 1.151, "vnd1m": 3458.06, "co2_1m": 1.0554, "short": 0}, {"k": "DistilBART-CNN | B8 | In128 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "sshleifer/distilbart-cnn-12-6", "ms": "DistilBART-CNN", "ar": "Encoder-Decoder", "p": 305.51, "b": 8, "in": 128, "out": 100, "nr": 11, "wh": 0.0028371164878096, "wh_nvml": 0.0019087806186864774, "cv": 0.79, "msq": 104.758, "sec": 8.38, "pw": 97.5, "pw_cc": 75.75, "pw_nv": 65.59, "cc_nv": 1.153, "vnd1m": 6127.9, "co2_1m": 1.8702, "short": 0}, {"k": "T5-small | B1 | In32 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 1, "in": 32, "out": 20, "nr": 11, "wh": 0.0032702248305643, "wh_nvml": 0.0017217512626262628, "cv": 3.02, "msq": 173.427, "sec": 3.47, "pw": 67.88, "pw_cc": 46.06, "pw_nv": 35.74, "cc_nv": 1.283, "vnd1m": 7063.37, "co2_1m": 2.1557, "short": 0}, {"k": "T5-small | B1 | In32 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 1, "in": 32, "out": 50, "nr": 11, "wh": 0.0078824391548649, "wh_nvml": 0.004173801767676767, "cv": 2.32, "msq": 418.278, "sec": 8.37, "pw": 67.85, "pw_cc": 46.1, "pw_nv": 35.93, "cc_nv": 1.281, "vnd1m": 17025.31, "co2_1m": 5.1961, "short": 0}, {"k": "T5-small | B1 | In32 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 1, "in": 32, "out": 100, "nr": 11, "wh": 0.0153507560785727, "wh_nvml": 0.008085373737370909, "cv": 2.77, "msq": 822.146, "sec": 16.44, "pw": 67.22, "pw_cc": 45.49, "pw_nv": 35.41, "cc_nv": 1.283, "vnd1m": 33156.15, "co2_1m": 10.1192, "short": 0}, {"k": "T5-small | B1 | In128 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 1, "in": 128, "out": 20, "nr": 11, "wh": 0.0032937097109559, "wh_nvml": 0.0017487348484848486, "cv": 3.39, "msq": 173.517, "sec": 3.47, "pw": 68.34, "pw_cc": 46.52, "pw_nv": 36.28, "cc_nv": 1.277, "vnd1m": 7114.1, "co2_1m": 2.1712, "short": 0}, {"k": "T5-small | B1 | In128 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 1, "in": 128, "out": 50, "nr": 11, "wh": 0.0079714482481145, "wh_nvml": 0.00425109595959596, "cv": 3.8, "msq": 420.917, "sec": 8.42, "pw": 68.16, "pw_cc": 46.42, "pw_nv": 36.35, "cc_nv": 1.271, "vnd1m": 17217.56, "co2_1m": 5.2548, "short": 0}, {"k": "T5-small | B1 | In128 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 1, "in": 128, "out": 100, "nr": 11, "wh": 0.0156068565307795, "wh_nvml": 0.008336670454543636, "cv": 2.99, "msq": 823.978, "sec": 16.48, "pw": 68.19, "pw_cc": 46.46, "pw_nv": 36.42, "cc_nv": 1.273, "vnd1m": 33709.31, "co2_1m": 10.288, "short": 0}, {"k": "T5-small | B8 | In32 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 8, "in": 32, "out": 20, "nr": 11, "wh": 0.0004456298364665, "wh_nvml": 0.000246324494949495, "cv": 3.75, "msq": 21.897, "sec": 1.75, "pw": 73.26, "pw_cc": 51.3, "pw_nv": 40.49, "cc_nv": 1.264, "vnd1m": 962.52, "co2_1m": 0.2938, "short": 1}, {"k": "T5-small | B8 | In32 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 8, "in": 32, "out": 50, "nr": 11, "wh": 0.0010939366056525, "wh_nvml": 0.0006182708333333334, "cv": 2.46, "msq": 53.388, "sec": 4.27, "pw": 73.77, "pw_cc": 51.98, "pw_nv": 41.69, "cc_nv": 1.239, "vnd1m": 2362.8, "co2_1m": 0.7211, "short": 0}, {"k": "T5-small | B8 | In32 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 8, "in": 32, "out": 100, "nr": 11, "wh": 0.0021213673942012, "wh_nvml": 0.0011981177398988636, "cv": 3.3, "msq": 104.258, "sec": 8.34, "pw": 73.24, "pw_cc": 51.49, "pw_nv": 41.36, "cc_nv": 1.246, "vnd1m": 4581.95, "co2_1m": 1.3984, "short": 0}, {"k": "T5-small | B8 | In128 | Out20", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 8, "in": 128, "out": 20, "nr": 11, "wh": 0.0004813265887908, "wh_nvml": 0.00028029229797979803, "cv": 3.32, "msq": 22.421, "sec": 1.79, "pw": 77.29, "pw_cc": 55.3, "pw_nv": 45.01, "cc_nv": 1.233, "vnd1m": 1039.62, "co2_1m": 0.3173, "short": 1}, {"k": "T5-small | B8 | In128 | Out50", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 8, "in": 128, "out": 50, "nr": 11, "wh": 0.0011402463848859, "wh_nvml": 0.0006636957070707072, "cv": 2.91, "msq": 53.356, "sec": 4.27, "pw": 76.94, "pw_cc": 55.14, "pw_nv": 44.78, "cc_nv": 1.225, "vnd1m": 2462.82, "co2_1m": 0.7517, "short": 0}, {"k": "T5-small | B8 | In128 | Out100", "t": "summarization", "g": "Sinh nội dung", "m": "t5-small", "ms": "T5-small", "ar": "Encoder-Decoder", "p": 60.51, "b": 8, "in": 128, "out": 100, "nr": 11, "wh": 0.0022037973452928, "wh_nvml": 0.0012787244318176894, "cv": 2.68, "msq": 104.272, "sec": 8.34, "pw": 76.08, "pw_cc": 54.32, "pw_nv": 44.14, "cc_nv": 1.229, "vnd1m": 4759.99, "co2_1m": 1.4527, "short": 0}, {"k": "DistilBERT-SST2 | B1 | In32 | Out0", "t": "text classification", "g": "Không sinh", "m": "distilbert-base-uncased-finetuned-sst-2-english", "ms": "DistilBERT-SST2", "ar": "Encoder-only (BERT)", "p": 66.96, "b": 1, "in": 32, "out": 0, "nr": 11, "wh": 9.456197076266548e-05, "wh_nvml": 6.130808080808081e-05, "cv": 2.07, "msq": 3.654, "sec": 1.1, "pw": 93.19, "pw_cc": 71.19, "pw_nv": 60.44, "cc_nv": 1.174, "vnd1m": 204.24, "co2_1m": 0.0623, "short": 1}, {"k": "DistilBERT-SST2 | B1 | In128 | Out0", "t": "text classification", "g": "Không sinh", "m": "distilbert-base-uncased-finetuned-sst-2-english", "ms": "DistilBERT-SST2", "ar": "Encoder-only (BERT)", "p": 66.96, "b": 1, "in": 128, "out": 0, "nr": 11, "wh": 0.000144469427956, "wh_nvml": 9.462516835016836e-05, "cv": 3.51, "msq": 5.38, "sec": 1.61, "pw": 96.71, "pw_cc": 74.69, "pw_nv": 63.33, "cc_nv": 1.171, "vnd1m": 312.04, "co2_1m": 0.0952, "short": 1}, {"k": "DistilBERT-SST2 | B8 | In32 | Out0", "t": "text classification", "g": "Không sinh", "m": "distilbert-base-uncased-finetuned-sst-2-english", "ms": "DistilBERT-SST2", "ar": "Encoder-only (BERT)", "p": 66.96, "b": 8, "in": 32, "out": 0, "nr": 11, "wh": 3.257287105877009e-05, "wh_nvml": 2.169526515151515e-05, "cv": 1.71, "msq": 1.202, "sec": 1.92, "pw": 97.54, "pw_cc": 75.64, "pw_nv": 64.97, "cc_nv": 1.161, "vnd1m": 70.35, "co2_1m": 0.0215, "short": 1}, {"k": "DistilBERT-SST2 | B8 | In128 | Out0", "t": "text classification", "g": "Không sinh", "m": "distilbert-base-uncased-finetuned-sst-2-english", "ms": "DistilBERT-SST2", "ar": "Encoder-only (BERT)", "p": 66.96, "b": 8, "in": 128, "out": 0, "nr": 11, "wh": 0.00011546598459, "wh_nvml": 7.746160037876704e-05, "cv": 3.64, "msq": 4.257, "sec": 6.81, "pw": 97.67, "pw_cc": 75.91, "pw_nv": 65.53, "cc_nv": 1.157, "vnd1m": 249.4, "co2_1m": 0.0761, "short": 0}, {"k": "DistilBERT-SST2 | B32 | In32 | Out0", "t": "text classification", "g": "Không sinh", "m": "distilbert-base-uncased-finetuned-sst-2-english", "ms": "DistilBERT-SST2", "ar": "Encoder-only (BERT)", "p": 66.96, "b": 32, "in": 32, "out": 0, "nr": 10, "wh": 2.8387731309820597e-05, "wh_nvml": 1.9031605902777777e-05, "cv": 3.31, "msq": 1.046, "sec": 3.35, "pw": 97.68, "pw_cc": 75.87, "pw_nv": 65.48, "cc_nv": 1.158, "vnd1m": 61.31, "co2_1m": 0.0187, "short": 0}, {"k": "DistilBERT-SST2 | B32 | In128 | Out0", "t": "text classification", "g": "Không sinh", "m": "distilbert-base-uncased-finetuned-sst-2-english", "ms": "DistilBERT-SST2", "ar": "Encoder-only (BERT)", "p": 66.96, "b": 32, "in": 128, "out": 0, "nr": 10, "wh": 0.0001082674176907, "wh_nvml": 7.253471354165313e-05, "cv": 3.46, "msq": 3.981, "sec": 12.74, "pw": 97.91, "pw_cc": 76.02, "pw_nv": 65.6, "cc_nv": 1.16, "vnd1m": 233.85, "co2_1m": 0.0714, "short": 0}, {"k": "BERT-base-SST2 | B1 | In32 | Out0", "t": "text classification", "g": "Không sinh", "m": "textattack/bert-base-uncased-SST-2", "ms": "BERT-base-SST2", "ar": "Encoder-only (BERT)", "p": 109.48, "b": 1, "in": 32, "out": 0, "nr": 11, "wh": 0.0001870525776913, "wh_nvml": 0.0001249550505050505, "cv": 1.74, "msq": 6.992, "sec": 2.1, "pw": 96.31, "pw_cc": 74.43, "pw_nv": 64.34, "cc_nv": 1.155, "vnd1m": 404.02, "co2_1m": 0.1233, "short": 0}, {"k": "BERT-base-SST2 | B1 | In128 | Out0", "t": "text classification", "g": "Không sinh", "m": "textattack/bert-base-uncased-SST-2", "ms": "BERT-base-SST2", "ar": "Encoder-only (BERT)", "p": 109.48, "b": 1, "in": 128, "out": 0, "nr": 11, "wh": 0.000290589462437, "wh_nvml": 0.00019368114478114477, "cv": 4.08, "msq": 10.786, "sec": 3.24, "pw": 96.97, "pw_cc": 74.98, "pw_nv": 64.64, "cc_nv": 1.156, "vnd1m": 627.65, "co2_1m": 0.1916, "short": 0}, {"k": "BERT-base-SST2 | B8 | In32 | Out0", "t": "text classification", "g": "Không sinh", "m": "textattack/bert-base-uncased-SST-2", "ms": "BERT-base-SST2", "ar": "Encoder-only (BERT)", "p": 109.48, "b": 8, "in": 32, "out": 0, "nr": 11, "wh": 6.47136190580551e-05, "wh_nvml": 4.320113636363636e-05, "cv": 3.07, "msq": 2.384, "sec": 3.81, "pw": 97.71, "pw_cc": 75.88, "pw_nv": 65.24, "cc_nv": 1.155, "vnd1m": 139.78, "co2_1m": 0.0427, "short": 0}, {"k": "BERT-base-SST2 | B8 | In128 | Out0", "t": "text classification", "g": "Không sinh", "m": "textattack/bert-base-uncased-SST-2", "ms": "BERT-base-SST2", "ar": "Encoder-only (BERT)", "p": 109.48, "b": 8, "in": 128, "out": 0, "nr": 11, "wh": 0.0002330160130334, "wh_nvml": 0.00015717013888885228, "cv": 1.54, "msq": 8.609, "sec": 13.77, "pw": 97.44, "pw_cc": 75.72, "pw_nv": 65.73, "cc_nv": 1.152, "vnd1m": 503.29, "co2_1m": 0.1536, "short": 0}, {"k": "BERT-base-SST2 | B32 | In32 | Out0", "t": "text classification", "g": "Không sinh", "m": "textattack/bert-base-uncased-SST-2", "ms": "BERT-base-SST2", "ar": "Encoder-only (BERT)", "p": 109.48, "b": 32, "in": 32, "out": 0, "nr": 11, "wh": 5.69780513415284e-05, "wh_nvml": 3.8426491477255684e-05, "cv": 1.4, "msq": 2.103, "sec": 6.73, "pw": 97.56, "pw_cc": 75.8, "pw_nv": 65.79, "cc_nv": 1.151, "vnd1m": 123.07, "co2_1m": 0.0376, "short": 0}, {"k": "BERT-base-SST2 | B32 | In128 | Out0", "t": "text classification", "g": "Không sinh", "m": "textattack/bert-base-uncased-SST-2", "ms": "BERT-base-SST2", "ar": "Encoder-only (BERT)", "p": 109.48, "b": 32, "in": 128, "out": 0, "nr": 11, "wh": 0.0002143608601137, "wh_nvml": 0.00014465699179291478, "cv": 0.78, "msq": 7.921, "sec": 25.35, "pw": 97.42, "pw_cc": 75.71, "pw_nv": 65.74, "cc_nv": 1.151, "vnd1m": 463.0, "co2_1m": 0.1413, "short": 0}, {"k": "DistilGPT-2 | B1 | In32 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 1, "in": 32, "out": 20, "nr": 11, "wh": 0.0021718246166136, "wh_nvml": 0.0012854065656565656, "cv": 0.96, "msq": 99.72, "sec": 1.99, "pw": 78.42, "pw_cc": 56.58, "pw_nv": 46.42, "cc_nv": 1.217, "vnd1m": 4690.93, "co2_1m": 1.4317, "short": 0}, {"k": "DistilGPT-2 | B1 | In32 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 1, "in": 32, "out": 50, "nr": 11, "wh": 0.005578163792849, "wh_nvml": 0.003400094696969697, "cv": 0.95, "msq": 246.442, "sec": 4.93, "pw": 81.51, "pw_cc": 59.71, "pw_nv": 49.69, "cc_nv": 1.201, "vnd1m": 12048.3, "co2_1m": 3.6771, "short": 0}, {"k": "DistilGPT-2 | B1 | In32 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 1, "in": 32, "out": 100, "nr": 11, "wh": 0.0119195998938531, "wh_nvml": 0.007615664141411818, "cv": 1.22, "msq": 487.667, "sec": 9.75, "pw": 88.02, "pw_cc": 66.27, "pw_nv": 56.25, "cc_nv": 1.177, "vnd1m": 25745.19, "co2_1m": 7.8574, "short": 0}, {"k": "DistilGPT-2 | B1 | In128 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 1, "in": 128, "out": 20, "nr": 10, "wh": 0.0024082413260972, "wh_nvml": 0.0015104791666666667, "cv": 1.69, "msq": 101.553, "sec": 2.03, "pw": 85.44, "pw_cc": 63.65, "pw_nv": 53.61, "cc_nv": 1.184, "vnd1m": 5201.57, "co2_1m": 1.5875, "short": 0}, {"k": "DistilGPT-2 | B1 | In128 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 1, "in": 128, "out": 50, "nr": 11, "wh": 0.0062644574316772, "wh_nvml": 0.004067089646464647, "cv": 1.3, "msq": 247.787, "sec": 4.96, "pw": 91.05, "pw_cc": 69.27, "pw_nv": 59.13, "cc_nv": 1.168, "vnd1m": 13530.62, "co2_1m": 4.1295, "short": 0}, {"k": "DistilGPT-2 | B1 | In128 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 1, "in": 128, "out": 100, "nr": 11, "wh": 0.012984787955804, "wh_nvml": 0.008544852272724545, "cv": 1.31, "msq": 502.358, "sec": 10.05, "pw": 93.11, "pw_cc": 71.36, "pw_nv": 61.3, "cc_nv": 1.161, "vnd1m": 28045.89, "co2_1m": 8.5596, "short": 0}, {"k": "DistilGPT-2 | B8 | In32 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 8, "in": 32, "out": 20, "nr": 11, "wh": 0.0004009038549299, "wh_nvml": 0.0002615868055555556, "cv": 3.45, "msq": 15.149, "sec": 1.21, "pw": 95.28, "pw_cc": 73.29, "pw_nv": 62.16, "cc_nv": 1.164, "vnd1m": 865.91, "co2_1m": 0.2643, "short": 1}, {"k": "DistilGPT-2 | B8 | In32 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 8, "in": 32, "out": 50, "nr": 11, "wh": 0.0009897950110383, "wh_nvml": 0.000667428345959596, "cv": 1.74, "msq": 36.457, "sec": 2.92, "pw": 97.75, "pw_cc": 75.95, "pw_nv": 65.91, "cc_nv": 1.151, "vnd1m": 2137.86, "co2_1m": 0.6525, "short": 0}, {"k": "DistilGPT-2 | B8 | In32 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 8, "in": 32, "out": 100, "nr": 11, "wh": 0.0019627708552289, "wh_nvml": 0.0013217755681812502, "cv": 2.22, "msq": 71.931, "sec": 5.75, "pw": 98.23, "pw_cc": 76.44, "pw_nv": 66.15, "cc_nv": 1.152, "vnd1m": 4239.4, "co2_1m": 1.2939, "short": 0}, {"k": "DistilGPT-2 | B8 | In128 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 8, "in": 128, "out": 20, "nr": 10, "wh": 0.0004710117410374, "wh_nvml": 0.00030932812500000003, "cv": 4.49, "msq": 17.428, "sec": 1.39, "pw": 97.26, "pw_cc": 75.27, "pw_nv": 63.87, "cc_nv": 1.16, "vnd1m": 1017.34, "co2_1m": 0.3105, "short": 1}, {"k": "DistilGPT-2 | B8 | In128 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 8, "in": 128, "out": 50, "nr": 11, "wh": 0.0010438674271951, "wh_nvml": 0.0006940767045454546, "cv": 2.48, "msq": 38.372, "sec": 3.07, "pw": 97.95, "pw_cc": 75.58, "pw_nv": 65.12, "cc_nv": 1.156, "vnd1m": 2254.65, "co2_1m": 0.6881, "short": 0}, {"k": "DistilGPT-2 | B8 | In128 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "distilgpt2", "ms": "DistilGPT-2", "ar": "Decoder-only (GPT)", "p": 81.91, "b": 8, "in": 128, "out": 100, "nr": 11, "wh": 0.0020318633896788, "wh_nvml": 0.00137046306818125, "cv": 1.55, "msq": 74.688, "sec": 5.98, "pw": 97.94, "pw_cc": 76.18, "pw_nv": 66.06, "cc_nv": 1.152, "vnd1m": 4388.63, "co2_1m": 1.3394, "short": 0}, {"k": "GPT-2 | B1 | In32 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 1, "in": 32, "out": 20, "nr": 11, "wh": 0.003613116085295, "wh_nvml": 0.0021055353535353537, "cv": 1.04, "msq": 168.395, "sec": 3.37, "pw": 77.25, "pw_cc": 55.42, "pw_nv": 45.02, "cc_nv": 1.225, "vnd1m": 7803.98, "co2_1m": 2.3818, "short": 0}, {"k": "GPT-2 | B1 | In32 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 1, "in": 32, "out": 50, "nr": 11, "wh": 0.0090473880299881, "wh_nvml": 0.0054054520202, "cv": 0.7, "msq": 412.675, "sec": 8.25, "pw": 78.93, "pw_cc": 57.17, "pw_nv": 47.16, "cc_nv": 1.212, "vnd1m": 19541.49, "co2_1m": 5.964, "short": 0}, {"k": "GPT-2 | B1 | In32 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 1, "in": 32, "out": 100, "nr": 11, "wh": 0.0187859123339422, "wh_nvml": 0.01154262752525, "cv": 0.45, "msq": 818.612, "sec": 16.37, "pw": 82.62, "pw_cc": 60.89, "pw_nv": 50.77, "cc_nv": 1.199, "vnd1m": 40575.76, "co2_1m": 12.3837, "short": 0}, {"k": "GPT-2 | B1 | In128 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 1, "in": 128, "out": 20, "nr": 11, "wh": 0.0040905437993259, "wh_nvml": 0.0025937992424242425, "cv": 1.06, "msq": 168.651, "sec": 3.37, "pw": 87.32, "pw_cc": 65.48, "pw_nv": 55.37, "cc_nv": 1.181, "vnd1m": 8835.18, "co2_1m": 2.6965, "short": 0}, {"k": "GPT-2 | B1 | In128 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 1, "in": 128, "out": 50, "nr": 11, "wh": 0.0104087897043004, "wh_nvml": 0.0067789520202, "cv": 0.64, "msq": 412.082, "sec": 8.24, "pw": 90.94, "pw_cc": 69.19, "pw_nv": 59.23, "cc_nv": 1.169, "vnd1m": 22481.98, "co2_1m": 6.8615, "short": 0}, {"k": "GPT-2 | B1 | In128 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 1, "in": 128, "out": 100, "nr": 11, "wh": 0.0213510165997031, "wh_nvml": 0.014124167929290454, "cv": 0.72, "msq": 819.821, "sec": 16.4, "pw": 93.76, "pw_cc": 72.03, "pw_nv": 62.02, "cc_nv": 1.16, "vnd1m": 46116.14, "co2_1m": 14.0746, "short": 0}, {"k": "GPT-2 | B8 | In32 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 8, "in": 32, "out": 20, "nr": 11, "wh": 0.0006414928397207, "wh_nvml": 0.00042529103535353537, "cv": 1.07, "msq": 23.928, "sec": 1.91, "pw": 96.52, "pw_cc": 74.6, "pw_nv": 63.99, "cc_nv": 1.158, "vnd1m": 1385.56, "co2_1m": 0.4229, "short": 1}, {"k": "GPT-2 | B8 | In32 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 8, "in": 32, "out": 50, "nr": 11, "wh": 0.0016049580288397, "wh_nvml": 0.0010820501893939393, "cv": 0.93, "msq": 58.443, "sec": 4.68, "pw": 98.86, "pw_cc": 77.07, "pw_nv": 66.65, "cc_nv": 1.152, "vnd1m": 3466.55, "co2_1m": 1.058, "short": 0}, {"k": "GPT-2 | B8 | In32 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 8, "in": 32, "out": 100, "nr": 11, "wh": 0.0031915541934996, "wh_nvml": 0.002155570707069886, "cv": 0.85, "msq": 116.373, "sec": 9.31, "pw": 98.73, "pw_cc": 76.99, "pw_nv": 66.68, "cc_nv": 1.153, "vnd1m": 6893.45, "co2_1m": 2.1039, "short": 0}, {"k": "GPT-2 | B8 | In128 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 8, "in": 128, "out": 20, "nr": 11, "wh": 0.0007974164397016, "wh_nvml": 0.000533344696969697, "cv": 1.52, "msq": 29.487, "sec": 2.36, "pw": 97.35, "pw_cc": 75.5, "pw_nv": 65.11, "cc_nv": 1.157, "vnd1m": 1722.34, "co2_1m": 0.5257, "short": 0}, {"k": "GPT-2 | B8 | In128 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 8, "in": 128, "out": 50, "nr": 11, "wh": 0.0017425444757084, "wh_nvml": 0.0011740691287878788, "cv": 0.92, "msq": 64.329, "sec": 5.15, "pw": 97.52, "pw_cc": 75.74, "pw_nv": 65.7, "cc_nv": 1.153, "vnd1m": 3763.73, "co2_1m": 1.1487, "short": 0}, {"k": "GPT-2 | B8 | In128 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2", "ms": "GPT-2", "ar": "Decoder-only (GPT)", "p": 124.44, "b": 8, "in": 128, "out": 100, "nr": 11, "wh": 0.003309791733103, "wh_nvml": 0.0022344109848479545, "cv": 0.77, "msq": 121.917, "sec": 9.75, "pw": 97.73, "pw_cc": 76.0, "pw_nv": 65.98, "cc_nv": 1.151, "vnd1m": 7148.83, "co2_1m": 2.1818, "short": 0}, {"k": "GPT-2 Medium | B1 | In32 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 1, "in": 32, "out": 20, "nr": 11, "wh": 0.0083230007478031, "wh_nvml": 0.005596241161613182, "cv": 1.57, "msq": 306.83, "sec": 6.14, "pw": 97.65, "pw_cc": 75.89, "pw_nv": 65.66, "cc_nv": 1.153, "vnd1m": 17976.88, "co2_1m": 5.4865, "short": 0}, {"k": "GPT-2 Medium | B1 | In32 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 1, "in": 32, "out": 50, "nr": 11, "wh": 0.0209051875928086, "wh_nvml": 0.014224731060604547, "cv": 1.23, "msq": 756.162, "sec": 15.12, "pw": 99.53, "pw_cc": 77.8, "pw_nv": 67.72, "cc_nv": 1.147, "vnd1m": 45153.19, "co2_1m": 13.7807, "short": 0}, {"k": "GPT-2 Medium | B1 | In32 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 1, "in": 32, "out": 100, "nr": 11, "wh": 0.0418365196295322, "wh_nvml": 0.02851210353535091, "cv": 1.13, "msq": 1511.923, "sec": 30.24, "pw": 99.62, "pw_cc": 77.9, "pw_nv": 67.89, "cc_nv": 1.147, "vnd1m": 90362.85, "co2_1m": 27.5786, "short": 0}, {"k": "GPT-2 Medium | B1 | In128 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 1, "in": 128, "out": 20, "nr": 11, "wh": 0.008413400271065, "wh_nvml": 0.005674090909089091, "cv": 1.69, "msq": 308.992, "sec": 6.18, "pw": 98.03, "pw_cc": 76.27, "pw_nv": 66.11, "cc_nv": 1.152, "vnd1m": 18172.13, "co2_1m": 5.5461, "short": 0}, {"k": "GPT-2 Medium | B1 | In128 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 1, "in": 128, "out": 50, "nr": 11, "wh": 0.0208150059096472, "wh_nvml": 0.014180964646461819, "cv": 0.86, "msq": 753.861, "sec": 15.08, "pw": 99.4, "pw_cc": 77.68, "pw_nv": 67.72, "cc_nv": 1.146, "vnd1m": 44958.41, "co2_1m": 13.7213, "short": 0}, {"k": "GPT-2 Medium | B1 | In128 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 1, "in": 128, "out": 100, "nr": 11, "wh": 0.0416871317502759, "wh_nvml": 0.02839459090908818, "cv": 1.16, "msq": 1508.961, "sec": 30.18, "pw": 99.45, "pw_cc": 77.74, "pw_nv": 67.74, "cc_nv": 1.148, "vnd1m": 90040.19, "co2_1m": 27.4802, "short": 0}, {"k": "GPT-2 Medium | B8 | In32 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 8, "in": 32, "out": 20, "nr": 11, "wh": 0.001229251430256, "wh_nvml": 0.0008237938762626263, "cv": 1.27, "msq": 45.086, "sec": 3.61, "pw": 98.15, "pw_cc": 76.33, "pw_nv": 65.78, "cc_nv": 1.154, "vnd1m": 2655.06, "co2_1m": 0.8103, "short": 0}, {"k": "GPT-2 Medium | B8 | In32 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 8, "in": 32, "out": 50, "nr": 11, "wh": 0.0029056443304434, "wh_nvml": 0.001963492739898409, "cv": 0.86, "msq": 106.609, "sec": 8.53, "pw": 98.12, "pw_cc": 76.37, "pw_nv": 66.3, "cc_nv": 1.15, "vnd1m": 6275.91, "co2_1m": 1.9154, "short": 0}, {"k": "GPT-2 Medium | B8 | In32 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 8, "in": 32, "out": 100, "nr": 11, "wh": 0.005713042741651, "wh_nvml": 0.0038536764520195454, "cv": 1.27, "msq": 210.597, "sec": 16.85, "pw": 97.66, "pw_cc": 75.94, "pw_nv": 65.87, "cc_nv": 1.152, "vnd1m": 12339.62, "co2_1m": 3.766, "short": 0}, {"k": "GPT-2 Medium | B8 | In128 | Out20", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 8, "in": 128, "out": 20, "nr": 11, "wh": 0.0018603815689368, "wh_nvml": 0.0012492613636359976, "cv": 0.72, "msq": 68.631, "sec": 5.49, "pw": 97.59, "pw_cc": 75.8, "pw_nv": 65.53, "cc_nv": 1.153, "vnd1m": 4018.25, "co2_1m": 1.2264, "short": 0}, {"k": "GPT-2 Medium | B8 | In128 | Out50", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 8, "in": 128, "out": 50, "nr": 11, "wh": 0.0035908875965273, "wh_nvml": 0.002418040088383182, "cv": 0.76, "msq": 132.834, "sec": 10.63, "pw": 97.32, "pw_cc": 75.57, "pw_nv": 65.53, "cc_nv": 1.152, "vnd1m": 7755.97, "co2_1m": 2.3671, "short": 0}, {"k": "GPT-2 Medium | B8 | In128 | Out100", "t": "text generation", "g": "Sinh nội dung", "m": "gpt2-medium", "ms": "GPT-2 Medium", "ar": "Decoder-only (GPT)", "p": 354.82, "b": 8, "in": 128, "out": 100, "nr": 11, "wh": 0.0067183098721405, "wh_nvml": 0.004526440972221705, "cv": 0.68, "msq": 248.397, "sec": 19.87, "pw": 97.37, "pw_cc": 75.65, "pw_nv": 65.6, "cc_nv": 1.152, "vnd1m": 14510.9, "co2_1m": 4.4287, "short": 0}], "paired_effects": [{"label": "Batch 1 → 8 (Task sinh)", "group": "Sinh nội dung", "median": 6.1389230779000314, "n": 30, "dir": "down"}, {"label": "Output 20 → 100 (Task sinh)", "group": "Sinh nội dung", "median": 4.749381298927149, "n": 20, "dir": "up"}, {"label": "Input 32 → 128 (TC, QA)", "group": "Không sinh", "median": 3.6026878809820353, "n": 12, "dir": "up"}, {"label": "Output 20 → 50 (Task sinh)", "group": "Sinh nội dung", "median": 2.437506852578731, "n": 20, "dir": "up"}, {"label": "Batch 1 → 8 (Task không sinh)", "group": "Không sinh", "median": 1.6445554185054423, "n": 11, "dir": "down"}, {"label": "Batch 8 → 32 (Task không sinh)", "group": "Không sinh", "median": 1.115552938832632, "n": 11, "dir": "down"}, {"label": "Input 32 → 128 (Task sinh)", "group": "Sinh nội dung", "median": 1.0829149646637455, "n": 30, "dir": "up"}], "power_share": [{"task": "text classification", "gpu": 77.6, "ram": 20.4, "cpu": 1.9}, {"task": "question answering", "gpu": 77.6, "ram": 20.4, "cpu": 1.9}, {"task": "image classification", "gpu": 77.7, "ram": 20.4, "cpu": 1.9}, {"task": "text generation", "gpu": 77.2, "ram": 20.9, "cpu": 2.0}, {"task": "summarization", "gpu": 73.7, "ram": 24.0, "cpu": 2.3}], "model_bench": [{"name": "Dummy (trung bình chung)", "A_R2": -0.01, "A_med": 419.8, "B_R2": -0.279, "B_med": 720.9, "B_p90": 2512.7, "B_gop_med": 348.2, "B_mac12": 694.1, "B_mac5": 684.1, "C_R2": -0.15, "C_med": 514.3}, {"name": "Chỉ task", "A_R2": 0.688, "A_med": 126.0, "B_R2": 0.679, "B_med": 148.4, "B_p90": 468.1, "B_gop_med": 151.7, "B_mac12": 144.0, "B_mac5": 143.8, "C_R2": 0.64, "C_med": 150.3}, {"name": "Hồi quy tuyến tính bội (baseline)", "A_R2": 0.913, "A_med": 52.5, "B_R2": 0.836, "B_med": 84.3, "B_p90": 306.9, "B_gop_med": 76.5, "B_mac12": 95.1, "B_mac5": 97.0, "C_R2": 0.795, "C_med": 95.9}, {"name": "Đa thức bậc 2 (mô hình chính)", "A_R2": 0.992, "A_med": 11.2, "B_R2": 0.988, "B_med": 15.6, "B_p90": 39.5, "B_gop_med": 11.9, "B_mac12": 16.4, "B_mac5": 16.1, "C_R2": 0.933, "C_med": 51.3}, {"name": "Random forest (đối chứng)", "A_R2": 0.993, "A_med": 7.6, "B_R2": 0.912, "B_med": 44.7, "B_p90": 142.0, "B_gop_med": 60.0, "B_mac12": 57.6, "B_mac5": 40.5, "C_R2": 0.909, "C_med": 61.4}], "poly2": {"features": ["task_text_classification", "task_question_answering", "task_image_classification", "task_text_generation", "task_summarization", "log10_params", "log2_batch", "input_len", "output_len"], "domain": {"image classification": {"params": [11.69, 86.57], "batch": [1, 32], "input": [0, 0], "output": [0, 0]}, "question answering": {"params": [65.19, 124.06], "batch": [1, 32], "input": [32, 128], "output": [0, 0]}, "summarization": {"params": [60.51, 305.51], "batch": [1, 8], "input": [32, 128], "output": [20, 100]}, "text classification": {"params": [66.96, 109.48], "batch": [1, 32], "input": [32, 128], "output": [0, 0]}, "text generation": {"params": [81.91, 354.82], "batch": [1, 8], "input": [32, 128], "output": [20, 100]}}, "factor_p90_one_shot": 1.3945038011319029, "factor_p90_zero_shot": 2.2961610031399653, "mean": [0.12757605495583907, 0.1295387634936212, 0.0971540726202159, 0.38665358194308147, 0.2590775269872424, 2.041293982322896, 1.9087340529931305, 72.13346418056919, 36.663395485770366], "scale": [0.3336171535723902, 0.3357952832399004, 0.2961674505976673, 0.48698315115994134, 0.4381282483444969, 0.3474082610922886, 1.8029830986185593, 51.381520955047804, 37.94856733991069], "powers": [[1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0, 0, 0, 0], [1, 0, 1, 0, 0, 0, 0, 0, 0], [1, 0, 0, 1, 0, 0, 0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1, 0, 0, 0], [1, 0, 0, 0, 0, 0, 1, 0, 0], [1, 0, 0, 0, 0, 0, 0, 1, 0], [1, 0, 0, 0, 0, 0, 0, 0, 1], [0, 2, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 0, 0, 0, 0, 0], [0, 1, 0, 1, 0, 0, 0, 0, 0], [0, 1, 0, 0, 1, 0, 0, 0, 0], [0, 1, 0, 0, 0, 1, 0, 0, 0], [0, 1, 0, 0, 0, 0, 1, 0, 0], [0, 1, 0, 0, 0, 0, 0, 1, 0], [0, 1, 0, 0, 0, 0, 0, 0, 1], [0, 0, 2, 0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 0, 0, 0, 0, 0], [0, 0, 1, 0, 1, 0, 0, 0, 0], [0, 0, 1, 0, 0, 1, 0, 0, 0], [0, 0, 1, 0, 0, 0, 1, 0, 0], [0, 0, 1, 0, 0, 0, 0, 1, 0], [0, 0, 1, 0, 0, 0, 0, 0, 1], [0, 0, 0, 2, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0, 0, 0, 0], [0, 0, 0, 1, 0, 1, 0, 0, 0], [0, 0, 0, 1, 0, 0, 1, 0, 0], [0, 0, 0, 1, 0, 0, 0, 1, 0], [0, 0, 0, 1, 0, 0, 0, 0, 1], [0, 0, 0, 0, 2, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1, 0, 0, 0], [0, 0, 0, 0, 1, 0, 1, 0, 0], [0, 0, 0, 0, 1, 0, 0, 1, 0], [0, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0, 0, 0, 2, 0, 0, 0], [0, 0, 0, 0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 1, 0, 1, 0], [0, 0, 0, 0, 0, 1, 0, 0, 1], [0, 0, 0, 0, 0, 0, 2, 0, 0], [0, 0, 0, 0, 0, 0, 1, 1, 0], [0, 0, 0, 0, 0, 0, 1, 0, 1], [0, 0, 0, 0, 0, 0, 0, 2, 0], [0, 0, 0, 0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0, 0, 0, 2]], "coef": [-0.039565524219320164, -0.04274800075930535, -0.010858678861674187, 0.04339846227951648, 0.021993518902093473, 0.2718763147174481, -0.343500866611431, 0.07708080097510114, 0.30778438434948696, -0.08833567734581352, 0.03161002156478476, 0.017131367974235118, 0.014818446011959086, 0.01498582664520096, 0.055005705483997705, 0.05332459279146498, 0.03963472667620742, -0.07947194550524406, -0.09432221362176708, 0.01821187419940782, 0.017199245730867452, 0.016793716935843167, 0.01808691863199774, 0.05333187120751504, 0.03916813995674004, -0.07743279044510112, -0.029539873793172668, -0.005614784458122621, -0.0007936606142101982, -0.03176308182390684, 0.07769632273004382, -0.010041127622392315, -0.09047392697443964, 0.02020217839916958, -0.04312508390062579, 0.04415114139749744, -0.06225017509001096, -0.025560335671080986, 0.09323225472304106, 0.024188045323107518, -0.08335006928888349, -0.06480961947970275, -0.02500179664201388, 0.07739209986760183, -0.06050512945563741, 0.017972135024519515, 0.008552573863031994, -0.00957515335951542, 0.040772991915633924, 0.04302647420309656, -0.017794532608363223, 0.018612677941178452, -0.010184910848629117, -0.11811613597628286], "intercept": -2.8915457611059745}};
+
+// Helpers (normalize color property from DimTask color_hex)
+DATA.tasks.forEach(t => { t.color = t.color_hex; });
+const TASK_MAP = Object.fromEntries(DATA.tasks.map(t => [t.task, t]));
+const fmtNum = (n, d=0) => Number(n).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtSci = (v) => {
+  if (v === 0) return "0";
+  if (v >= 0.01) return fmtNum(v, 4);
+  if (v >= 0.001) return fmtNum(v, 5);
+  return v.toExponential(2).replace(".", ",");
+};
+const median = (arr) => {
+  if (!arr.length) return NaN;
+  const s = [...arr].sort((a,b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2;
+};
+const geomean = (arr) => arr.length ? Math.pow(10, arr.reduce((a,b) => a + Math.log10(b), 0) / arr.length) : NaN;
+const mean = (arr) => arr.length ? arr.reduce((a,b) => a + b, 0) / arr.length : NaN;
+
+// Tooltip engine
+const ttEl = document.getElementById("tooltip");
+function showTT(ev, html) {
+  ttEl.innerHTML = html;
+  ttEl.style.display = "block";
+  const pad = 14;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  const r = ttEl.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = ev.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = ev.clientY - r.height - pad;
+  ttEl.style.left = x + "px";
+  ttEl.style.top = y + "px";
+}
+function hideTT() { ttEl.style.display = "none"; }
+
+// SVG builder helper
+function svgEl(tag, attrs={}, text=null) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== null) el.textContent = text;
+  return el;
+}
+
+// Global Filter State
+const state = { page: "p1", group: "ALL", task: "ALL", batch: "ALL", arch: "ALL", search: "", sortCol: "wh", sortDir: -1 };
+
+function filteredConfigs() {
+  return DATA.configs.filter(c => {
+    if (state.group !== "ALL" && c.g !== state.group) return false;
+    if (state.task !== "ALL" && c.t !== state.task) return false;
+    if (state.batch !== "ALL" && c.b !== Number(state.batch)) return false;
+    if (state.arch !== "ALL" && c.ar !== state.arch) return false;
+    return true;
+  });
+}
+
+// Initialize slicers
+function initSlicers() {
+  const slTask = document.getElementById("sl-task");
+  DATA.tasks.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t.task;
+    opt.textContent = `${t.task} (${t.task_vi})`;
+    slTask.appendChild(opt);
+  });
+  const slArch = document.getElementById("sl-arch");
+  [...new Set(DATA.models.map(m => m.architecture))].forEach(ar => {
+    const opt = document.createElement("option");
+    opt.value = ar; opt.textContent = ar;
+    slArch.appendChild(opt);
+  });
+
+  document.getElementById("sl-group").addEventListener("change", e => { state.group = e.target.value; renderAll(); });
+  slTask.addEventListener("change", e => { state.task = e.target.value; renderAll(); });
+  document.getElementById("sl-batch").addEventListener("change", e => { state.batch = e.target.value; renderAll(); });
+  slArch.addEventListener("change", e => { state.arch = e.target.value; renderAll(); });
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    state.group = state.task = state.batch = state.arch = "ALL";
+    state.search = "";
+    document.getElementById("sl-group").value = "ALL";
+    document.getElementById("sl-task").value = "ALL";
+    document.getElementById("sl-batch").value = "ALL";
+    document.getElementById("sl-arch").value = "ALL";
+    document.getElementById("tbl-search").value = "";
+    renderAll();
+  });
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      state.page = btn.dataset.page;
+      document.getElementById(state.page).classList.add("active");
+      document.getElementById("slicer-bar").style.display = state.page === "p5" ? "none" : "block";
+      renderAll();
+    });
+  });
+
+  // Table search & sorting
+  document.getElementById("tbl-search").addEventListener("input", e => { state.search = e.target.value.toLowerCase(); renderTable(); });
+  document.querySelectorAll("#cfg-table th").forEach(th => {
+    th.addEventListener("click", () => {
+      const col = th.dataset.col;
+      if (state.sortCol === col) state.sortDir *= -1;
+      else { state.sortCol = col; state.sortDir = ["ms","t","ar"].includes(col) ? 1 : -1; }
+      renderTable();
+    });
+  });
+  document.getElementById("btn-export-csv").addEventListener("click", exportFilteredCSV);
+}
+
+function toggleTaskFilter(taskName) {
+  state.task = (state.task === taskName) ? "ALL" : taskName;
+  document.getElementById("sl-task").value = state.task;
+  renderAll();
+}
+
+// =========================================================================
+// PAGE 1 RENDERING
+// =========================================================================
+function renderPage1(cfgs) {
+  const kpiWrap = document.getElementById("p1-kpis");
+  if (!cfgs.length) {
+    kpiWrap.innerHTML = `<div class="kpi-card" style="grid-column:1/-1;"><div class="kpi-label">Không có cấu hình khớp bộ lọc</div><div class="kpi-sub">Bấm "Đặt lại bộ lọc" để xem toàn bộ 93 cấu hình.</div></div>`;
+    ["chart-p1-task","chart-p1-cost"].forEach(id => document.getElementById(id).innerHTML = "");
+    return;
+  }
+  const whs = cfgs.map(c => c.wh);
+  const vnds = cfgs.map(c => c.vnd1m);
+  const co2s = cfgs.map(c => c.co2_1m);
+  const medWh = median(whs), medVnd = median(vnds), medCo2 = median(co2s);
+  const spread = Math.max(...whs) / Math.min(...whs);
+
+  // Paired batch 1 vs batch 8 inside filtered configs
+  const byKey = new Map();
+  cfgs.forEach(c => {
+    const k = `${c.m}|${c.in}|${c.out}`;
+    if (!byKey.has(k)) byKey.set(k, {});
+    byKey.get(k)[c.b] = c.wh;
+  });
+  const b18Ratios = [];
+  byKey.forEach(obj => { if (obj[1] && obj[8]) b18Ratios.push(obj[1] / obj[8]); });
+  const b18Med = b18Ratios.length ? median(b18Ratios) : NaN;
+
+  kpiWrap.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Trung vị điện / truy vấn</div>
+      <div class="kpi-value num">${fmtSci(medWh)} Wh</div>
+      <div class="kpi-sub num">Khoảng: ${fmtSci(Math.min(...whs))} – ${fmtSci(Math.max(...whs))} Wh</div>
+    </div>
+    <div class="kpi-card accent">
+      <div class="kpi-label">Chi phí điện / 1 triệu truy vấn</div>
+      <div class="kpi-value num">${fmtNum(medVnd, 0)} VND</div>
+      <div class="kpi-sub num">Min ${fmtNum(Math.min(...vnds), 0)} · Max ${fmtNum(Math.max(...vnds), 0)} VND</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Phát thải / 1 triệu truy vấn</div>
+      <div class="kpi-value num">${fmtNum(medCo2, 2)} kg CO₂</div>
+      <div class="kpi-sub num">Lưới điện VN 2023 (659,2 g/kWh)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Biên độ Đắt nhất / Rẻ nhất</div>
+      <div class="kpi-value num">${fmtNum(spread, 0)}×</div>
+      <div class="kpi-sub num">Trên ${cfgs.length} cấu hình đang lọc</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-label">Hiệu quả gộp Batch 1 → 8</div>
+      <div class="kpi-value num">${isNaN(b18Med) ? "–" : `<span class="badge-good">▼ ${fmtNum(b18Med, 2)}×</span>`}</div>
+      <div class="kpi-sub">${b18Ratios.length ? `Trung vị trên ${b18Ratios.length} cặp cùng mô hình` : "Chọn cả Batch 1 & 8 để so"}</div>
+    </div>
+  `;
+
+  // Chart 1A: Task Horizontal Log Bar + Min-Max Range
+  const box = document.getElementById("chart-p1-task");
+  box.innerHTML = "";
+  const W = 680, H = 235, mL = 152, mR = 82, mT = 10, mB = 34;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const rows = DATA.tasks.map(t => {
+    const arr = cfgs.filter(c => c.t === t.task).map(c => c.wh);
+    return { ...t, n: arr.length, med: median(arr), min: Math.min(...arr), max: Math.max(...arr) };
+  }).filter(r => r.n > 0).sort((a,b) => b.med - a.med);
+
+  const minLog = -5, maxLog = -1;
+  const xScale = v => mL + ((Math.log10(v) - minLog) / (maxLog - minLog)) * (W - mL - mR);
+  // Grid
+  for (let p = -5; p <= -1; p++) {
+    const x = xScale(Math.pow(10, p));
+    svg.appendChild(svgEl("line", { x1: x, x2: x, y1: mT, y2: H - mB, stroke: "#E2E8F0", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - mB + 16, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, `10^${p}`));
+  }
+  svg.appendChild(svgEl("text", { x: (mL + W - mR) / 2, y: H - 4, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, "Wh / truy vấn (thang log10)"));
+
+  const rowH = (H - mT - mB) / Math.max(rows.length, 1);
+  rows.forEach((r, i) => {
+    const cy = mT + i * rowH + rowH / 2;
+    const x0 = xScale(1e-5), xm = xScale(r.med), xlo = xScale(r.min), xhi = xScale(r.max);
+    const g = svgEl("g", { style: "cursor:pointer;" });
+    g.appendChild(svgEl("rect", { x: mL, y: cy - 11, width: Math.max(2, xm - mL), height: 22, rx: 3, fill: r.color, opacity: 0.25 }));
+    g.appendChild(svgEl("line", { x1: xlo, x2: xhi, y1: cy, y2: cy, stroke: r.color, "stroke-width": 2.5, opacity: 0.85 }));
+    g.appendChild(svgEl("circle", { cx: xm, cy, r: 5.5, fill: r.color, stroke: "#1E293B", "stroke-width": 1.2 }));
+    g.appendChild(svgEl("text", { x: mL - 8, y: cy + 4, "text-anchor": "end", fill: "#1E293B", "font-size": 11.5, "font-weight": 600 }, r.task));
+    g.appendChild(svgEl("text", { x: xhi + 7, y: cy + 4, fill: "#334155", "font-size": 11, "font-weight": 600 }, `${fmtSci(r.med)} Wh`));
+    g.addEventListener("mousemove", ev => showTT(ev, `<strong>${r.task}</strong> (${r.task_vi})<br>Nhóm: ${r.group} · ${r.n} cấu hình<br>Trung vị: <strong>${fmtSci(r.med)} Wh/truy vấn</strong><br>Min–Max: ${fmtSci(r.min)} – ${fmtSci(r.max)} Wh<br><span class="tt-muted">Bấm để lọc theo task này</span>`));
+    g.addEventListener("mouseleave", hideTT);
+    g.addEventListener("click", () => toggleTaskFilter(r.task));
+    svg.appendChild(g);
+  });
+  box.appendChild(svg);
+
+  // Chart 1B: Power Share Stacked Bar (always 5 tasks for clarity, highlights filtered)
+  const shareBox = document.getElementById("chart-p1-share");
+  shareBox.innerHTML = "";
+  const Ws = 500, Hs = 205, sL = 136, sR = 16, sT = 8, sB = 26;
+  const sSvg = svgEl("svg", { viewBox: `0 0 ${Ws} ${Hs}` });
+  const bw = Ws - sL - sR;
+  const shH = (Hs - sT - sB) / DATA.power_share.length;
+  DATA.power_share.forEach((ps, i) => {
+    const cy = sT + i * shH + shH / 2;
+    const isDim = state.task !== "ALL" && state.task !== ps.task;
+    const g = svgEl("g", { opacity: isDim ? 0.32 : 1 });
+    let cur = sL;
+    [
+      { val: ps.gpu, col: "#1F3A5F", lab: "GPU" },
+      { val: ps.ram, col: "#2E86AB", lab: "RAM" },
+      { val: ps.cpu, col: "#94A3B8", lab: "CPU" },
+    ].forEach(seg => {
+      const w = (seg.val / 100) * bw;
+      g.appendChild(svgEl("rect", { x: cur, y: cy - 10, width: Math.max(1, w), height: 20, fill: seg.col }));
+      if (seg.val >= 15) {
+        g.appendChild(svgEl("text", { x: cur + w / 2, y: cy + 4, "text-anchor": "middle", fill: "#FFFFFF", "font-size": 10, "font-weight": 600 }, `${fmtNum(seg.val, 1)}%`));
+      }
+      cur += w;
+    });
+    g.appendChild(svgEl("text", { x: sL - 8, y: cy + 4, "text-anchor": "end", fill: "#1E293B", "font-size": 11, "font-weight": 600 }, ps.task));
+    g.addEventListener("mousemove", ev => showTT(ev, `<strong>${ps.task}</strong><br>GPU: <strong>${fmtNum(ps.gpu, 1)}%</strong> · RAM: <strong>${fmtNum(ps.ram, 1)}%</strong> · CPU: ${fmtNum(ps.cpu, 1)}%`));
+    g.addEventListener("mouseleave", hideTT);
+    sSvg.appendChild(g);
+  });
+  [0, 25, 50, 75, 100].forEach(v => {
+    const x = sL + (v / 100) * bw;
+    sSvg.appendChild(svgEl("text", { x, y: Hs - 6, "text-anchor": "middle", fill: "#64748B", "font-size": 10 }, `${v}%`));
+  });
+  shareBox.appendChild(sSvg);
+
+  // Chart 1C: Cost VND per 1M queries dot/strip plot
+  const costBox = document.getElementById("chart-p1-cost");
+  costBox.innerHTML = "";
+  const Wc = 680, Hc = 235, cL = 152, cR = 92, cT = 10, cB = 34;
+  const cSvg = svgEl("svg", { viewBox: `0 0 ${Wc} ${Hc}` });
+  const cMin = Math.log10(40), cMax = Math.log10(150000);
+  const cxScale = v => cL + ((Math.log10(Math.max(v, 40)) - cMin) / (cMax - cMin)) * (Wc - cL - cR);
+  [100, 1000, 10000, 100000].forEach(v => {
+    const x = cxScale(v);
+    cSvg.appendChild(svgEl("line", { x1: x, x2: x, y1: cT, y2: Hc - cB, stroke: "#E2E8F0" }));
+    cSvg.appendChild(svgEl("text", { x, y: Hc - cB + 16, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, fmtNum(v, 0)));
+  });
+  cSvg.appendChild(svgEl("text", { x: (cL + Wc - cR) / 2, y: Hc - 4, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, "VND / 1 triệu truy vấn (thang log)"));
+
+  const cRows = rows;
+  const crH = (Hc - cT - cB) / Math.max(cRows.length, 1);
+  cRows.forEach((r, i) => {
+    const cy = cT + i * crH + crH / 2;
+    const pts = cfgs.filter(c => c.t === r.task);
+    const medV = median(pts.map(p => p.vnd1m));
+    const minV = Math.min(...pts.map(p => p.vnd1m)), maxV = Math.max(...pts.map(p => p.vnd1m));
+    cSvg.appendChild(svgEl("line", { x1: cxScale(minV), x2: cxScale(maxV), y1: cy, y2: cy, stroke: r.color, "stroke-width": 2, opacity: 0.35 }));
+    pts.forEach(p => {
+      const dot = svgEl("circle", { cx: cxScale(p.vnd1m), cy, r: 3.3, fill: r.color, opacity: 0.65 });
+      dot.addEventListener("mousemove", ev => showTT(ev, `<strong>${p.ms}</strong> (${p.t})<br>Batch ${p.b} · In ${p.in} · Out ${p.out}<br>Chi phí: <strong>${fmtNum(p.vnd1m, 0)} VND / 1M</strong><br>CO₂: ${fmtNum(p.co2_1m, 2)} kg / 1M`));
+      dot.addEventListener("mouseleave", hideTT);
+      cSvg.appendChild(dot);
+    });
+    const mDot = svgEl("circle", { cx: cxScale(medV), cy, r: 5.5, fill: r.color, stroke: "#1E293B", "stroke-width": 1.4 });
+    mDot.addEventListener("mousemove", ev => showTT(ev, `<strong>Trung vị ${r.task}</strong><br><strong>${fmtNum(medV, 0)} VND / 1M truy vấn</strong><br>Khoảng: ${fmtNum(minV, 0)} – ${fmtNum(maxV, 0)} VND`));
+    mDot.addEventListener("mouseleave", hideTT);
+    cSvg.appendChild(mDot);
+    cSvg.appendChild(svgEl("text", { x: cL - 8, y: cy + 4, "text-anchor": "end", fill: "#1E293B", "font-size": 11.5, "font-weight": 600 }, r.task));
+    cSvg.appendChild(svgEl("text", { x: cxScale(maxV) + 7, y: cy + 4, fill: "#334155", "font-size": 10.5, "font-weight": 600 }, `${fmtNum(medV, 0)} đ`));
+  });
+  costBox.appendChild(cSvg);
+}
+
+// =========================================================================
+// PAGE 2 RENDERING
+// =========================================================================
+function renderPage2(cfgs) {
+  // 2A: Batch effect by task (log y, discrete x = 1, 8, 32)
+  const bBox = document.getElementById("chart-p2-batch");
+  bBox.innerHTML = "";
+  const W = 580, H = 260, mL = 62, mR = 24, mT = 16, mB = 38;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const xPos = { 1: mL + 40, 8: mL + (W - mL - mR) * 0.52, 32: W - mR - 40 };
+  const yMin = -4.6, yMax = -1.6;
+  const yS = v => mT + (1 - (Math.log10(v) - yMin) / (yMax - yMin)) * (H - mT - mB);
+  [-4, -3, -2].forEach(p => {
+    const y = yS(Math.pow(10, p));
+    svg.appendChild(svgEl("line", { x1: mL, x2: W - mR, y1: y, y2: y, stroke: "#E2E8F0" }));
+    svg.appendChild(svgEl("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 10.5 }, `10^${p}`));
+  });
+  [1, 8, 32].forEach(b => {
+    svg.appendChild(svgEl("line", { x1: xPos[b], x2: xPos[b], y1: mT, y2: H - mB, stroke: "#F1F5F9" }));
+    svg.appendChild(svgEl("text", { x: xPos[b], y: H - mB + 18, "text-anchor": "middle", fill: "#334155", "font-size": 11.5, "font-weight": 600 }, `Batch ${b}`));
+  });
+  svg.appendChild(svgEl("text", { x: 14, y: (H - mB + mT) / 2, transform: `rotate(-90 14 ${(H - mB + mT) / 2})`, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, "Wh / truy vấn (TB nhân, log)"));
+
+  const leg = document.getElementById("legend-p2-batch");
+  leg.innerHTML = "";
+  DATA.tasks.forEach(t => {
+    const pts = [1, 8, 32].map(b => {
+      const arr = cfgs.filter(c => c.t === t.task && c.b === b).map(c => c.wh);
+      return arr.length ? { b, v: geomean(arr), n: arr.length } : null;
+    }).filter(Boolean);
+    if (!pts.length) return;
+    const isTC = t.task === "text classification";
+    if (pts.length > 1) {
+      const dPath = pts.map((p, idx) => `${idx ? "L" : "M"} ${xPos[p.b]} ${yS(p.v)}`).join(" ");
+      svg.appendChild(svgEl("path", { d: dPath, fill: "none", stroke: t.color, "stroke-width": 2.4, "stroke-dasharray": isTC ? "6,4" : "none" }));
+    }
+    pts.forEach(p => {
+      const c = svgEl("circle", { cx: xPos[p.b], cy: yS(p.v), r: 5, fill: t.color, stroke: "#FFFFFF", "stroke-width": 1.5, style: "cursor:pointer;" });
+      c.addEventListener("mousemove", ev => showTT(ev, `<strong>${t.task}</strong> · Batch ${p.b}<br>TB nhân: <strong>${fmtSci(p.v)} Wh/truy vấn</strong><br>(${p.n} cấu hình)`));
+      c.addEventListener("mouseleave", hideTT);
+      svg.appendChild(c);
+    });
+    leg.innerHTML += `<span class="legend-item" onclick="toggleTaskFilter('${t.task}')"><span class="legend-swatch" style="background:${t.color}"></span>${t.task}${isTC ? " (nét đứt)" : ""}</span>`;
+  });
+  bBox.appendChild(svg);
+
+  // 2B: Output length effect (generative tasks)
+  const oBox = document.getElementById("chart-p2-output");
+  oBox.innerHTML = "";
+  const oSvg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const oxPos = { 20: mL + 45, 50: mL + (W - mL - mR) * 0.5, 100: W - mR - 45 };
+  const oyMin = -3.4, oyMax = -1.6;
+  const oyS = v => mT + (1 - (Math.log10(v) - oyMin) / (oyMax - oyMin)) * (H - mT - mB);
+  [-3, -2].forEach(p => {
+    const y = oyS(Math.pow(10, p));
+    oSvg.appendChild(svgEl("line", { x1: mL, x2: W - mR, y1: y, y2: y, stroke: "#E2E8F0" }));
+    oSvg.appendChild(svgEl("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 10.5 }, `10^${p}`));
+  });
+  [20, 50, 100].forEach(o => {
+    oSvg.appendChild(svgEl("line", { x1: oxPos[o], x2: oxPos[o], y1: mT, y2: H - mB, stroke: "#F1F5F9" }));
+    oSvg.appendChild(svgEl("text", { x: oxPos[o], y: H - mB + 18, "text-anchor": "middle", fill: "#334155", "font-size": 11.5, "font-weight": 600 }, `${o} token`));
+  });
+  ["text generation", "summarization"].forEach(tk => {
+    const col = TASK_MAP[tk].color;
+    [1, 8].forEach(b => {
+      const pts = [20, 50, 100].map(o => {
+        const arr = cfgs.filter(c => c.t === tk && c.b === b && c.out === o).map(c => c.wh);
+        return arr.length ? { o, v: geomean(arr), n: arr.length } : null;
+      }).filter(Boolean);
+      if (!pts.length) return;
+      if (pts.length > 1) {
+        const dp = pts.map((p, i) => `${i ? "L" : "M"} ${oxPos[p.o]} ${oyS(p.v)}`).join(" ");
+        oSvg.appendChild(svgEl("path", { d: dp, fill: "none", stroke: col, "stroke-width": 2.4, "stroke-dasharray": b === 8 ? "6,4" : "none" }));
+      }
+      pts.forEach(p => {
+        const c = svgEl("circle", { cx: oxPos[p.o], cy: oyS(p.v), r: 5, fill: col, stroke: "#FFFFFF", "stroke-width": 1.5 });
+        c.addEventListener("mousemove", ev => showTT(ev, `<strong>${tk}</strong> · Batch ${b} · Output ${p.o}<br>TB nhân: <strong>${fmtSci(p.v)} Wh/truy vấn</strong>`));
+        c.addEventListener("mouseleave", hideTT);
+        oSvg.appendChild(c);
+      });
+    });
+  });
+  oBox.appendChild(oSvg);
+
+  // 2C: Paired Factor Effects Horizontal Bar
+  const pBox = document.getElementById("chart-p2-pairs");
+  pBox.innerHTML = "";
+  const Wp = 580, Hp = 250, pL = 205, pR = 64, pT = 10, pB = 30;
+  const pSvg = svgEl("svg", { viewBox: `0 0 ${Wp} ${Hp}` });
+  const maxR = 7.0;
+  const pxS = v => pL + (v / maxR) * (Wp - pL - pR);
+  [1, 2, 4, 6].forEach(v => {
+    const x = pxS(v);
+    pSvg.appendChild(svgEl("line", { x1: x, x2: x, y1: pT, y2: Hp - pB, stroke: v === 1 ? "#94A3B8" : "#E2E8F0", "stroke-dasharray": v === 1 ? "3,3" : "none" }));
+    pSvg.appendChild(svgEl("text", { x, y: Hp - pB + 16, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, `${v}×`));
+  });
+  const prH = (Hp - pT - pB) / DATA.paired_effects.length;
+  DATA.paired_effects.forEach((ef, i) => {
+    const cy = pT + i * prH + prH / 2;
+    const col = ef.dir === "down" ? "#2E7D32" : "#1F3A5F";
+    const g = svgEl("g");
+    g.appendChild(svgEl("rect", { x: pL, y: cy - 9, width: Math.max(2, pxS(ef.median) - pL), height: 18, rx: 3, fill: col, opacity: 0.85 }));
+    g.appendChild(svgEl("text", { x: pL - 8, y: cy + 4, "text-anchor": "end", fill: "#1E293B", "font-size": 11, "font-weight": 600 }, ef.label));
+    g.appendChild(svgEl("text", { x: pxS(ef.median) + 6, y: cy + 4, fill: col, "font-size": 11, "font-weight": 700 }, `${ef.dir === "down" ? "▼" : "▲"} ${fmtNum(ef.median, 2)}×`));
+    g.addEventListener("mousemove", ev => showTT(ev, `<strong>${ef.label}</strong><br>Trung vị tỉ số: <strong>${fmtNum(ef.median, 2)}×</strong> (${ef.dir === "down" ? "giảm điện" : "tăng điện"})<br>Số cặp đối chứng: ${ef.n} cặp`));
+    g.addEventListener("mouseleave", hideTT);
+    pSvg.appendChild(g);
+  });
+  pBox.appendChild(pSvg);
+
+  // 2D: Params vs Wh (base config: batch 1, in 0/32, out 0/20)
+  const mBox = document.getElementById("chart-p2-params");
+  mBox.innerHTML = "";
+  const mSvg = svgEl("svg", { viewBox: `0 0 ${W} ${Hp}` });
+  const base = DATA.configs.filter(c => c.b === 1 && (c.in === 0 || c.in === 32) && (c.out === 0 || c.out === 20));
+  const mxMin = Math.log10(8), mxMax = Math.log10(450);
+  const myMin = -4.3, myMax = -1.8;
+  const mxS = v => mL + ((Math.log10(v) - mxMin) / (mxMax - mxMin)) * (W - mL - mR);
+  const myS = v => pT + (1 - (Math.log10(v) - myMin) / (myMax - myMin)) * (Hp - pT - 34);
+  [10, 30, 100, 300].forEach(p => {
+    const x = mxS(p);
+    mSvg.appendChild(svgEl("line", { x1: x, x2: x, y1: pT, y2: Hp - 34, stroke: "#E2E8F0" }));
+    mSvg.appendChild(svgEl("text", { x, y: Hp - 18, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, `${p}M`));
+  });
+  [-4, -3, -2].forEach(p => {
+    const y = myS(Math.pow(10, p));
+    mSvg.appendChild(svgEl("line", { x1: mL, x2: W - mR, y1: y, y2: y, stroke: "#E2E8F0" }));
+    mSvg.appendChild(svgEl("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 10.5 }, `10^${p}`));
+  });
+  mSvg.appendChild(svgEl("text", { x: (mL + W - mR) / 2, y: Hp - 3, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, "Số tham số (triệu, thang log)"));
+
+  DATA.tasks.forEach(t => {
+    const pts = base.filter(c => c.t === t.task).sort((a,b) => a.p - b.p);
+    if (!pts.length) return;
+    const isDim = state.task !== "ALL" && state.task !== t.task;
+    const g = svgEl("g", { opacity: isDim ? 0.25 : 1 });
+    if (pts.length > 1) {
+      g.appendChild(svgEl("path", { d: pts.map((p,i) => `${i?"L":"M"} ${mxS(p.p)} ${myS(p.wh)}`).join(" "), fill: "none", stroke: t.color, "stroke-width": 2 }));
+    }
+    pts.forEach(p => {
+      const dot = svgEl("circle", { cx: mxS(p.p), cy: myS(p.wh), r: 5, fill: t.color, stroke: "#FFFFFF", "stroke-width": 1.3 });
+      dot.addEventListener("mousemove", ev => showTT(ev, `<strong>${p.ms}</strong> (${p.t})<br>Tham số: <strong>${fmtNum(p.p, 1)}M</strong> · Kiến trúc: ${p.ar}<br>Wh/truy vấn: <strong>${fmtSci(p.wh)}</strong><br>GPU NVML: ${fmtNum(p.pw_nv, 1)} W`));
+      dot.addEventListener("mouseleave", hideTT);
+      g.appendChild(dot);
+      if (["T5-small", "DistilBART-CNN", "GPT-2 Medium", "ResNet-18", "ViT-base-224"].includes(p.ms)) {
+        g.appendChild(svgEl("text", { x: mxS(p.p) + (p.ms === "GPT-2 Medium" ? -8 : 7), y: myS(p.wh) + (p.ms === "T5-small" ? -7 : 4), "text-anchor": p.ms === "GPT-2 Medium" ? "end" : "start", fill: "#334155", "font-size": 9.8, "font-weight": 600 }, p.ms));
+      }
+    });
+    mSvg.appendChild(g);
+  });
+  mBox.appendChild(mSvg);
+}
+
+// =========================================================================
+// PAGE 3 RENDERING
+// =========================================================================
+function renderPage3() {
+  // 3A: Dumbbell chart vs Luccioni
+  const lBox = document.getElementById("chart-p3-luccioni");
+  lBox.innerHTML = "";
+  const W = 580, H = 245, mL = 148, mR = 66, mT = 14, mB = 34;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const rows = DATA.tasks.map(t => {
+    const arr = DATA.configs.filter(c => c.t === t.task).map(c => c.wh);
+    return { ...t, ours: mean(arr), med: median(arr), luc: t.luccioni_kwh_per_1000q, ratio: t.luccioni_kwh_per_1000q / mean(arr) };
+  }).sort((a,b) => b.ours - a.ours);
+
+  const xMin = -4.2, xMax = -1.0;
+  const xS = v => mL + ((Math.log10(v) - xMin) / (xMax - xMin)) * (W - mL - mR);
+  [-4, -3, -2, -1].forEach(p => {
+    const x = xS(Math.pow(10, p));
+    svg.appendChild(svgEl("line", { x1: x, x2: x, y1: mT, y2: H - mB, stroke: "#E2E8F0" }));
+    svg.appendChild(svgEl("text", { x, y: H - mB + 16, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, `10^${p}`));
+  });
+  svg.appendChild(svgEl("text", { x: (mL + W - mR) / 2, y: H - 4, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, "kWh / 1.000 truy vấn (thang log)"));
+
+  const rH = (H - mT - mB) / rows.length;
+  rows.forEach((r, i) => {
+    const cy = mT + i * rH + rH / 2;
+    const xa = xS(r.ours), xb = xS(r.luc);
+    const g = svgEl("g");
+    g.appendChild(svgEl("line", { x1: xa, x2: xb, y1: cy, y2: cy, stroke: "#CBD5E1", "stroke-width": 4, "stroke-linecap": "round" }));
+    g.appendChild(svgEl("circle", { cx: xa, cy, r: 6, fill: r.color }));
+    g.appendChild(svgEl("circle", { cx: xb, cy, r: 6, fill: "#FFFFFF", stroke: r.color, "stroke-width": 2.2 }));
+    g.appendChild(svgEl("text", { x: mL - 8, y: cy + 4, "text-anchor": "end", fill: "#1E293B", "font-size": 11.5, "font-weight": 600 }, r.task));
+    g.appendChild(svgEl("text", { x: xb + 10, y: cy + 4, fill: "#475569", "font-size": 11, "font-weight": 700 }, `${fmtNum(r.ratio, 0)}×`));
+    g.addEventListener("mousemove", ev => showTT(ev, `<strong>${r.task}</strong><br>Nhóm đo (T4, mean): <strong>${fmtSci(r.ours)} kWh/1.000q</strong><br>Luccioni (A100, Bảng 2): <strong>${fmtNum(r.luc, 3)} ± ${fmtNum(r.luccioni_std, 3)}</strong><br>Tỉ số Luccioni/nhóm: <strong>${fmtNum(r.ratio, 1)}×</strong>`));
+    g.addEventListener("mouseleave", hideTT);
+    svg.appendChild(g);
+  });
+  lBox.appendChild(svg);
+
+  // 3B: CodeCarbon / NVML vs GPU NVML Power (93 configs)
+  const nBox = document.getElementById("chart-p3-ccnvml");
+  nBox.innerHTML = "";
+  const nSvg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const nL = 56, nR = 24;
+  const nxS = p => nL + ((p - 30) / (74 - 30)) * (W - nL - nR);
+  const nyS = r => mT + (1 - (r - 1.08) / (1.34 - 1.08)) * (H - mT - mB);
+  [35, 45, 55, 65, 70].forEach(p => {
+    const x = nxS(p);
+    nSvg.appendChild(svgEl("line", { x1: x, x2: x, y1: mT, y2: H - mB, stroke: p === 70 ? "#EF4444" : "#E2E8F0", "stroke-dasharray": p === 70 ? "4,3" : "none" }));
+    nSvg.appendChild(svgEl("text", { x, y: H - mB + 16, "text-anchor": "middle", fill: p === 70 ? "#C62828" : "#64748B", "font-size": 10.5, "font-weight": p === 70 ? 700 : 400 }, p === 70 ? "70W TDP" : `${p}W`));
+  });
+  [1.10, 1.15, 1.20, 1.25, 1.30].forEach(v => {
+    const y = nyS(v);
+    nSvg.appendChild(svgEl("line", { x1: nL, x2: W - nR, y1: y, y2: y, stroke: "#E2E8F0" }));
+    nSvg.appendChild(svgEl("text", { x: nL - 7, y: y + 4, "text-anchor": "end", fill: "#64748B", "font-size": 10.5 }, fmtNum(v, 2)));
+  });
+  // Theoretical curve 1 + offset / P_nvml
+  const off = DATA.constants.cc_nvml_offset_w;
+  const curvePts = [];
+  for (let p = 34; p <= 69; p += 1) curvePts.push(`${p === 34 ? "M" : "L"} ${nxS(p)} ${nyS(1 + off / p)}`);
+  nSvg.appendChild(svgEl("path", { d: curvePts.join(" "), fill: "none", stroke: "#1F3A5F", "stroke-width": 1.8, "stroke-dasharray": "5,4" }));
+  nSvg.appendChild(svgEl("text", { x: nxS(44), y: nyS(1 + off / 44) - 8, fill: "#1F3A5F", "font-size": 10.5, "font-weight": 700 }, `1 + ${fmtNum(off, 1)}W / P_NVML`));
+
+  DATA.configs.forEach(c => {
+    const dot = svgEl("circle", { cx: nxS(c.pw_nv), cy: nyS(c.cc_nv), r: 3.8, fill: TASK_MAP[c.t].color, opacity: 0.8 });
+    dot.addEventListener("mousemove", ev => showTT(ev, `<strong>${c.ms}</strong> (B${c.b}, In${c.in}, Out${c.out})<br>NVML GPU: <strong>${fmtNum(c.pw_nv, 1)} W</strong> · CodeCarbon GPU: <strong>${fmtNum(c.pw_cc, 1)} W</strong><br>Chênh lệch: <strong>+${fmtNum(c.pw_cc - c.pw_nv, 1)} W</strong> (tỉ số ${fmtNum(c.cc_nv, 3)}×)`));
+    dot.addEventListener("mouseleave", hideTT);
+    nSvg.appendChild(dot);
+  });
+  nSvg.appendChild(svgEl("text", { x: (nL + W - nR) / 2, y: H - 4, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, "Công suất GPU đo trực tiếp bằng NVML (W)"));
+  nBox.appendChild(nSvg);
+
+  // 3C: ML Model Comparison (A, B cân bằng, B Macro 12M, C)
+  const mBox = document.getElementById("chart-p3-models");
+  mBox.innerHTML = "";
+  const mSvg = svgEl("svg", { viewBox: `0 0 ${W} 245` });
+  const bModels = DATA.model_bench.filter(m => !m.name.startsWith("Dummy"));
+  const bL = 178, bR = 46, bT = 10, bB = 30;
+  const maxE = 160;
+  const bxS = v => bL + (Math.min(v, maxE) / maxE) * (W - bL - bR);
+  [0, 25, 50, 100, 150].forEach(v => {
+    const x = bxS(v);
+    mSvg.appendChild(svgEl("line", { x1: x, x2: x, y1: bT, y2: 245 - bB, stroke: "#E2E8F0" }));
+    mSvg.appendChild(svgEl("text", { x, y: 245 - bB + 16, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, `${v}%`));
+  });
+  const grpH = (245 - bT - bB) / bModels.length;
+  bModels.forEach((mb, i) => {
+    const y0 = bT + i * grpH + 6;
+    const shortName = mb.name.replace(" (baseline)", "").replace(" (mô hình chính)", " ★").replace(" (đối chứng)", "");
+    mSvg.appendChild(svgEl("text", { x: bL - 8, y: y0 + 21, "text-anchor": "end", fill: "#1E293B", "font-size": 11, "font-weight": mb.name.includes("bậc 2") ? 700 : 600 }, shortName));
+    const bars = [
+      { v: mb.A_med, col: "#2E86AB", lbl: "Cách A" },
+      { v: mb.B_med, col: "#1F3A5F", lbl: "Cách B cân bằng 12 MH" },
+      { v: mb.B_mac12, col: "#F18F01", lbl: "Cách B Macro 12 MH" },
+      { v: mb.C_med, col: "#94A3B8", lbl: "Cách C (không đo)" },
+    ];
+    bars.forEach((bar, j) => {
+      const y = y0 + j * 9.5;
+      const rect = svgEl("rect", { x: bL, y, width: Math.max(2, bxS(bar.v) - bL), height: 7.5, rx: 2, fill: bar.col });
+      rect.addEventListener("mousemove", ev => showTT(ev, `<strong>${mb.name}</strong><br>${bar.lbl}: sai trung vị <strong>${fmtNum(bar.v, 1)}%</strong><br>R²: A=${fmtNum(mb.A_R2,3)} · B=${fmtNum(mb.B_R2,3)} · C=${fmtNum(mb.C_R2,3)}`));
+      rect.addEventListener("mouseleave", hideTT);
+      mSvg.appendChild(rect);
+      if (j === 1 || mb.name.includes("bậc 2")) {
+        mSvg.appendChild(svgEl("text", { x: bxS(bar.v) + 4, y: y + 6.5, fill: "#334155", "font-size": 9.3, "font-weight": j === 1 ? 700 : 500 }, `${fmtNum(bar.v, 1)}%`));
+      }
+    });
+  });
+  mBox.appendChild(mSvg);
+
+  // 3D: Quality Notes
+  const qBox = document.getElementById("p3-quality-notes");
+  const c = DATA.constants;
+  qBox.innerHTML = `
+    <div class="kr-item good">
+      <div class="kr-title">Độ lặp lại rất cao (CV trung vị ${fmtNum(c.cv_median_pct, 2)}%)</div>
+      <div class="kr-desc">1.019 / 1.023 lần đo vượt qua ngưỡng lọc ±10% quanh median cấu hình (chỉ loại 4 ngoại lệ, giữ đủ 93/93 cấu hình).</div>
+    </div>
+    <div class="kr-item">
+      <div class="kr-title">Hai dụng cụ độc lập khớp thứ tự hoàn hảo (r = ${fmtNum(c.cc_nvml_r, 4)})</div>
+      <div class="kr-desc">CodeCarbon GPU cao hơn NVML một độ lệch cộng đều ~+${fmtNum(c.cc_nvml_offset_w, 1)} W (${fmtNum(c.cc_over_tdp_pct, 1)}% dòng vượt TDP 70 W của T4), cần nêu rõ trong báo cáo.</div>
+    </div>
+    <div class="kr-item accent">
+      <div class="kr-title">Phạm vi áp dụng của dữ liệu & mô hình</div>
+      <div class="kr-desc">Đo ở độ chính xác FP32 trên 1 GPU Tesla T4, 12 mô hình nhỏ (11,7–354,8M tham số), chưa tính PUE trung tâm dữ liệu (1,2–1,6×) và chưa bao gồm image generation.</div>
+    </div>
+  `;
+}
+
+// =========================================================================
+// PAGE 4 RENDERING (12 MODELS + 93 CONFIGS TABLE)
+// =========================================================================
+function renderPage4(cfgs) {
+  const mBox = document.getElementById("chart-p4-models");
+  mBox.innerHTML = "";
+  const groups = {};
+  cfgs.forEach(c => {
+    if (!groups[c.m]) groups[c.m] = { ms: c.ms, t: c.t, ar: c.ar, p: c.p, whs: [], vnds: [] };
+    groups[c.m].whs.push(c.wh);
+    groups[c.m].vnds.push(c.vnd1m);
+  });
+  const rows = Object.values(groups).map(g => ({
+    ...g, med: median(g.whs), min: Math.min(...g.whs), max: Math.max(...g.whs), medVnd: median(g.vnds), n: g.whs.length
+  })).sort((a,b) => b.med - a.med);
+
+  if (!rows.length) {
+    mBox.innerHTML = `<div style="color:#64748B;font-size:12.5px;padding:12px 0;">Không có mô hình nào khớp bộ lọc.</div>`;
+  } else {
+    const W = 1200, H = Math.max(120, rows.length * 25 + 42), mL = 170, mR = 165, mT = 8, mB = 30;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    const xMin = -5, xMax = -1.2;
+    const xS = v => mL + ((Math.log10(v) - xMin) / (xMax - xMin)) * (W - mL - mR);
+    [-5, -4, -3, -2].forEach(p => {
+      const x = xS(Math.pow(10, p));
+      svg.appendChild(svgEl("line", { x1: x, x2: x, y1: mT, y2: H - mB, stroke: "#E2E8F0" }));
+      svg.appendChild(svgEl("text", { x, y: H - mB + 15, "text-anchor": "middle", fill: "#64748B", "font-size": 10.5 }, `10^${p} Wh`));
+    });
+    const rH = (H - mT - mB) / rows.length;
+    rows.forEach((r, i) => {
+      const cy = mT + i * rH + rH / 2;
+      const col = TASK_MAP[r.t].color;
+      const xm = xS(r.med), xlo = xS(r.min), xhi = xS(r.max);
+      const g = svgEl("g");
+      g.appendChild(svgEl("rect", { x: mL, y: cy - 8, width: Math.max(2, xm - mL), height: 16, rx: 3, fill: col, opacity: 0.25 }));
+      g.appendChild(svgEl("line", { x1: xlo, x2: xhi, y1: cy, y2: cy, stroke: col, "stroke-width": 2.4 }));
+      g.appendChild(svgEl("circle", { cx: xm, cy, r: 4.8, fill: col, stroke: "#1E293B", "stroke-width": 1.1 }));
+      g.appendChild(svgEl("text", { x: mL - 8, y: cy + 4, "text-anchor": "end", fill: "#1E293B", "font-size": 11.5, "font-weight": 600 }, `${r.ms} (${fmtNum(r.p, 0)}M)`));
+      g.appendChild(svgEl("text", { x: xhi + 8, y: cy + 4, fill: "#334155", "font-size": 10.8, "font-weight": 600 }, `${fmtSci(r.med)} Wh · ${fmtNum(r.medVnd, 0)} đ/1M`));
+      g.addEventListener("mousemove", ev => showTT(ev, `<strong>${r.ms}</strong> · ${r.ar}<br>Task: ${r.t} · Tham số: ${fmtNum(r.p, 2)}M<br>Trung vị: <strong>${fmtSci(r.med)} Wh</strong> (${fmtNum(r.medVnd, 0)} VND/1M)<br>Số cấu hình đang lọc: ${r.n}`));
+      g.addEventListener("mouseleave", hideTT);
+      svg.appendChild(g);
+    });
+    mBox.appendChild(svg);
+  }
+  renderTable();
+}
+
+function renderTable() {
+  let rows = filteredConfigs();
+  if (state.search) {
+    rows = rows.filter(c => `${c.ms} ${c.m} ${c.t} ${c.ar} batch ${c.b}`.toLowerCase().includes(state.search));
+  }
+  const col = state.sortCol, dir = state.sortDir;
+  rows.sort((a, b) => {
+    const va = a[col], vb = b[col];
+    return typeof va === "string" ? va.localeCompare(vb) * dir : (va - vb) * dir;
+  });
+  const maxLog = Math.log10(0.043), minLog = Math.log10(0.000025);
+  const tbody = document.getElementById("cfg-tbody");
+  tbody.innerHTML = rows.map(c => {
+    const colHex = TASK_MAP[c.t].color;
+    const pct = Math.max(4, Math.min(100, ((Math.log10(c.wh) - minLog) / (maxLog - minLog)) * 100));
+    const cvCls = c.cv <= 2 ? "badge-good" : (c.cv <= 3.5 ? "badge-warn" : "badge-bad");
+    return `<tr>
+      <td><strong>${c.ms}</strong></td>
+      <td><span class="task-pill"><span class="dot" style="background:${colHex}"></span>${c.t}</span></td>
+      <td style="color:#64748B;">${c.ar}</td>
+      <td class="num-col num">${fmtNum(c.p, 1)}</td>
+      <td class="num-col num">${c.b}</td>
+      <td class="num-col num">${c.in || "–"}</td>
+      <td class="num-col num">${c.out || "–"}</td>
+      <td class="num-col num"><div class="bar-cell"><span>${fmtSci(c.wh)}</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%;background:${colHex};"></div></div></div></td>
+      <td class="num-col num">${fmtNum(c.vnd1m, 0)}</td>
+      <td class="num-col num">${fmtNum(c.co2_1m, 3)}</td>
+      <td class="num-col num">${fmtNum(c.msq, 1)}</td>
+      <td class="num-col num">${fmtNum(c.pw_nv, 1)}</td>
+      <td class="num-col num"><span class="${cvCls}">${fmtNum(c.cv, 2)}%</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function exportFilteredCSV() {
+  const rows = filteredConfigs();
+  const cols = ["ms","t","ar","p","b","in","out","wh","vnd1m","co2_1m","msq","pw_nv","cv"];
+  const hdr = ["model_short","task","architecture","params_million","batch_size","input_len","output_len","wh_per_query","vnd_per_1m","kgco2_per_1m","ms_per_query","gpu_w_nvml","cv_pct"];
+  const lines = [hdr.join(","), ...rows.map(r => cols.map(k => `"${r[k]}"`).join(","))];
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ds111_configs_filtered.csv";
+  a.click();
+}
+
+// =========================================================================
+// PAGE 5: LIVE POLY2 SIMULATOR (EXACT SCIKIT-LEARN EQUIVALENCE)
+// =========================================================================
+const sim = { task: "text generation", params: 124.44, batch: 8, inLen: 128, outLen: 50, mode: "one_shot", vol: 1000000, pue: 1.0 };
+
+function predictPoly2(taskName, paramsM, batch, inLen, outLen) {
+  const P = DATA.poly2;
+  const x = [
+    taskName === "text classification" ? 1 : 0,
+    taskName === "question answering" ? 1 : 0,
+    taskName === "image classification" ? 1 : 0,
+    taskName === "text generation" ? 1 : 0,
+    taskName === "summarization" ? 1 : 0,
+    Math.log10(Math.max(paramsM, 1e-6)),
+    Math.log2(Math.max(batch, 1)),
+    inLen,
+    outLen,
+  ];
+  const z = x.map((v, i) => (v - P.mean[i]) / P.scale[i]);
+  let yhat = P.intercept;
+  for (let j = 0; j < P.powers.length; j++) {
+    const pw = P.powers[j];
+    let term = 1.0;
+    for (let k = 0; k < 9; k++) {
+      if (pw[k] === 1) term *= z[k];
+      else if (pw[k] === 2) term *= z[k] * z[k];
+    }
+    yhat += P.coef[j] * term;
+  }
+  return Math.pow(10, yhat);
+}
+
+function checkDomain(taskName, paramsM, batch, inLen, outLen) {
+  const dm = DATA.poly2.domain[taskName];
+  const warns = [];
+  [["params", paramsM, "Số tham số (M)"], ["batch", batch, "Batch"], ["input", inLen, "Input (token)"], ["output", outLen, "Output (token)"]].forEach(([k, v, lbl]) => {
+    const [lo, hi] = dm[k];
+    if (v < lo || v > hi) warns.push(`${lbl} = ${v} nằm ngoài khoảng đã đo [${lo}, ${hi}] → ngoại suy, không đáng tin`);
+  });
+  return warns;
+}
+
+function syncSimUI() {
+  const dm = DATA.poly2.domain[sim.task];
+  document.getElementById("sim-task").value = sim.task;
+  document.getElementById("sim-task-hint").textContent = TASK_MAP[sim.task].group;
+  document.getElementById("sim-params-dom").textContent = `Đã đo: ${dm.params[0]}–${dm.params[1]}M`;
+  document.getElementById("sim-params").value = sim.params;
+  document.getElementById("sim-params-range").value = Math.min(400, Math.max(10, sim.params));
+  document.getElementById("sim-batch-dom").textContent = `Đã đo: ${dm.batch[0]}–${dm.batch[1]}`;
+
+  document.querySelectorAll("#sim-batch-group .seg-btn").forEach(b => {
+    const bv = Number(b.dataset.batch);
+    b.classList.toggle("active", bv === sim.batch);
+  });
+
+  const isImg = sim.task === "image classification";
+  const isGen = sim.task === "text generation" || sim.task === "summarization";
+  if (isImg) sim.inLen = 0;
+  else if (sim.inLen === 0) sim.inLen = 128;
+  if (!isGen) sim.outLen = 0;
+  else if (sim.outLen === 0) sim.outLen = 50;
+
+  document.getElementById("sim-in").disabled = isImg;
+  document.getElementById("sim-in-range").disabled = isImg;
+  document.getElementById("sim-in").value = sim.inLen;
+  document.getElementById("sim-in-range").value = sim.inLen;
+  document.getElementById("sim-in-dom").textContent = isImg ? "Không áp dụng (ảnh)" : `Đã đo: ${dm.input[0]}–${dm.input[1]}`;
+
+  document.getElementById("sim-out").disabled = !isGen;
+  document.getElementById("sim-out-range").disabled = !isGen;
+  document.getElementById("sim-out").value = sim.outLen;
+  document.getElementById("sim-out-range").value = sim.outLen;
+  document.getElementById("sim-out-dom").textContent = !isGen ? "Không áp dụng (không sinh)" : `Đã đo: ${dm.output[0]}–${dm.output[1]}`;
+
+  renderSimResults();
+}
+
+function renderSimResults() {
+  const wh = predictPoly2(sim.task, sim.params, sim.batch, sim.inLen, sim.outLen) * sim.pue;
+  const F = sim.mode === "one_shot" ? DATA.poly2.factor_p90_one_shot : DATA.poly2.factor_p90_zero_shot;
+  const kwhTotal = wh * sim.vol / 1000.0;
+  const vndTotal = kwhTotal * DATA.constants.price_vnd_kwh;
+  const kgCo2 = kwhTotal * DATA.constants.emission_g_kwh / 1000.0;
+
+  const warns = checkDomain(sim.task, sim.params, sim.batch, sim.inLen, sim.outLen);
+  const alEl = document.getElementById("sim-domain-alert");
+  if (warns.length) {
+    alEl.className = "alert warn";
+    alEl.innerHTML = `CẢNH BÁO NGOẠI SUY:<br>• ${warns.join("<br>• ")}`;
+  } else {
+    alEl.className = "alert ok";
+    alEl.innerHTML = `✔ Đầu vào nằm trong vùng dữ liệu đã đo trên GPU Tesla T4 (${sim.task}). Khoảng tin cậy 90%: chia/nhân <strong>${fmtNum(F, 2)}×</strong>.`;
+  }
+
+  document.getElementById("sim-kpis").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Dự đoán điện / truy vấn</div>
+      <div class="kpi-value num">${fmtSci(wh)} Wh</div>
+      <div class="kpi-sub num">Khoảng 90%: ${fmtSci(wh / F)} – ${fmtSci(wh * F)} Wh</div>
+    </div>
+    <div class="kpi-card accent">
+      <div class="kpi-label">Chi phí điện (${fmtNum(sim.vol, 0)} truy vấn)</div>
+      <div class="kpi-value num">${fmtNum(vndTotal, 0)} VND</div>
+      <div class="kpi-sub num">${fmtNum(vndTotal / F, 0)} – ${fmtNum(vndTotal * F, 0)} VND (PUE ${fmtNum(sim.pue, 1)})</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-label">Phát thải CO₂ (${fmtNum(sim.vol, 0)} truy vấn)</div>
+      <div class="kpi-value num">${fmtNum(kgCo2, 2)} kg CO₂</div>
+      <div class="kpi-sub num">Tương đương ${fmtNum(kwhTotal, 2)} kWh điện</div>
+    </div>
+  `;
+
+  // What-if Batch Comparison Chart
+  const bChart = document.getElementById("chart-sim-batch");
+  bChart.innerHTML = "";
+  const isGen = sim.task === "text generation" || sim.task === "summarization";
+  const bOpts = isGen ? [1, 8] : [1, 8, 32];
+  const bData = bOpts.map(b => {
+    const w = predictPoly2(sim.task, sim.params, b, sim.inLen, sim.outLen) * sim.pue;
+    const vnd = (w * sim.vol / 1000.0) * DATA.constants.price_vnd_kwh;
+    return { b, wh: w, vnd };
+  });
+  const W = 620, H = bOpts.length * 46 + 24, mL = 86, mR = 148;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const maxV = Math.max(...bData.map(x => x.vnd), 1);
+  const b1Vnd = bData[0].vnd;
+  bData.forEach((d, i) => {
+    const y = 12 + i * 44;
+    const bw = Math.max(4, (d.vnd / maxV) * (W - mL - mR));
+    const active = d.b === sim.batch;
+    const col = active ? "#1F3A5F" : "#94A3B8";
+    svg.appendChild(svgEl("text", { x: mL - 10, y: y + 19, "text-anchor": "end", fill: "#1E293B", "font-size": 12.5, "font-weight": active ? 700 : 500 }, `Batch ${d.b}${active ? " ★" : ""}`));
+    svg.appendChild(svgEl("rect", { x: mL, y: y + 4, width: bw, height: 22, rx: 4, fill: col }));
+    const saveTxt = d.b === 1 ? "" : ` (▼ ${fmtNum(b1Vnd / d.vnd, 1)}×)`;
+    svg.appendChild(svgEl("text", { x: mL + bw + 8, y: y + 19, fill: active ? "#1F3A5F" : "#475569", "font-size": 11.5, "font-weight": 700 }, `${fmtNum(d.vnd, 0)} VND${saveTxt}`));
+  });
+  bChart.appendChild(svg);
+
+  // 3 Nearest measured configs in same task
+  const sameTask = DATA.configs.filter(c => c.t === sim.task);
+  const scored = sameTask.map(c => {
+    const dist = Math.abs(Math.log10(c.p) - Math.log10(Math.max(sim.params, 1))) * 3
+               + Math.abs(Math.log2(c.b) - Math.log2(sim.batch))
+               + Math.abs(c.in - sim.inLen) / 96
+               + Math.abs(c.out - sim.outLen) / 80;
+    return { ...c, dist };
+  }).sort((a,b) => a.dist - b.dist).slice(0, 3);
+
+  document.getElementById("sim-nearest").innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>Mô hình đo thật</th><th class="num-col">Tham số</th><th class="num-col">B / In / Out</th><th class="num-col">Đo thật (Wh)</th><th class="num-col">VND / 1M thật</th></tr></thead>
+      <tbody>
+        ${scored.map(c => `<tr>
+          <td><strong>${c.ms}</strong></td>
+          <td class="num-col num">${fmtNum(c.p, 1)}M</td>
+          <td class="num-col num">${c.b} / ${c.in} / ${c.out}</td>
+          <td class="num-col num"><strong>${fmtSci(c.wh)}</strong></td>
+          <td class="num-col num">${fmtNum(c.vnd1m, 0)} đ</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function initSimulator() {
+  const sl = document.getElementById("sim-task");
+  DATA.tasks.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t.task; opt.textContent = `${t.task} (${t.task_vi})`;
+    sl.appendChild(opt);
+  });
+  sl.addEventListener("change", e => { sim.task = e.target.value; syncSimUI(); });
+
+  const pIn = document.getElementById("sim-params"), pRng = document.getElementById("sim-params-range");
+  pIn.addEventListener("input", () => { sim.params = Number(pIn.value) || 1; pRng.value = Math.min(400, Math.max(10, sim.params)); renderSimResults(); });
+  pRng.addEventListener("input", () => { sim.params = Number(pRng.value); pIn.value = sim.params; renderSimResults(); });
+
+  document.querySelectorAll("#sim-batch-group .seg-btn").forEach(b => {
+    b.addEventListener("click", () => { sim.batch = Number(b.dataset.batch); syncSimUI(); });
+  });
+  const iIn = document.getElementById("sim-in"), iRng = document.getElementById("sim-in-range");
+  iIn.addEventListener("input", () => { sim.inLen = Number(iIn.value) || 0; iRng.value = sim.inLen; renderSimResults(); });
+  iRng.addEventListener("input", () => { sim.inLen = Number(iRng.value); iIn.value = sim.inLen; renderSimResults(); });
+
+  const oIn = document.getElementById("sim-out"), oRng = document.getElementById("sim-out-range");
+  oIn.addEventListener("input", () => { sim.outLen = Number(oIn.value) || 0; oRng.value = sim.outLen; renderSimResults(); });
+  oRng.addEventListener("input", () => { sim.outLen = Number(oRng.value); oIn.value = sim.outLen; renderSimResults(); });
+
+  document.querySelectorAll("#sim-mode-group .seg-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      sim.mode = b.dataset.mode;
+      document.querySelectorAll("#sim-mode-group .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderSimResults();
+    });
+  });
+  document.getElementById("sim-vol").addEventListener("change", e => { sim.vol = Number(e.target.value); renderSimResults(); });
+  document.getElementById("sim-pue").addEventListener("input", e => { sim.pue = Math.max(1.0, Number(e.target.value) || 1.0); renderSimResults(); });
+
+  const PRESETS = {
+    sst2:   { task: "text classification",  params: 66.96,  batch: 32, inLen: 128, outLen: 0 },
+    resnet: { task: "image classification", params: 25.56,  batch: 8,  inLen: 0,   outLen: 0 },
+    gpt2:   { task: "text generation",      params: 124.44, batch: 8,  inLen: 128, outLen: 50 },
+    gpt2m:  { task: "text generation",      params: 354.82, batch: 1,  inLen: 128, outLen: 100 },
+    llm7b:  { task: "text generation",      params: 7000,   batch: 1,  inLen: 128, outLen: 100 },
+  };
+  document.querySelectorAll(".preset-btn").forEach(b => {
+    b.addEventListener("click", () => { Object.assign(sim, PRESETS[b.dataset.preset]); syncSimUI(); });
+  });
+  syncSimUI();
+}
+
+function renderAll() {
+  const cfgs = filteredConfigs();
+  const runs = cfgs.reduce((s, c) => s + c.nr, 0);
+  document.getElementById("filter-status").textContent = `${cfgs.length} / ${DATA.constants.total_configs} cấu hình · ${fmtNum(runs, 0)} lần đo`;
+  if (state.page === "p1") renderPage1(cfgs);
+  if (state.page === "p2") renderPage2(cfgs);
+  if (state.page === "p3") renderPage3();
+  if (state.page === "p4") renderPage4(cfgs);
+  if (state.page === "p5") renderSimResults();
+}
+
+initSlicers();
+initSimulator();
+renderAll();
+</script>
+</body>
+</html>

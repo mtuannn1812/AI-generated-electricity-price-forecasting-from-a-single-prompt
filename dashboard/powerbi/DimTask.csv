@@ -1,0 +1,6 @@
+﻿task,task_vi,task_group,is_generative,sort_order,color_hex,luccioni_kwh_per_1000q,luccioni_std
+text classification,Phân loại văn bản,Không sinh,0,1,#257de0,0.002,0.001
+question answering,Hỏi đáp trích xuất,Không sinh,0,2,#f47230,0.003,0.001
+image classification,Phân loại ảnh,Không sinh,0,3,#00b894,0.007,0.001
+text generation,Sinh văn bản,Sinh nội dung,1,4,#f2a600,0.047,0.03
+summarization,Tóm tắt văn bản,Sinh nội dung,1,5,#ee7fac,0.049,0.01

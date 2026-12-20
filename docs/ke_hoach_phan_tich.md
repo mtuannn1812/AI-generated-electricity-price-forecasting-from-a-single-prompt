@@ -109,18 +109,16 @@ Những điểm rút ra:
 
 ---
 
-## 4. Bài 3 · Dashboard (Power BI)
+## 4. Bài 3 · Dashboard → `dashboard/index.html` & `dashboard/powerbi/` (xong)
 
-Hướng dẫn kỹ thuật: `docs/huong_dan_powerbi.md`.
+Hướng dẫn kỹ thuật & quy trình nạp Power BI: `docs/huong_dan_powerbi.md`. Script sinh tự động: `dashboard/build_dashboard.py`.
 
-| Thành phần | Nội dung đề xuất |
+| Thành phần | Nội dung đã triển khai |
 |---|---|
-| Goal | Giảm chi phí điện cho 1.000 truy vấn khi triển khai mô hình AI |
-| Metric (KPI) | Wh/truy vấn, VND/1.000 truy vấn, gCO2/1.000 truy vấn; theo task, mô hình, batch, độ dài output |
-| Key Result (ví dụ) | Chuyển batch 1 → batch 8 giảm điện trung vị 6,1 lần ở task sinh nội dung (EDA mục 6.3) |
-
-Trang gợi ý: (1) Tổng quan KPI theo task · (2) Ảnh hưởng batch và độ dài output · (3) So với Luccioni · (4) Chi tiết từng mô hình.
-Dữ liệu nạp vào Power BI: `data/processed/dataset_clean.csv` (đã lọc; có `wh_per_query`, `vnd_per_1000q`, `co2_g_per_1000q`) và `dataset_by_config.csv` cho trang theo cấu hình. Không nạp file thô.
+| Goal | Giảm chi phí điện cho 1.000 / 1 triệu truy vấn khi triển khai mô hình AI |
+| Metric (KPI) | Wh/truy vấn, VND/1 triệu truy vấn, kgCO2/1 triệu truy vấn, biên độ Đắt/Rẻ, hệ số giảm Batch 1 → 8 |
+| Key Result | Chuyển batch 1 → batch 8 giảm điện trung vị 6,14× ở task sinh nội dung; đo trước 1 cấu hình giảm sai số dự đoán từ 51,3% xuống 15,6% |
+| Sản phẩm | `dashboard/index.html` (5 trang tương tác ngoại tuyến, tích hợp mô phỏng Poly2 trực tiếp) và `dashboard/powerbi/` (5 bảng Star Schema CSV, `ds111_theme.json`, `measures.dax`) |
 
 ---
 

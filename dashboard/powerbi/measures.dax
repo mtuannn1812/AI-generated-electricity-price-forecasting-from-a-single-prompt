@@ -1,0 +1,90 @@
+-- ============================================================================
+-- DS111 · Bộ Measures DAX cho Dashboard Điện năng & Chi phí Suy luận AI
+-- Nạp dữ liệu từ dashboard/powerbi/: DimTask, DimModel, FactByConfig, FactRuns
+-- Quan hệ 1-nhiều (Single direction):
+--   DimTask[task]  1 -> * FactByConfig[task]  (và FactRuns[task])
+--   DimModel[model] 1 -> * FactByConfig[model] (và FactRuns[model])
+-- ============================================================================
+
+-- 1. KPI Nền tảng (trên 93 cấu hình độc lập, tránh giả lặp 11 lần đo)
+Số cấu hình = COUNTROWS ( FactByConfig )
+
+Số lần đo sạch = COUNTROWS ( FactRuns )
+
+Wh/truy vấn (Trung vị) =
+MEDIAN ( FactByConfig[wh_per_query_mean] )
+
+Wh/truy vấn (Trung bình) =
+AVERAGE ( FactByConfig[wh_per_query_mean] )
+
+Wh/truy vấn NVML (Trung vị) =
+MEDIAN ( FactByConfig[gpu_wh_nvml_mean] )
+
+-- 2. Chi phí điện (EVN bình quân chưa VAT: 2159.9037 VND/kWh) & CO2 (659.2 gCO2/kWh)
+VND / 1.000 truy vấn (Trung vị) =
+MEDIAN ( FactByConfig[vnd_per_1000q_mean] )
+
+VND / 1 triệu truy vấn (Trung vị) =
+MEDIAN ( FactByConfig[vnd_per_1m] )
+
+kgCO2 / 1 triệu truy vấn (Trung vị) =
+MEDIAN ( FactByConfig[kgco2_per_1m] )
+
+Tỉ số Đắt nhất / Rẻ nhất =
+DIVIDE (
+    MAX ( FactByConfig[wh_per_query_mean] ),
+    MIN ( FactByConfig[wh_per_query_mean] )
+)
+
+-- 3. Hiệu quả tối ưu Batch 1 -> Batch 8 (so trung vị cùng bộ lọc)
+Wh Batch 1 =
+CALCULATE ( [Wh/truy vấn (Trung vị)], FactByConfig[batch_size] = 1 )
+
+Wh Batch 8 =
+CALCULATE ( [Wh/truy vấn (Trung vị)], FactByConfig[batch_size] = 8 )
+
+Hệ số giảm Batch 1 -> 8 =
+DIVIDE ( [Wh Batch 1], [Wh Batch 8] )
+
+Tiết kiệm VND / 1M (Batch 1 -> 8) =
+CALCULATE ( [VND / 1 triệu truy vấn (Trung vị)], FactByConfig[batch_size] = 1 )
+    - CALCULATE ( [VND / 1 triệu truy vấn (Trung vị)], FactByConfig[batch_size] = 8 )
+
+Nhãn tiết kiệm Batch 1 -> 8 =
+VAR Ratio = [Hệ số giảm Batch 1 -> 8]
+RETURN
+    IF (
+        ISBLANK ( Ratio ),
+        "–",
+        "▼ Giảm " & FORMAT ( Ratio, "0.0" ) & "×"
+    )
+
+-- 4. So sánh với mốc Luccioni (2024) - Bảng 2
+Luccioni kWh / 1.000 truy vấn =
+AVERAGE ( DimTask[luccioni_kwh_per_1000q] )
+
+Tỉ số Luccioni / Nhóm đo =
+DIVIDE ( [Luccioni kWh / 1.000 truy vấn], [Wh/truy vấn (Trung bình)] )
+
+-- 5. Chất lượng phép đo (CodeCarbon vs NVML & Độ lặp lại CV%)
+Tỉ số CodeCarbon / NVML =
+MEDIAN ( FactByConfig[cc_nvml_ratio_med] )
+
+CV % lặp lại (Trung vị) =
+MEDIAN ( FactByConfig[cv_pct] )
+
+Công suất GPU NVML (W) =
+MEDIAN ( FactByConfig[gpu_w_nvml_mean] )
+
+-- 6. Màu động theo Task & Ngữ nghĩa (thân thiện người mù màu)
+Màu theo Task =
+SELECTEDVALUE ( DimTask[color_hex], "#1F3A5F" )
+
+Màu cảnh báo CV % =
+SWITCH (
+    TRUE (),
+    ISBLANK ( [CV % lặp lại (Trung vị)] ), "#94A3B8",
+    [CV % lặp lại (Trung vị)] <= 2.0,      "#2E7D32",
+    [CV % lặp lại (Trung vị)] <= 3.5,      "#F9A825",
+                                           "#C62828"
+)
