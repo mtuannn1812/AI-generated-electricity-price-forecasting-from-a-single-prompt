@@ -71,11 +71,11 @@ Chi tiết: `notebooks/05_du_doan.ipynb` mục 9. Mô hình chính: hồi quy đ
 
 | Tình huống dùng | R² | Sai trung vị |
 |---|---|---|
-| Cấu hình mới của mô hình AI đã đo | 0,992 | 11% |
-| **Mô hình AI mới, đo trước 1 cấu hình** | **0,990** | **12%** |
-| Mô hình AI mới, không đo gì | 0,933 | 51% |
+| Cấu hình mới của mô hình AI đã đo | 0,992 | 11,2% |
+| **Mô hình AI mới, đo trước 1 cấu hình (cân bằng 12 MH)** | **0,988** | **15,6%** *(macro 12 MH: 16,4%; macro 5 task: 16,1%; gộp thô: 11,9%)* |
+| Mô hình AI mới, không đo gì | 0,933 | 51,3% |
 
-Mục 6.2 của notebook có confusion matrix theo 4 mức điện (đa thức bậc 2 đúng mức 96% ở tình huống "mô hình AI mới, đo trước 1 cấu hình"), residual plot và heatmap sai số theo task (`reports/figures/model_05–07`).
+Mục 6.2 của notebook có confusion matrix theo 4 mức điện (đa thức bậc 2 đúng mức 94% ở tình huống "mô hình AI mới, đo trước 1 cấu hình" sau cân bằng trọng số 12 mô hình), residual plot và heatmap sai số theo task (`reports/figures/model_05–07`).
 
 Chỉ dùng trong vùng dữ liệu đã đo (5 task, khoảng số tham số và độ dài đã đo của từng task, GPU T4); không ngoại suy sang LLM lớn hay GPU khác.
 

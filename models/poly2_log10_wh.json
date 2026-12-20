@@ -105,6 +105,7 @@
       ]
     }
   },
-  "factor_p90_one_shot": 1.3350473122382387,
+  "factor_p90_one_shot": 1.3945038011319029,
+  "factor_p90_one_shot_pooled": 1.3350473122382387,
   "factor_p90_zero_shot": 2.2961610031399653
 }

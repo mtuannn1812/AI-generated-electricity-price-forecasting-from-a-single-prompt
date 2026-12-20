@@ -81,30 +81,30 @@ Bảng tổng kết đầy đủ và hệ quả cho Bài 5: `04_eda.ipynb` mục
 | **B. Bỏ-một-mô-hình + 1 cấu hình đo trước** | **Mô hình AI mới, đo trước 1 cấu hình rồi suy ra phần còn lại** | **Thước đo chính** |
 | C. Bỏ-một-mô-hình thuần (`LeaveOneGroupOut`) | Mô hình AI mới, không đo gì | Mức khó nhất |
 
-Cách B: 12 vòng (mỗi vòng giấu một mô hình AI), trong mỗi vòng lần lượt cho từng cấu hình của mô hình bị giấu làm cấu hình đo trước → 93 lần fit, không phụ thuộc may rủi.
+Cách B: 12 vòng (mỗi vòng giấu một mô hình AI), trong mỗi vòng lần lượt cho từng cấu hình của mô hình bị giấu làm cấu hình đo trước → 93 lần fit, không phụ thuộc may rủi. Vì số cặp `(cấu hình đo trước, cấu hình test)` tỉ lệ bậc hai $K_m(K_m-1)$ (task sinh 12 cấu hình chiếm 82,8% số dòng gộp so với 2,3% của ảnh), Cách B được đánh giá bằng **trọng số nghịch đảo cân bằng 12 mô hình** ($w_i = 1 / [K_m(K_m-1) \cdot n_{c(i)}]$ qua `sample_weight` và weighted median/p90) kèm **macro-average theo 12 mô hình và 5 task** (giữ bản gộp thô `B_gop` để đối chiếu).
 
 | Bước (theo slide) | Kết quả |
 |---|---|
 | Hồi quy tuyến tính đơn (`output_len`, task sinh) | Đúng xu hướng (20 → 100 token: ×4,44) nhưng R² chỉ 0,269 |
-| Hồi quy tuyến tính bội (**baseline**) | R² trong mẫu 0,926; không có tương tác nên cách B sai trung vị 76% |
-| Hồi quy đa thức bậc 1–4 | **Bậc 2 tốt nhất ngoài mẫu**; bậc 1 thiếu khớp; bậc 3–4 quá khớp (bậc 4: 714 đặc trưng nhưng hạng ma trận 82) |
-| Đối chứng: random forest | Ngang bậc 2 ở cách A, thua rõ ở cách B (sai 60% so với 12%) vì cây không ngoại suy được |
+| Hồi quy tuyến tính bội (**baseline**) | R² trong mẫu 0,926; không có tương tác nên cách B cân bằng sai trung vị 84,3% (macro 12 MH: 95,1%; gộp thô: 76,5%) |
+| Hồi quy đa thức bậc 1–4 | **Bậc 2 tốt nhất và ổn định nhất ngoài mẫu**; bậc 1 thiếu khớp; bậc 3–4 quá khớp/suy biến (bậc 3: 219 đặc trưng, hạng 59, 2 lần lỗi SVD; bậc 4: 714 đặc trưng, hạng 82) |
+| Đối chứng: random forest | Ngang bậc 2 ở cách A, thua rõ ở cách B (sai cân bằng 44,7%, macro 12 MH 57,6%, gộp thô 60,0% so với 15,6% / 16,4% / 11,9%) vì cây không ngoại suy được theo kích thước |
 
 **Mô hình chính: đa thức bậc 2** (`models/poly2_log10_wh.joblib`, kèm `poly2_log10_wh.json` ghi vùng áp dụng và hệ số khoảng sai số):
 
 | Cách chia | R² | Sai trung vị | 90% dự đoán sai dưới |
 |---|---|---|---|
-| A. Cấu hình mới | 0,992 | 11% | 31% |
-| **B. Mô hình mới, đo trước 1 cấu hình** | **0,990** | **12%** | **34%** |
-| C. Mô hình mới, không đo | 0,933 | 51% | 130% |
+| A. Cấu hình mới | 0,992 | 11,2% | 31,3% |
+| **B. Mô hình mới, đo trước 1 cấu hình (cân bằng 12 MH)** | **0,988** | **15,6%** *(macro 12 MH: 16,4%; macro 5 task: 16,1%; gộp: 11,9%)* | **39,5%** *(gộp: 33,5%)* |
+| C. Mô hình mới, không đo | 0,933 | 51,3% | 129,6% |
 
 Bảng đầy đủ: `reports/ket_qua_mo_hinh.csv`.
 
 Những điểm rút ra:
-1. **Một lần đo đổi được tất cả:** sai trung vị giảm từ 51% (không đo) xuống 12% (đo 1 cấu hình). Đề xuất: đo 1 cấu hình của mô hình mới rồi dùng mô hình để chọn batch và độ dài.
+1. **Một lần đo đổi được tất cả:** sai trung vị giảm từ 51,3% (không đo) xuống 15,6% cân bằng 12 mô hình (macro 12 MH: 16,4%; gộp thô: 11,9%). Đề xuất: đo 1 cấu hình của mô hình mới rồi dùng mô hình để chọn batch và độ dài.
 2. **Không ngoại suy:** ra ngoài vùng dữ liệu (ví dụ LLM 7 tỷ tham số), ba mô hình mâu thuẫn nhau; đa thức bậc 2 còn đoán mô hình lớn hơn *ít* tốn điện hơn. Hàm dự đoán cảnh báo khi đầu vào nằm ngoài vùng đã đo.
 3. **Chia ngẫu nhiên theo dòng cho kết quả ảo** (R² 0,9974). Chỉ nhìn cách A thì không phân biệt được bậc 2, 3, 4 và sẽ chọn nhầm bậc cao.
-4. **Trực quan hoá đánh giá** (mục 6.2, `model_05–07`). Đây là bài toán hồi quy nên confusion matrix được tính trên 4 mức điện theo bậc 10 (< 0,0001; 0,0001–0,001; 0,001–0,01; ≥ 0,01 Wh/truy vấn). Đa thức bậc 2 đoán đúng mức ở 95% / 96% / 83% số dự đoán (cách A / B / C). Mọi lần sai mức đều rơi vào mức kề bên. Residual trung bình gần 0 ở cả 3 cách; ở cách B 100% dự đoán nằm trong khoảng ×2. Riêng ở text classification và question answering, random forest tốt hơn (sai ở cách B 5% và 4%, so với 16% và 17%), nhưng ở ảnh và hai task sinh nội dung thì kém hơn hẳn.
+4. **Trực quan hoá đánh giá** (mục 6.2, `model_05–07`). Đây là bài toán hồi quy nên confusion matrix được tính trên 4 mức điện theo bậc 10 (< 0,0001; 0,0001–0,001; 0,001–0,01; ≥ 0,01 Wh/truy vấn), áp dụng trọng số cân bằng 12 mô hình ở cách B. Đa thức bậc 2 đoán đúng mức ở 95% / 94% / 83% (cách A / B / C). Mọi lần sai mức đều rơi vào mức kề bên. Residual trung bình gần 0 ở cả 3 cách; ở cách B 100% dự đoán nằm trong khoảng ×2. Riêng ở text classification và question answering, random forest tốt hơn (sai ở cách B 5% và 4%, so với 16% và 17%), nhưng ở ảnh và hai task sinh nội dung thì kém hơn hẳn.
 5. Lượt chạy thử ngày 11/12 (X dùng `params_million`, `batch_size` dạng gốc) cho bậc 2 bỏ-một-mô-hình chỉ 0,508; lấy log đầu vào nâng lên 0,933.
 
 ---
