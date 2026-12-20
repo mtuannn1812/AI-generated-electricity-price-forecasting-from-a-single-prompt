@@ -15,3 +15,8 @@ desktop.ini
 .DS_Store
 .vscode/
 .vs/
+
+# Power BI Project local cache & user settings
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/editorSettings.json

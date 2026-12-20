@@ -1,0 +1,58 @@
+table DimConstants
+	lineageTag: d38261e2-5dad-4130-a1ac-c97edf15bcc7
+
+	column name
+		dataType: string
+		isKey
+		lineageTag: 52891bdc-b76a-48ad-b0cd-d81ad7da9281
+		summarizeBy: none
+		sourceColumn: name
+
+	column value
+		dataType: double
+		formatString: #,0.0000
+		lineageTag: fe3f5069-8c99-4a23-8bfb-ce80f0280df8
+		summarizeBy: none
+		sourceColumn: value
+
+	column unit
+		dataType: string
+		lineageTag: 6c742db2-e353-4097-b9c0-f897b932422d
+		summarizeBy: none
+		sourceColumn: unit
+
+	column source
+		dataType: string
+		lineageTag: 3ad9ba92-7467-4360-8965-e9398f0bc680
+		summarizeBy: none
+		sourceColumn: source
+
+	column source_url
+		dataType: string
+		lineageTag: fc04345e-9091-4de8-97a1-56307f779c18
+		summarizeBy: none
+		sourceColumn: source_url
+
+	column date_accessed
+		dataType: string
+		lineageTag: d56f082f-3e0e-45ed-abdb-59046193b3dc
+		summarizeBy: none
+		sourceColumn: date_accessed
+
+	column note
+		dataType: string
+		lineageTag: 6db7d7d3-06d3-4028-9898-d1c32d906e09
+		summarizeBy: none
+		sourceColumn: note
+
+	partition DimConstants = m
+		mode: import
+		source =
+				let
+					Encoded = "bmFtZSx2YWx1ZSx1bml0LHNvdXJjZSxzb3VyY2VfdXJsLGRhdGVfYWNjZXNzZWQsbm90ZQ0KZXZuX3ByaWNlX3ZuZF9wZXJfa3doLDIxNTkuOTAzNyxWTkQva1doLCJRdXnhur90IMSR4buLbmggMTMwNS9RxJAtRVZOIG5nw6B5IDMwLzEwLzIwMjY6IGdpw6EgYsOhbiBs4bq7IMSRaeG7h24gYsOsbmggcXXDom4sIMOhcCBk4bulbmcgdOG7qyAwMS8xMS8yMDI2IixodHRwczovL3d3dy52aWV0bmFtcGx1cy52bi9naWEtYmFuLWxlLWRpZW4tYmluaC1xdWFuLWdpYW0tMi10dS1uZ2F5LTExMTIwMjYtcG9zdDExNDU0ODMudm5wLDIwMjYtMTEtMTAsIkdpw6EgYsOsbmggcXXDom4sIGNoxrBhIGfhu5NtIHRodeG6vyBHVEdUOyBraMO0bmcgZ+G6r24gduG7m2kgbeG7mXQgbmjDs20ga2jDoWNoIGjDoG5nIGPhu6UgdGjhu4MiDQpncmlkX2VtaXNzaW9uX2dfcGVyX2t3aCw2NTkuMixnQ08yL2tXaCwiQ8O0bmcgdsSDbiAxNzI2L0LEkEtILVBUQ0JULCBD4bulYyBCaeG6v24gxJHhu5VpIGtow60gaOG6rXU6IGjhu4cgc+G7kSBwaMOhdCB0aOG6o2kgbMaw4bubaSDEkWnhu4duIFZp4buHdCBOYW0gbsSDbSAyMDIzID0gMCw2NTkyIHRDTzIvTVdoIixodHRwczovL2tsaW5vdmEudm4vdmkvdGluLXR1Yy9jb25nLWJvLWtldC1xdWEtdGluaC10b2FuLWhlLXNvLXBoYXQtdGhhaS1jdWEtbHVvaS1kaWVuLXZpZXQtbmFtLW5hbS0yMDIzLmh0bWwsMjAyNi0xMS0xMCwixJDhu5VpIMSRxqFuIHbhu4s6IDAsNjU5MiB0Q08yL01XaCB4IDEwMDAgPSA2NTksMiBnQ08yL2tXaC4gR2nDoSB0cuG7iyBt4bq3YyDEkeG7i25oIg0KZ3JpZF9lbWlzc2lvbl9nX3Blcl9rd2hfMjAyNF91bnZlcmlmaWVkLDYxOC43LGdDTzIva1doLCJDw7RuZyB2xINuIDExMjMyL0JOTk1ULULEkEtIIG5nw6B5IDMwLzA5LzIwMjY6IGjhu4cgc+G7kSBuxINtIDIwMjQgPSAwLDYxODcgdENPMi9NV2ggKHRoZW8gbmV0emVybzIwNTAudm4pIixodHRwczovL25ldHplcm8yMDUwLnZuL2NvbmctYm8taGUtc28tcGhhdC10aGFpLWx1b2ktZGllbi12aWV0LW5hbS1uYW0tMjAyNC8sMjAyNi0xMS0xMCxDSMavQSDEkOG7kEkgQ0hJ4bq+VTogbeG7m2kgdGjhuqV5IOG7nyBt4buZdCBuZ3Xhu5NuIHRo4bupIGPhuqVwLiBLaMO0bmcgZMO5bmcgY2hvIMSR4bq/biBraGkgbeG7nyDEkcaw4bujYyBjw7RuZyB2xINuIGfhu5FjDQo=",
+					Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"name", type text}, {"value", type number}, {"unit", type text}, {"source", type text}, {"source_url", type text}, {"date_accessed", type text}, {"note", type text}}, "en-US")
+				in
+					Typed
+

@@ -1,8 +1,8 @@
 # Hướng dẫn Dashboard (Bài 3) · DS111 Điện năng Suy luận AI
 
-Tài liệu này mô tả thiết kế dashboard cho đồ án DS111, gồm hai phần đồng bộ từ cùng một script sinh tự động (`dashboard/build_dashboard.py`):
-1. **Dashboard tương tác ngoại tuyến (`dashboard/index.html`)**: mở trực tiếp bằng trình duyệt (không cần máy chủ hay cài đặt thêm), gồm 5 trang có bộ lọc đồng bộ và bộ mô phỏng dự đoán Poly2 trực tiếp.
-2. **Bộ tài nguyên dựng trên Power BI Desktop (`dashboard/powerbi/`)**: Star Schema đã chuẩn hoá (5 bảng CSV), file theme JSON (`ds111_theme.json`) và bộ measures DAX (`measures.dax`).
+Tài liệu này mô tả thiết kế dashboard cho đồ án DS111, gồm hai bản đồng bộ:
+1. **Dashboard Power BI Desktop (`dashboard/powerbi/DS111_AI_Energy.pbix` & dự án `.pbip`)**: file Power BI hoàn chỉnh gồm Star Schema 7 bảng, 20 measures DAX, theme Corporate Navy và 4 trang phân tích tương tác (sinh từ `dashboard/build_pbip.py` và đóng gói sẵn dữ liệu trong `.pbix`).
+2. **Dashboard tương tác ngoại tuyến (`dashboard/index.html`)**: bản web bổ trợ (sinh từ `dashboard/build_dashboard.py`), mở trực tiếp bằng trình duyệt không cần cài đặt, có thêm Trang 5 mô phỏng trực tiếp mô hình Poly2.
 
 ---
 
@@ -90,10 +90,12 @@ Canvas chuẩn **16:9 (1280 × 720)**, thanh Slicer đồng bộ ở trên cùng
 
 ---
 
-## 6. Quy trình dựng nhanh `.pbix` trên Power BI Desktop (15 phút)
+## 6. Mở và tạo lại trên Power BI Desktop
 
-1. Mở Power BI Desktop → **Get Data → Text/CSV**, nạp 5 file trong `dashboard/powerbi/` (`DimTask`, `DimModel`, `FactByConfig`, `FactRuns`, `DimConstants`).
-2. Vào **Model view**, kiểm tra quan hệ 1 – nhiều (`Single direction`) từ `DimTask[task]` và `DimModel[model]` tới `FactByConfig` và `FactRuns`.
-3. Vào **View → Themes → Browse for themes** → chọn `dashboard/powerbi/ds111_theme.json`.
-4. Tạo bảng `_Measures` và thêm các công thức trong `dashboard/powerbi/measures.dax`.
-5. Dựng 4 trang visual theo bố cục mục 5 (đối chiếu trực tiếp số liệu và giao diện với `dashboard/index.html`), bật **Sync slicers**, thêm nút **Reset** (Bookmark mặc định) và lưu file `.pbix`.
+- **Cách mở nhanh nhất (đã kèm sẵn dữ liệu):** mở trực tiếp **`dashboard/powerbi/DS111_AI_Energy.pbix`** bằng Microsoft Power BI Desktop. Tất cả 7 bảng (1.019 lần đo, 93 cấu hình, bảng so sánh Bài 5), 20 measures DAX và 4 trang biểu đồ đều sẵn sàng tương tác ngay mà không cần cấu hình đường dẫn CSV.
+- **Bản mã nguồn Power BI Project (`.pbip`):** mở `dashboard/powerbi/DS111_AI_Energy/DS111_AI_Energy.pbip` (định dạng TMDL + PBIR, dữ liệu CSV nhúng Base64 trong Power Query M). Lần đầu mở sau khi clone repo, bấm **Refresh** trên thanh Home để nạp dữ liệu vào bộ nhớ đệm cục bộ.
+- **Tạo lại từ đầu bằng code:**
+  ```bash
+  python dashboard/build_dashboard.py   # xuất CSV Star Schema, theme, DAX và dashboard/index.html
+  python dashboard/build_pbip.py        # sinh lại dự án Power BI (.pbip / TMDL / PBIR)
+  ```

@@ -1,0 +1,16 @@
+relationship FactByConfig_to_DimTask
+	fromColumn: FactByConfig.task
+	toColumn: DimTask.task
+
+relationship FactByConfig_to_DimModel
+	fromColumn: FactByConfig.model
+	toColumn: DimModel.model
+
+relationship FactRuns_to_DimTask
+	fromColumn: FactRuns.task
+	toColumn: DimTask.task
+
+relationship FactRuns_to_DimModel
+	fromColumn: FactRuns.model
+	toColumn: DimModel.model
+

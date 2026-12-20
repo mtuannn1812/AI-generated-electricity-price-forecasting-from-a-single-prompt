@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "page1_tong_quan",
+    "page2_batch_do_dai",
+    "page3_luccioni_do_luong",
+    "page4_chi_tiet_mo_hinh"
+  ],
+  "activePageName": "page1_tong_quan"
+}

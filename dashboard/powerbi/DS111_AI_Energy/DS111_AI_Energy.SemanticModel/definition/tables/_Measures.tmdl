@@ -1,0 +1,118 @@
+table _Measures
+	lineageTag: 6f659529-4d83-47c2-8ddf-944ead50b84f
+
+	measure 'So cau hinh' = COUNTROWS ( FactByConfig )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 21460500-b9d6-4aac-985e-b2110e0c7cb7
+
+	measure 'So lan do sach' = COUNTROWS ( FactRuns )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 53a325be-2123-4f1f-9250-738bc1dad1ed
+
+	measure 'Wh Trung vi' = MEDIAN ( FactByConfig[wh_per_query_mean] )
+		formatString: 0.00000 "Wh"
+		displayFolder: KPI
+		lineageTag: 6d979a15-f4b7-4c27-8600-57f7a44a9cd1
+
+	measure 'Wh Trung binh' = AVERAGE ( FactByConfig[wh_per_query_mean] )
+		formatString: 0.00000 "Wh"
+		displayFolder: KPI
+		lineageTag: 9210c25e-2a24-4e71-9cd5-1cbc8c30f0d7
+
+	measure 'T4 kWh 1000q' = AVERAGE ( FactByConfig[wh_per_query_mean] )
+		formatString: 0.00000 "kWh"
+		displayFolder: So sanh Luccioni
+		lineageTag: 37465e3d-a4bb-414f-ae4d-c0f658e0cb1a
+
+	measure 'Wh NVML Trung vi' = MEDIAN ( FactByConfig[gpu_wh_nvml_mean] )
+		formatString: 0.00000 "Wh"
+		displayFolder: Do luong
+		lineageTag: 82562386-0fc6-4156-baad-8c4076ca400f
+
+	measure 'VND 1M Trung vi' = MEDIAN ( FactByConfig[vnd_per_1m] )
+		formatString: #,0 "VND"
+		displayFolder: Chi phi
+		lineageTag: e6eba4ca-d834-4967-9fdf-696316d27438
+
+	measure 'kgCO2 1M Trung vi' = MEDIAN ( FactByConfig[kgco2_per_1m] )
+		formatString: 0.00 "kg CO2"
+		displayFolder: Chi phi
+		lineageTag: c5595832-6c24-4cc8-8838-abdb695e121b
+
+	measure 'Bien do Dat Re' = DIVIDE ( MAX ( FactByConfig[wh_per_query_mean] ), MIN ( FactByConfig[wh_per_query_mean] ) )
+		formatString: #,0"×"
+		displayFolder: KPI
+		lineageTag: 5c189e8f-ca4c-4866-ae17-27c41b001de8
+
+	measure 'He so giam Batch 1-8' =
+			VAR _b1 = CALCULATE ( MEDIAN ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 1 )
+			VAR _b8 = CALCULATE ( MEDIAN ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 8 )
+			RETURN
+			    DIVIDE ( _b1, _b8 )
+		formatString: 0.00"×"
+		displayFolder: Toi uu
+		lineageTag: cad6ea81-4ebc-4b9d-8054-2b221998ebbe
+
+	measure 'Luccioni kWh 1000q' = AVERAGE ( DimTask[luccioni_kwh_per_1000q] )
+		formatString: 0.000 "kWh"
+		displayFolder: So sanh Luccioni
+		lineageTag: 0bf7ee5c-84c4-4b25-96da-b11cde4de994
+
+	measure 'Ti so Luccioni' = DIVIDE ( [Luccioni kWh 1000q], [Wh Trung binh] )
+		formatString: 0.0"×"
+		displayFolder: So sanh Luccioni
+		lineageTag: abe1408d-50c2-432f-85ae-e2c8da377e6e
+
+	measure 'GPU Share' = DIVIDE ( SUM ( FactRuns[gpu_kwh] ), SUM ( FactRuns[kwh] ) )
+		formatString: 0.0%
+		displayFolder: Co cau dien
+		lineageTag: 4b26e2ff-4308-405b-b61d-77b124b18e5c
+
+	measure 'RAM Share' = DIVIDE ( SUM ( FactRuns[ram_kwh] ), SUM ( FactRuns[kwh] ) )
+		formatString: 0.0%
+		displayFolder: Co cau dien
+		lineageTag: 8ebdc374-d9d1-4816-8c11-ec6668ec0482
+
+	measure 'CPU Share' = DIVIDE ( SUM ( FactRuns[cpu_kwh] ), SUM ( FactRuns[kwh] ) )
+		formatString: 0.0%
+		displayFolder: Co cau dien
+		lineageTag: 32ff9fd2-1911-4a2e-83ea-493413ba884a
+
+	measure 'Ti so CC NVML' = MEDIAN ( FactByConfig[cc_nvml_ratio_med] )
+		formatString: 0.000
+		displayFolder: Do luong
+		lineageTag: 04f57e66-6ae3-4b1b-89e0-19be49d6e515
+
+	measure 'GPU NVML W' = MEDIAN ( FactByConfig[gpu_w_nvml_mean] )
+		formatString: 0.0 "W"
+		displayFolder: Do luong
+		lineageTag: 95c6b91d-8652-468f-ae81-9916da77f75b
+
+	measure 'CV Trung vi' = MEDIAN ( FactByConfig[cv_pct] )
+		formatString: 0.00"%"
+		displayFolder: Do luong
+		lineageTag: 11529ac1-d332-4490-bd0d-6aaf5297b4fa
+
+	measure 'Params M' = AVERAGE ( FactByConfig[params_million] )
+		formatString: #,0.0 "M"
+		displayFolder: Mo hinh
+		lineageTag: a5fc9529-dc7e-45dd-9691-8e33ad43160c
+
+	measure 'ms per Query' = MEDIAN ( FactByConfig[ms_per_query_mean] )
+		formatString: #,0.0 "ms"
+		displayFolder: Do luong
+		lineageTag: 3a74c644-472a-4ca3-bc8a-5944d4ae742f
+
+	column _Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: d98050de-cd29-4458-9af0-57e5f86e5e31
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = { 0 }
+

@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DimTask","DimModel","FactByConfig","FactRuns","DimConstants","ModelBenchmark"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimTask
+ref table DimModel
+ref table FactByConfig
+ref table FactRuns
+ref table DimConstants
+ref table ModelBenchmark
+ref table _Measures
+
+ref cultureInfo en-US
+

@@ -1,0 +1,99 @@
+table ModelBenchmark
+	lineageTag: f8ae1a27-e2c5-4eb5-bdca-12c982fa6206
+
+	column model_name
+		dataType: string
+		isKey
+		lineageTag: 26d08838-1487-43b7-a909-ce01fad7b795
+		summarizeBy: none
+		sourceColumn: model_name
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: cda92559-3bb1-44b5-84c1-65a7ee9890c5
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	column A_R2
+		dataType: double
+		formatString: 0.000
+		lineageTag: a27f44d1-c82d-4684-8f4b-f902dce3b065
+		summarizeBy: none
+		sourceColumn: A_R2
+
+	column A_med_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: c70b8b96-309d-4609-b4b8-0a2eddd3233a
+		summarizeBy: none
+		sourceColumn: A_med_pct
+
+	column B_R2
+		dataType: double
+		formatString: 0.000
+		lineageTag: 8205de1a-511e-436b-b5fd-da929c2e325d
+		summarizeBy: none
+		sourceColumn: B_R2
+
+	column B_med_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 2b83a32c-6b48-4f40-a4b3-9b20dd42eda6
+		summarizeBy: none
+		sourceColumn: B_med_pct
+
+	column B_p90_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: bc9eac12-72f5-47f6-9a62-225408592992
+		summarizeBy: none
+		sourceColumn: B_p90_pct
+
+	column B_gop_med_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 674694e0-cf50-4aeb-bff7-72cdba550498
+		summarizeBy: none
+		sourceColumn: B_gop_med_pct
+
+	column B_macro_model_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: bece4dfc-36df-4a64-9a3f-2a7d0d7e584f
+		summarizeBy: none
+		sourceColumn: B_macro_model_pct
+
+	column B_macro_task_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 5de69bad-2724-4d1c-915b-78b66c80430d
+		summarizeBy: none
+		sourceColumn: B_macro_task_pct
+
+	column C_R2
+		dataType: double
+		formatString: 0.000
+		lineageTag: ad2114ff-b079-4ada-8e57-bdc4bcb008b4
+		summarizeBy: none
+		sourceColumn: C_R2
+
+	column C_med_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 9b40470b-fb64-4bc6-8d7e-dd70070d2841
+		summarizeBy: none
+		sourceColumn: C_med_pct
+
+	partition ModelBenchmark = m
+		mode: import
+		source =
+				let
+					Encoded = "bW9kZWxfbmFtZSxzb3J0X29yZGVyLEFfUjIsQV9tZWRfcGN0LEJfUjIsQl9tZWRfcGN0LEJfcDkwX3BjdCxCX2dvcF9tZWRfcGN0LEJfbWFjcm9fbW9kZWxfcGN0LEJfbWFjcm9fdGFza19wY3QsQ19SMixDX21lZF9wY3QNCkR1bW15ICh0cnVuZyBiw6xuaCBjaHVuZyksMSwtMC4wMDk5Mjk1NjU2MDI3NDgsNDE5Ljc2NTI5NDY2Mzc5NDgsLTAuMjc5NDg1NDkxNjA0NjE3NCw3MjAuOTE2MDUyNDc0NzU5MiwyNTEyLjczMTEwNTEyOTAyMSwzNDguMTY4MTkzMTg4MjYwOTQsNjk0LjA2NjQyMjE0NDY3MzUsNjg0LjE0NjE5Mjk0NTgwOSwtMC4xNDk1MDI0Nzk4MjYxLDUxNC4zMzg4MjYwMjk1NjU2DQpDaOG7iSB0YXNrLDIsMC42ODg0ODAyMjQ1OTM2NTk0LDEyNi4wMzI2NzI3NDU3MTc2LDAuNjc5MzM3OTczNDAxMDU0MSwxNDguNDQ1MTIzMDY2MjQ1MDMsNDY4LjA2NTU3MjcyNzkxOTUsMTUxLjY2NTk4Mzk0NjI4MTk4LDE0My45ODYyNjkwODYzMTAyMiwxNDMuODA1ODg0NDkzMDQwMzQsMC42Mzk1MDg0Njg1MzM4NzYyLDE1MC4yNjA3OTM1ODk4NjczDQpI4buTaSBxdXkgdHV54bq/biB0w61uaCBi4buZaSAoYmFzZWxpbmUpLDMsMC45MTI4MzQ4MjU5MjM5MTg0LDUyLjUyNzYwMTIzODA5NjIzLDAuODM2MDk4Nzc0NjEyOTg1OSw4NC4zNDE5MTY2MDY4MTQ0MiwzMDYuOTM2OTUwMDQ1NTQwNCw3Ni40NzA4ODI0MjY0MzA2Myw5NS4wNjQ0Njg4NjE4NjksOTYuOTc0ODI3NTMwNzg3ODYsMC43OTU0MDk4NDk4ODk3NTY4LDk1LjkwMDQxMDQ0MDQ1ODA3DQrEkGEgdGjhu6ljIGLhuq1jIDIgKG3DtCBow6xuaCBjaMOtbmgpLDQsMC45OTIxOTA4MDUxNzE1MTA0LDExLjE5MzE4MTYwNzI4NjM3MSwwLjk4ODQ1MTE4Nzg5MjA0MTYsMTUuNjExMzY4NzUyNjU1OTg0LDM5LjQ1MDM4MDExMzE5MDI4NSwxMS44OTA3MTM0MjMzMjk4MzcsMTYuNDMwODkyNzI1NjAwNzU2LDE2LjE0NDg5MTUyODY0ODcyOCwwLjkzMzAzNzM2MTcxMjgwNDgsNTEuMzI3NTE1NDc0MTg1NzMNClJhbmRvbSBmb3Jlc3QgKMSR4buRaSBjaOG7qW5nKSw1LDAuOTkyNzA0MDY4NTkxNzU2Niw3LjYzNzIwNjM3MDg3MzUwNiwwLjkxMTkxMjkwMDUzODQ4NCw0NC42OTM0MDEzNTUwMzY1NiwxNDEuOTU2NzEzODQyNzMwMSw2MC4wNDI1NzMwMTgwNDg0NSw1Ny41NTY1MTg3OTEwOTQxOCw0MC40NjU4NjQ4NTE5NjMzNiwwLjkwODc4NjEzODgzMTkxMjgsNjEuMzczNjc5NTQyNzY4MTENCg==",
+					Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"model_name", type text}, {"sort_order", Int64.Type}, {"A_R2", type number}, {"A_med_pct", type number}, {"B_R2", type number}, {"B_med_pct", type number}, {"B_p90_pct", type number}, {"B_gop_med_pct", type number}, {"B_macro_model_pct", type number}, {"B_macro_task_pct", type number}, {"C_R2", type number}, {"C_med_pct", type number}}, "en-US")
+				in
+					Typed
+
