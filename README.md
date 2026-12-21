@@ -16,7 +16,8 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 | 3. EDA (Bài 4) | `notebooks/04_eda.ipynb` | `data/processed/` | `reports/figures/eda_01–07` | Xong |
 | 4. Dự đoán (Bài 5) | `notebooks/05_du_doan.ipynb` | `data/processed/X.csv`, `y.csv`, `groups.csv` | `models/poly2_log10_wh.joblib`, `reports/ket_qua_mo_hinh.csv` | Xong |
 | 5. Dashboard (Bài 3) | `dashboard/build_powerbi.py` | `data/processed/`, `data/reference/`, `models/`, `reports/` | `dashboard/powerbi/DS111_AI_Energy.pbix` & `.pbip` (6 trang) | Xong |
-| 6. Báo cáo cuối | | | | Chưa làm |
+| 6. Slide | `slides/main.typ` (Typst) | `slides/assets/` | `slides/Nhom20_Slide.pdf` (16 trang) | Xong |
+| 7. Báo cáo cuối | | | | Chưa làm |
 
 ## Cấu trúc thư mục
 
@@ -44,9 +45,12 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 ├── models/                      mô hình dự đoán cuối (đa thức bậc 2) + vùng áp dụng (.json)
 ├── dashboard/                   dashboard Power BI Desktop 6 trang (DS111_AI_Energy.pbix, .pbip, Star Schema CSV, DAX, Python Visual)
 ├── reports/
-│   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–07)
+│   ├── figures/                 hình EDA (eda_01–07), mô hình (model_01–07), hình cho báo cáo và slide (bc_01–06)
+│   ├── ve_hinh_bao_cao.py       vẽ các hình bc_* từ data/processed/
 │   ├── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
-│   └── Template_DS111.docx      mẫu Word để viết báo cáo đồ án
+│   ├── Template_DS111.docx      mẫu Word để viết báo cáo đồ án
+│   └── Template_Slide_DS111.pptx  hướng dẫn làm slide của giảng viên
+├── slides/                      slide thuyết trình bằng Typst: template, nội dung, PDF (xem slides/README.md)
 ├── docs/
 │   ├── mo_ta_du_lieu.md         data card: 17 cột, cách đo, kiểm tra chất lượng, hạn chế
 │   ├── ke_hoach_phan_tich.md    kế hoạch và kết quả từng bước Bài 2 → 4 → 5 → 3
