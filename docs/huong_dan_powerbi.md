@@ -99,3 +99,29 @@ Canvas chuẩn **16:9 (1280 × 720)**, thanh Slicer đồng bộ ở trên cùng
   python dashboard/build_dashboard.py   # xuất CSV Star Schema, theme, DAX và dashboard/index.html
   python dashboard/build_pbip.py        # sinh lại dự án Power BI (.pbip / TMDL / PBIR)
   ```
+
+---
+
+## 7. Dashboard dự toán (`dashboard/du_toan_dien_ai.html`)
+
+Bản web thứ hai, trả lời thẳng câu hỏi của đồ án: một cấu hình tốn bao nhiêu tiền điện và đổi gì thì rẻ hơn. Đọc cùng bộ Star Schema ở mục 2 và cùng bảng màu ở mục 3; `build_web.py` dừng và báo lỗi nếu `style.css` lệch với `ds111_theme.json`.
+
+| Màn hình | Nội dung |
+|---|---|
+| Dự toán | Chọn task, mô hình, batch, độ dài, số truy vấn → VND, kWh, kg CO₂. Biểu đồ "đổi một thứ" và vị trí trong 93 cấu hình |
+| Yếu tố | Tỉ số cặp cấu hình theo từng yếu tố, điện giảm so với thời gian mỗi lô khi batch 1 → 8, độ dài output, kích thước mô hình |
+| Số đo | Khoảng chi phí của 12 mô hình, bảng 93 cấu hình có lọc, tìm, sắp xếp, tải CSV |
+| Độ tin cậy | Sai số theo 3 tình huống A, B, C; CodeCarbon so với NVML; so với Luccioni; cơ cấu điện |
+
+**Nguồn của con số ở màn hình Dự toán:**
+
+| Cấu hình người dùng chọn | Trang hiển thị | Khoảng 90% |
+|---|---|---|
+| Có trong 93 cấu hình | Số đo thật, trung bình 11 lần lặp | Không cần, ghi hệ số biến thiên |
+| Mô hình đã đo, độ dài khác mức đã đo | Dự đoán đa thức bậc 2 (cách A) | ÷/× 1,31 |
+| Mô hình mới, có 1 số đo | Dự đoán, dịch theo số đo đó | ÷/× 1,42 |
+| Mô hình mới, chưa đo | Dự đoán (cách C) | ÷/× 2,30 |
+
+Trang không huấn luyện lại mô hình như cách B trong notebook 05 mà cộng độ lệch (log10) của cấu hình đo trước. `build_web.py` kiểm tra cách này với cùng cách chia và cùng trọng số cân bằng 12 mô hình: sai trung vị 15,6% (bằng notebook), 90% dự đoán sai dưới 41,7% (notebook: 39,5%). Ngoài vùng đã đo, trang không dự đoán.
+
+**Thời gian mỗi lô** = `ms_per_query_mean × batch_size`, chỉ tính lúc GPU chạy, chưa gồm lúc chờ gom đủ truy vấn.

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự toán điện cho truy vấn AI | DS111</title>
+<meta name="description" content="Ước tính tiền điện, kWh và CO2 của truy vấn AI trên GPU Tesla T4 từ 93 cấu hình tự đo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3A5F'/%3E%3Crect x='7' y='7' width='18' height='6' fill='%23fff'/%3E%3Crect x='7' y='18' width='6' height='6' fill='%23F18F01'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Tới nội dung chính</a>
+
+<header class="top">
+  <p class="name">Điện năng suy luận AI</p>
+  <nav class="views" role="tablist" aria-label="Màn hình">
+    <button role="tab" id="tab-du-toan" aria-controls="du-toan" data-view="du-toan">Dự toán</button>
+    <button role="tab" id="tab-yeu-to" aria-controls="yeu-to" data-view="yeu-to">Yếu tố</button>
+    <button role="tab" id="tab-so-do" aria-controls="so-do" data-view="so-do">Số đo</button>
+    <button role="tab" id="tab-tin-cay" aria-controls="tin-cay" data-view="tin-cay">Độ tin cậy</button>
+  </nav>
+  <fieldset class="unit" id="unit">
+    <legend>Đơn vị</legend>
+    <label><input type="radio" name="unit" value="vnd"><span>VND</span></label>
+    <label><input type="radio" name="unit" value="kwh"><span>kWh</span></label>
+    <label><input type="radio" name="unit" value="co2"><span>CO₂</span></label>
+  </fieldset>
+</header>
+
+<div class="shell">
+  <aside class="rail" aria-label="Phạm vi đang xem">
+    <form id="rail-estimate" class="rail-body" autocomplete="off" novalidate>
+      <fieldset><legend>Tác vụ</legend><div id="f-task" class="picks"></div></fieldset>
+      <fieldset><legend>Mô hình</legend><div id="f-model" class="picks"></div></fieldset>
+      <div id="f-params" class="field" hidden>
+        <label for="i-params">Số tham số (triệu)</label>
+        <input id="i-params" type="number" inputmode="decimal" step="any">
+        <p class="hint" id="h-params"></p>
+      </div>
+      <fieldset><legend>Batch <small>số truy vấn gộp mỗi lô</small></legend><div id="f-batch" class="seg"></div></fieldset>
+      <fieldset id="fs-in"><legend>Token đầu vào</legend>
+        <div class="seg-row"><div id="f-in" class="seg"></div><input id="i-in" type="number" inputmode="numeric" step="1" aria-label="Token đầu vào, số khác"></div>
+        <p class="hint" id="h-in"></p>
+      </fieldset>
+      <fieldset id="fs-out"><legend>Token sinh ra</legend>
+        <div class="seg-row"><div id="f-out" class="seg"></div><input id="i-out" type="number" inputmode="numeric" step="1" aria-label="Token sinh ra, số khác"></div>
+        <p class="hint" id="h-out"></p>
+      </fieldset>
+      <fieldset><legend>Số truy vấn</legend>
+        <div id="f-n" class="seg"></div>
+        <input id="i-n" type="number" inputmode="numeric" min="1" step="1" aria-label="Số truy vấn, số khác">
+        <p class="hint" id="h-n"></p>
+      </fieldset>
+    </form>
+
+    <form id="rail-filter" class="rail-body" autocomplete="off" hidden>
+      <fieldset><legend>Lọc theo tác vụ</legend><div id="f-tasks" class="picks checks"></div></fieldset>
+      <div class="quick"><button type="button" data-group="gen">Chỉ task sinh nội dung</button><button type="button" data-group="non">Chỉ task không sinh</button></div>
+      <div id="only-table">
+        <fieldset><legend>Batch</legend><div id="f-batches" class="seg"></div></fieldset>
+        <div class="field"><label for="i-arch">Kiến trúc</label><select id="i-arch"></select></div>
+      </div>
+      <p id="count" class="count" role="status"></p>
+      <button type="button" id="reset" class="plain">Bỏ lọc</button>
+    </form>
+
+    <div id="rail-scope" class="rail-body scope" hidden>
+      <h2>Dùng được khi</h2>
+      <ul>
+        <li>Chạy trên một GPU Tesla T4.</li>
+        <li>Mô hình từ 12 đến 355 triệu tham số.</li>
+        <li>Input 32 đến 128 token, output 20 đến 100 token.</li>
+      </ul>
+      <h2>Chưa trả lời được</h2>
+      <ul>
+        <li>LLM hàng tỷ tham số hoặc GPU khác. Ngoài vùng đã đo, ba mô hình dự đoán cho kết quả mâu thuẫn nhau.</li>
+        <li>Chất lượng câu trả lời của từng mô hình.</li>
+        <li>Điện làm mát và phần còn lại của trung tâm dữ liệu.</li>
+      </ul>
+      <h2>Cần biết về số đo</h2>
+      <ul>
+        <li>11 lần lặp của một cấu hình không độc lập, nên các biểu đồ so sánh dùng 93 cấu hình chứ không dùng 1.019 lần đo.</li>
+        <li>Điện RAM và CPU là ước lượng của CodeCarbon. Chỉ điện GPU được đo bằng hai công cụ.</li>
+        <li>Tất cả được đo trong một phiên Colab, ngày 10/11/2026.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <section id="du-toan" role="tabpanel" aria-labelledby="tab-du-toan">
+      <div class="answer" aria-live="polite">
+        <div class="lead">
+          <h1 id="a-config"></h1>
+          <p class="big"><span id="a-value"></span> <span class="big-unit" id="a-unit"></span></p>
+          <p id="a-caption" class="caption"></p>
+        </div>
+        <dl id="a-facts" class="facts"></dl>
+      </div>
+      <div class="next" id="a-next"></div>
+
+      <div id="calibrate" class="panel calibrate" hidden>
+        <h2>Đo một cấu hình để dự đoán sát hơn</h2>
+        <p class="sub">Chạy thử mô hình của bạn ở một cấu hình bất kỳ rồi nhập kết quả. Trang dịch mọi dự đoán theo số đo đó.</p>
+        <div class="cal-row">
+          <div class="field"><label for="c-wh">Điện đo được (Wh cho 1.000 truy vấn)</label><input id="c-wh" type="number" inputmode="decimal" min="0" step="any"></div>
+          <p id="c-at" class="cal-at"></p>
+          <button type="button" id="c-apply" class="solid">Dùng số đo này</button>
+          <button type="button" id="c-clear" class="plain dark" hidden>Bỏ số đo</button>
+        </div>
+        <p id="c-msg" class="msg" role="status"></p>
+      </div>
+
+      <div class="panel">
+        <h2 id="lv-title"></h2>
+        <p class="sub" id="lv-sub"></p>
+        <div id="levers" class="levers"></div>
+        <p class="note" id="lv-note"></p>
+      </div>
+      <div class="panel">
+        <h2 id="st-title"></h2>
+        <p class="sub" id="st-sub"></p>
+        <div class="chart" id="ch-strip"></div>
+      </div>
+    </section>
+
+    <section id="yeu-to" role="tabpanel" aria-labelledby="tab-yeu-to" hidden>
+      <div>
+        <h1>Loại task quyết định nhiều nhất, sau đó đến batch và độ dài output</h1>
+        <p id="fx-sub" class="caption"></p>
+      </div>
+      <div class="cols wide-left">
+        <div class="panel">
+          <h2 id="pr-title"></h2>
+          <p class="sub">Mỗi chấm là một cặp cấu hình chỉ khác nhau đúng yếu tố đó. Vạch đậm là trung vị.</p>
+          <div class="chart" id="ch-pairs"></div>
+          <details data-table="pairs"><summary>Bảng số</summary></details>
+        </div>
+        <div class="panel">
+          <h2 id="to-title"></h2>
+          <p class="sub">So batch 8 với batch 1, cùng mô hình và độ dài. Thời gian chỉ tính lúc GPU chạy lô, chưa gồm lúc chờ đủ truy vấn.</p>
+          <div class="chart" id="ch-trade"></div>
+          <details data-table="trade"><summary>Bảng số</summary></details>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 id="ol-title"></h2>
+        <p class="sub" id="ol-sub"></p>
+        <div class="chart" id="ch-output"></div>
+      </div>
+      <div class="panel">
+        <h2 id="sz-title"></h2>
+        <p class="sub" id="sz-sub"></p>
+        <div class="chart" id="ch-size"></div>
+      </div>
+    </section>
+
+    <section id="so-do" role="tabpanel" aria-labelledby="tab-so-do" hidden>
+      <h1 id="so-title"></h1>
+      <div class="panel">
+        <h2>Khoảng chi phí của từng mô hình</h2>
+        <p class="sub" id="rk-sub"></p>
+        <div class="chart" id="ch-rank"></div>
+      </div>
+      <div class="panel">
+        <div class="table-top">
+          <h2 id="tb-title"></h2>
+          <div class="table-tools">
+            <label class="search">Tìm mô hình <input id="i-q" type="search"></label>
+            <button type="button" id="csv" class="line">Tải CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tb-title"><table id="tb"></table></div>
+      </div>
+    </section>
+
+    <section id="tin-cay" role="tabpanel" aria-labelledby="tab-tin-cay" hidden>
+      <h1 id="tc-title"></h1>
+      <div class="panel">
+        <h2>Sai số trung vị khi dự đoán, theo ba tình huống</h2>
+        <p class="sub">Mỗi tình huống được kiểm tra trên cấu hình hoặc mô hình mà lúc huấn luyện chưa thấy. Càng gần 0 càng tốt.</p>
+        <div class="chart" id="ch-err"></div>
+        <details data-table="err"><summary>Bảng số</summary></details>
+      </div>
+      <div class="cols">
+        <div class="panel">
+          <h2 id="cc-title"></h2>
+          <p class="sub">Tỉ số điện GPU theo CodeCarbon chia cho NVML, 93 cấu hình.</p>
+          <div class="chart" id="ch-cc"></div>
+        </div>
+        <div class="panel">
+          <h2 id="lu-title"></h2>
+          <p class="sub">Trung bình theo task, kWh cho 1.000 truy vấn. Bài báo dùng GPU A100 và bộ mô hình khác, nên chỉ nên so thứ hạng.</p>
+          <div class="chart" id="ch-luc"></div>
+          <details data-table="luc"><summary>Bảng số</summary></details>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 id="sh-title"></h2>
+        <p class="sub">Tổng điện của 1.019 lần đo sạch, theo CodeCarbon.</p>
+        <div id="share" class="share"></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Đồ án DS111, UIT. Số liệu tự đo trên Google Colab. Mốc so sánh: Luccioni và cộng sự (2024), Bảng 2.</p>
+      <p>Giá điện 2.159,90 VND/kWh (EVN, chưa VAT, từ 01/11/2026). Phát thải 659,2 gCO₂/kWh (lưới điện Việt Nam, 2023).</p>
+    </footer>
+  </main>
+</div>
+
+<div id="tip" role="status" hidden></div>
+<noscript><p style="padding:2rem">Dashboard này cần bật JavaScript.</p></noscript>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

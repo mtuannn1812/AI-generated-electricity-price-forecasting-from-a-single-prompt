@@ -43,6 +43,8 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 │   └── 05_du_doan.ipynb         dự đoán (Bài 5)                 → models/, reports/
 ├── models/                      mô hình dự đoán cuối (đa thức bậc 2) + vùng áp dụng (.json)
 ├── dashboard/                   dashboard Power BI Desktop (DS111_AI_Energy.pbix & .pbip) + bản web tương tác (index.html)
+│   ├── du_toan_dien_ai.html     dashboard dự toán: chọn cấu hình → tiền điện, cách giảm, độ tin cậy (mở thẳng bằng trình duyệt)
+│   └── web/                     mã nguồn của du_toan_dien_ai.html (template.html, style.css, app.js)
 ├── reports/
 │   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–07)
 │   └── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
@@ -98,6 +100,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/04_eda.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/05_du_doan.ipynb
 python dashboard/build_dashboard.py   # tạo lại dashboard/index.html và bảng Star Schema CSV trong dashboard/powerbi/
 python dashboard/build_pbip.py        # tạo lại dự án Power BI Desktop (.pbip / TMDL / PBIR)
+python dashboard/build_web.py         # tạo lại dashboard/du_toan_dien_ai.html (chạy sau build_dashboard.py)
 ```
 
 `01_do_dien_colab.ipynb` cần Colab có GPU (`codecarbon`, `transformers`, `torch`, `pynvml`); không cần chạy lại vì số đo đã có trong `data/raw/runs.csv`.
