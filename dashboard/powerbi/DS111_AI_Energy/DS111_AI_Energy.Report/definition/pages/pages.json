@@ -5,7 +5,8 @@
     "page2_cau_hinh",
     "page3_do_luong",
     "page4_chi_tiet",
-    "page5_mo_phong"
+    "page5_mo_phong",
+    "page6_phan_bo"
   ],
   "activePageName": "page1_tong_quan"
 }

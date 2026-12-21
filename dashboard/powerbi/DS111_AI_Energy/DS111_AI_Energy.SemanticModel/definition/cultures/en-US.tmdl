@@ -36,6 +36,27 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
+			    "table_measures.kr3_sai_so": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "KR3 Sai so"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "KR3 · Sai số dự đoán ≤ 20%": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
 			    "table_measures.vnd_1m_trung_vi": {
 			      "Definition": {
 			        "Binding": {
@@ -88,6 +109,27 @@ cultureInfo en-US
 			        },
 			        {
 			          "kgCO₂ / 1M": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.kr1_batch": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "KR1 Batch"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "KR1 · Batch 1 → 8 giảm điện ≥ 5×": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -212,6 +254,27 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
+			    "table_measures.kr2_output": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "KR2 Output"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "KR2 · Output 100 → 20 giảm ≥ 4×": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
 			    "table_measures.ms_per_query": {
 			      "Definition": {
 			        "Binding": {
@@ -222,7 +285,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Độ trễ (ms)": {
+			          "GPU ms / truy vấn": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

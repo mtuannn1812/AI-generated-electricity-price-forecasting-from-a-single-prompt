@@ -1,222 +1,222 @@
 table FactByConfig
-	lineageTag: 910512eb-27cf-4f9a-9fb3-12545abe5e87
+	lineageTag: c2f21860-debf-4fb4-af75-6eaf43846ca6
 
 	column config_key
 		dataType: string
 		isKey
-		lineageTag: c8061ddc-c830-4fb9-b7fe-d3051e3e4d15
+		lineageTag: aa61f066-9430-4197-b7d9-fa348fa239e5
 		summarizeBy: none
 		sourceColumn: config_key
 
 	column task
 		dataType: string
-		lineageTag: 25cd3a24-1c8a-49df-ad99-aaffb47320a5
+		lineageTag: a64ce8c2-8011-4a64-bef0-788fdb2c9508
 		summarizeBy: none
 		sourceColumn: task
 
 	column task_group
 		dataType: string
-		lineageTag: b1093db9-1b72-4594-adac-a4023b470dbc
+		lineageTag: 7bb0a4aa-b5d6-459a-be89-102c651d90ef
 		summarizeBy: none
 		sourceColumn: task_group
 
 	column model
 		dataType: string
-		lineageTag: abdbdcc8-8911-4d64-b1f6-3901497b191c
+		lineageTag: 2f2d6725-92a6-4eed-b84c-7b86580acc24
 		summarizeBy: none
 		sourceColumn: model
 
 	column model_short
 		dataType: string
-		lineageTag: a32bd178-78c2-4786-a8a7-6495de314a2d
+		lineageTag: 054e407b-00dc-4500-986f-d3a724b325a4
 		summarizeBy: none
 		sourceColumn: model_short
 
 	column architecture
 		dataType: string
-		lineageTag: 39a344ff-1df5-40a4-845f-6dee67089a6a
+		lineageTag: 70271007-5756-4168-9c81-07bcab18928d
 		summarizeBy: none
 		sourceColumn: architecture
 
 	column params_million
 		dataType: double
-		formatString: #,0.0
-		lineageTag: 648a0b8f-f585-4ca7-af68-d399dbdb4137
+		formatString: #,0.00
+		lineageTag: 3e0a047f-73e0-455d-b56d-40c0ae6418bf
 		summarizeBy: none
 		sourceColumn: params_million
 
 	column batch_size
 		dataType: int64
 		formatString: 0
-		lineageTag: 091f3ce1-4d8f-4557-a4c1-2b850899a3f8
+		lineageTag: fc505931-caca-4a33-9f47-5fab0cbf6aa2
 		summarizeBy: none
 		sourceColumn: batch_size
 
 	column input_len
 		dataType: int64
 		formatString: 0
-		lineageTag: 2f1d7fd1-6980-40e1-b3f3-55aceba8f410
+		lineageTag: bdae93a3-961d-4259-a2ac-5f249389e0de
 		summarizeBy: none
 		sourceColumn: input_len
 
 	column output_len
 		dataType: int64
 		formatString: 0
-		lineageTag: cb323012-85ac-4cdd-bc6d-1ce7577be1a4
+		lineageTag: 3bc4ed76-c72b-468a-828d-8a70c641f3f7
 		summarizeBy: none
 		sourceColumn: output_len
 
 	column n_runs
 		dataType: int64
 		formatString: 0
-		lineageTag: 14150ec0-c7e1-4822-b75a-eab0684b19f2
+		lineageTag: 044c3044-2cc2-44c3-80e5-e07c7a131a13
 		summarizeBy: sum
 		sourceColumn: n_runs
 
 	column wh_per_query_mean
 		dataType: double
 		formatString: 0.00000
-		lineageTag: e7f4df80-853f-4925-a562-06aef22ad176
+		lineageTag: 726b479d-7deb-4769-b369-8602d1a22555
 		summarizeBy: average
 		sourceColumn: wh_per_query_mean
 
 	column wh_per_query_std
 		dataType: double
 		formatString: 0.00000
-		lineageTag: a4bcb8cd-7ceb-47e5-a986-c2832dd0ad27
+		lineageTag: 5285d8b2-1bca-4468-8e3d-354ffd3524b0
 		summarizeBy: average
 		sourceColumn: wh_per_query_std
 
 	column gpu_wh_nvml_mean
 		dataType: double
 		formatString: 0.00000
-		lineageTag: fb98c931-d575-4583-9cbc-848171b13df0
+		lineageTag: 2976635f-0dc4-43b4-8690-aad65a6c6537
 		summarizeBy: average
 		sourceColumn: gpu_wh_nvml_mean
 
 	column cv_pct
 		dataType: double
 		formatString: 0.00
-		lineageTag: 6aa746f2-f882-4bcc-92ef-96494fe7f3e8
+		lineageTag: 99bf9f63-8d48-4303-9444-4bda6dc6557f
 		summarizeBy: average
 		sourceColumn: cv_pct
 
 	column ms_per_query_mean
 		dataType: double
 		formatString: #,0.0
-		lineageTag: d409583c-3ad6-4979-a91b-9eb4d6cb43bb
+		lineageTag: 9761fa1f-00f1-461f-ab9a-632500ad666e
 		summarizeBy: average
 		sourceColumn: ms_per_query_mean
 
 	column seconds_mean
 		dataType: double
 		formatString: 0.00
-		lineageTag: a8228a18-e4e9-40c4-bdf1-dc650e73d391
+		lineageTag: e6f2628c-11ee-417b-b362-14e6553d2857
 		summarizeBy: average
 		sourceColumn: seconds_mean
 
 	column power_w_mean
 		dataType: double
 		formatString: 0.0
-		lineageTag: 721fda48-98c2-4fdd-9daf-3540dd097095
+		lineageTag: 617fde87-9b2a-4697-b47d-b617c8596da8
 		summarizeBy: average
 		sourceColumn: power_w_mean
 
 	column gpu_w_cc_mean
 		dataType: double
 		formatString: 0.0
-		lineageTag: a3aa219d-3f9b-4bb0-bdc9-fb681ff6d122
+		lineageTag: 9937f496-9e17-46d1-a5e9-3ff98fd3a536
 		summarizeBy: average
 		sourceColumn: gpu_w_cc_mean
 
 	column gpu_w_nvml_mean
 		dataType: double
 		formatString: 0.0
-		lineageTag: f25b2ec7-5ec0-4a20-a02f-6b8f35810f09
+		lineageTag: 4774f2cc-2528-45eb-937d-17a95b866b27
 		summarizeBy: average
 		sourceColumn: gpu_w_nvml_mean
 
 	column ram_w_mean
 		dataType: double
 		formatString: 0.0
-		lineageTag: b9012559-266f-4239-ae0b-eadb6b34f74c
+		lineageTag: f4aabcac-bfd8-4a2f-ba9c-11bdc11d10b2
 		summarizeBy: average
 		sourceColumn: ram_w_mean
 
 	column cpu_w_mean
 		dataType: double
 		formatString: 0.0
-		lineageTag: 68a6c56d-a5c8-4830-bcea-0dedee96dd2b
+		lineageTag: 2d104d59-6654-4186-b085-38b903c08739
 		summarizeBy: average
 		sourceColumn: cpu_w_mean
 
 	column cc_nvml_ratio_med
 		dataType: double
 		formatString: 0.000
-		lineageTag: d3a12208-ec3f-4efd-966e-98f86b8637fb
+		lineageTag: ccb99f76-9622-4445-ae03-0fbb39a36e19
 		summarizeBy: average
 		sourceColumn: cc_nvml_ratio_med
 
 	column gpu_share_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 2710365f-0805-4177-b7f6-05520002c76c
+		lineageTag: 802da622-b08d-4233-bc84-433f8f38f57e
 		summarizeBy: average
 		sourceColumn: gpu_share_pct
 
 	column ram_share_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: e369aa8c-54c9-430d-9bb4-25d1d119b3c5
+		lineageTag: 2c2ed0fb-a1bb-45c7-a377-318779c46e07
 		summarizeBy: average
 		sourceColumn: ram_share_pct
 
 	column cpu_share_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 46baf1ee-1dfd-491a-9c84-b72d26d8c12e
+		lineageTag: 9991283d-a0f4-44b0-92f7-0510b73373ee
 		summarizeBy: average
 		sourceColumn: cpu_share_pct
 
 	column vnd_per_1000q_mean
 		dataType: double
 		formatString: #,0.00
-		lineageTag: db84a7f8-91e4-4c51-ab4a-97802e8c5461
+		lineageTag: 20093cf2-2bf1-48e3-aad2-41e58df627a5
 		summarizeBy: average
 		sourceColumn: vnd_per_1000q_mean
 
 	column vnd_per_1m
 		dataType: double
 		formatString: #,0
-		lineageTag: 43819e13-39bd-47c0-8bf0-9c12372ddb12
+		lineageTag: 8529b0d4-6384-4f7c-9630-5fef4d9cd65d
 		summarizeBy: average
 		sourceColumn: vnd_per_1m
 
 	column co2_g_per_1000q_mean
 		dataType: double
 		formatString: 0.000
-		lineageTag: ea353efa-c1c7-4a14-a18c-f8ca4519c906
+		lineageTag: ae644e4d-1a2a-41c4-94cf-9e018da3bcd6
 		summarizeBy: average
 		sourceColumn: co2_g_per_1000q_mean
 
 	column kgco2_per_1m
 		dataType: double
 		formatString: 0.000
-		lineageTag: 82c70a96-be07-44ad-b225-0189fdd561c7
+		lineageTag: 3e710ab7-01ca-416c-8e57-576993a77290
 		summarizeBy: average
 		sourceColumn: kgco2_per_1m
 
 	column log10_wh_per_query
 		dataType: double
 		formatString: 0.000
-		lineageTag: 1917524b-6c50-4274-aebe-a32db054ec76
+		lineageTag: 845ee434-4acd-48df-a3b6-7e4baeb7b738
 		summarizeBy: average
 		sourceColumn: log10_wh_per_query
 
 	column is_short_cfg
 		dataType: int64
 		formatString: 0
-		lineageTag: 8b59481d-fff2-4714-8e71-3c8669d3b4c5
+		lineageTag: 1e71629b-949a-45f0-9956-b8433f050312
 		summarizeBy: none
 		sourceColumn: is_short_cfg
 

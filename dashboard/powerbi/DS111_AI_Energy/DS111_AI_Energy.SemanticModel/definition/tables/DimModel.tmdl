@@ -1,41 +1,41 @@
 table DimModel
-	lineageTag: 585d1ab9-5776-429d-883b-9ec407cf09fa
+	lineageTag: b160fe59-a709-4e14-9b6d-c2ae2e3c93c1
 
 	column model
 		dataType: string
 		isKey
-		lineageTag: 35abfa2a-1f76-4ba2-9b17-731b7b490948
+		lineageTag: b5be517d-5b78-4f15-8adc-ce62767bbe28
 		summarizeBy: none
 		sourceColumn: model
 
 	column task
 		dataType: string
-		lineageTag: 67e8a2b5-0412-43c9-91de-53b8ba368c1a
+		lineageTag: 0896dfcf-88ae-4825-899c-1027d13be421
 		summarizeBy: none
 		sourceColumn: task
 
 	column params_million
 		dataType: double
-		formatString: #,0.0
-		lineageTag: aaa869bc-a24f-40fa-a4a3-5070bcdd1c65
+		formatString: #,0.00
+		lineageTag: f52f1d1b-cc41-4d95-985a-55a1c482691e
 		summarizeBy: average
 		sourceColumn: params_million
 
 	column model_short
 		dataType: string
-		lineageTag: df0b8cd9-a872-467a-b113-3467ee5af30d
+		lineageTag: 4fc82a1e-150f-42cf-a639-4f81bcfeaf39
 		summarizeBy: none
 		sourceColumn: model_short
 
 	column architecture
 		dataType: string
-		lineageTag: f5bd1727-e16d-441b-979b-226873634ce9
+		lineageTag: 634eebd4-0179-4e66-9308-413c602ba908
 		summarizeBy: none
 		sourceColumn: architecture
 
 	column task_group
 		dataType: string
-		lineageTag: 8dd3458d-0bfa-4e43-8709-06899d3196c8
+		lineageTag: 1718597f-35cb-4b33-9dee-02fed8c98d5e
 		summarizeBy: none
 		sourceColumn: task_group
 

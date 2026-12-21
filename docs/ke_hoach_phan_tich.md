@@ -115,10 +115,10 @@ Hướng dẫn thiết kế & quy trình mở/tạo lại: `docs/huong_dan_power
 
 | Thành phần | Nội dung đã triển khai |
 |---|---|
-| Goal | Giảm chi phí điện cho 1.000 / 1 triệu truy vấn khi triển khai mô hình AI |
+| Goal | Giảm ít nhất 80% điện, chi phí và CO₂ trên mỗi truy vấn của nhóm sinh nội dung |
 | Metric (KPI) | Wh/truy vấn, VND/1 triệu truy vấn, kgCO2/1 triệu truy vấn, hệ số giảm Batch 1 → 8 (cặp đối chứng), biên độ Đắt/Rẻ |
 | Key Result | Chuyển batch 1 → batch 8 giảm điện trung vị 6,14× ở task sinh nội dung (1,64× ở không sinh); output 20 → 100 tăng 4,75×; đo trước 1 cấu hình giảm sai số dự đoán từ 51,3% xuống 15,6% |
-| Sản phẩm | `dashboard/powerbi/DS111_AI_Energy.pbix` (5 trang chuyên nghiệp: Tổng quan, Batch & Độ dài, Đo lường & Bài 5, Chi tiết 12 MH / 93 cấu hình, và Mô phỏng Poly2 nguyên bản bằng DAX What-If), dự án `.pbip`, Star Schema CSV, theme Executive Navy và 30+ measures DAX |
+| Sản phẩm | `dashboard/powerbi/DS111_AI_Energy.pbix` (6 trang: Tổng quan, Batch & Độ dài, Đo lường & Bài 5, Chi tiết 12 MH / 93 cấu hình, Mô phỏng Poly2 nguyên bản bằng DAX What-If, và Phân bố bằng Python Visual), dự án `.pbip`, Star Schema CSV, theme Executive Navy và 30+ measures DAX |
 
 ---
 

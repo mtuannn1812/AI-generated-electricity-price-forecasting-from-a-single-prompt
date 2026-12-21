@@ -1,0 +1,258 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "0a4514f34751f18cce4a",
+  "position": {
+    "x": 742,
+    "y": 76,
+    "z": 21000,
+    "height": 520,
+    "width": 522,
+    "tabOrder": 22000
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "config_key"
+                }
+              },
+              "queryRef": "FactByConfig.config_key",
+              "nativeQueryRef": "config_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "task"
+                }
+              },
+              "queryRef": "FactByConfig.task",
+              "nativeQueryRef": "task"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "task_group"
+                }
+              },
+              "queryRef": "FactByConfig.task_group",
+              "nativeQueryRef": "task_group"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "wh_per_query_mean"
+                }
+              },
+              "queryRef": "FactByConfig.wh_per_query_mean",
+              "nativeQueryRef": "wh_per_query_mean"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'# Power BI đưa các cột đã chọn vào DataFrame `dataset` (mỗi dòng là 1 cấu hình đo).\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport seaborn as sns\n\nplt.rcParams[\"font.family\"] = [\"Segoe UI\", \"DejaVu Sans\"]\ndf = dataset.dropna(subset=[\"wh_per_query_mean\"]).copy()\ndf[\"y\"] = np.log10(df[\"wh_per_query_mean\"])\nmau = {\n    \"text classification\": \"#257de0\", \"question answering\": \"#f47230\",\n    \"image classification\": \"#00b894\", \"text generation\": \"#f2a600\",\n    \"summarization\": \"#ee7fac\",\n}\nthu_tu = [t for t in mau if t in set(df[\"task\"])]\n\nfig, ax = plt.subplots(figsize=(7, 6.5))  # khớp tỉ lệ khung 522×520 trên trang\nif thu_tu:\n    chung = dict(data=df, x=\"y\", y=\"task\", hue=\"task\", order=thu_tu,\n                 hue_order=thu_tu, palette=mau, legend=False, ax=ax)\n    sns.violinplot(**chung, inner=None, cut=0, linewidth=0, alpha=0.35, density_norm=\"width\")\n    sns.boxplot(**chung, width=0.22, linewidth=1.2, linecolor=\"#1E293B\", fliersize=0)\n    sns.stripplot(data=df, x=\"y\", y=\"task\", order=thu_tu, color=\"#1E293B\", size=2.5, alpha=0.55, ax=ax)\n    ax.set_yticks(range(len(thu_tu)), [t.replace(\" \", \"\\n\") for t in thu_tu])\n\nax.set_xlim(-4.75, -1.25)\nax.set_xticks([-4, -3, -2], [\"0,0001\", \"0,001\", \"0,01\"])\nax.set_xlabel(\"Wh / truy vấn (thang log) · mỗi chấm là 1 cấu hình\")\nax.set_ylabel(\"\")\nax.grid(axis=\"x\", color=\"#E2E8F0\", linewidth=0.8)\nax.set_axisbelow(True)\nsns.despine(ax=ax, left=True)\nplt.tight_layout()\nplt.show()\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E2E8F0'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Violin + Box plot theo task: task sinh cao hơn và trải rộng hơn (trục log)'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.5D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F243E'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "c23a9280afd4d8bb5ed7",
+  "position": {
+    "x": 208,
+    "y": 76,
+    "z": 22000,
+    "height": 520,
+    "width": 522,
+    "tabOrder": 21000
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "config_key"
+                }
+              },
+              "queryRef": "FactByConfig.config_key",
+              "nativeQueryRef": "config_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "task"
+                }
+              },
+              "queryRef": "FactByConfig.task",
+              "nativeQueryRef": "task"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "task_group"
+                }
+              },
+              "queryRef": "FactByConfig.task_group",
+              "nativeQueryRef": "task_group"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactByConfig"
+                    }
+                  },
+                  "Property": "wh_per_query_mean"
+                }
+              },
+              "queryRef": "FactByConfig.wh_per_query_mean",
+              "nativeQueryRef": "wh_per_query_mean"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'# Power BI đưa các cột đã chọn vào DataFrame `dataset` (mỗi dòng là 1 cấu hình đo).\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport seaborn as sns\n\nplt.rcParams[\"font.family\"] = [\"Segoe UI\", \"DejaVu Sans\"]\ndf = dataset.dropna(subset=[\"wh_per_query_mean\"]).copy()\ndf[\"x\"] = np.log10(df[\"wh_per_query_mean\"])\nmau = {\"Không sinh\": \"#1F3A5F\", \"Sinh nội dung\": \"#F18F01\"}\n\nfig, ax = plt.subplots(figsize=(7, 6.5))  # khớp tỉ lệ khung 522×520 trên trang\nbins = np.arange(-4.75, -1.24, 0.25)\nfor nhom, c in mau.items():\n    x = df.loc[df[\"task_group\"] == nhom, \"x\"]\n    if x.empty:\n        continue\n    # KDE cần ít nhất 3 giá trị khác nhau\n    sns.histplot(x=x, bins=bins, color=c, alpha=0.45, edgecolor=\"white\",\n                 kde=x.nunique() > 2, line_kws={\"linewidth\": 2}, ax=ax,\n                 label=f\"{nhom} ({len(x)} cấu hình)\")\n    ax.axvline(x.median(), color=c, linestyle=\"--\", linewidth=1.2)\n\nax.set_xlim(-4.75, -1.25)\nax.set_xticks([-4, -3, -2], [\"0,0001\", \"0,001\", \"0,01\"])\nax.set_xlabel(\"Wh / truy vấn (thang log) · nét đứt: trung vị của nhóm\")\nax.set_ylabel(\"Số cấu hình\")\nax.grid(axis=\"y\", color=\"#E2E8F0\", linewidth=0.8)\nax.set_axisbelow(True)\nsns.despine(ax=ax)\nif not df.empty:\n    ax.set_ylim(0, ax.get_ylim()[1] * 1.15)  # chừa chỗ cho chú thích\n    ax.legend(frameon=False, loc=\"upper right\", ncols=2)\nplt.tight_layout()\nplt.show()\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E2E8F0'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Histogram + KDE: hai nhóm task tách thành hai cụm (trục log)'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.5D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F243E'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

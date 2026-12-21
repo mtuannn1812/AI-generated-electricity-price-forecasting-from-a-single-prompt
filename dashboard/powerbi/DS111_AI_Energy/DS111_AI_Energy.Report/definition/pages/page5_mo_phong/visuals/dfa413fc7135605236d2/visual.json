@@ -3,11 +3,11 @@
   "name": "dfa413fc7135605236d2",
   "position": {
     "x": 10,
-    "y": 252,
-    "z": 64,
-    "height": 40,
+    "y": 220,
+    "z": 18000,
+    "height": 32,
     "width": 172,
-    "tabOrder": 64
+    "tabOrder": 18000
   },
   "visual": {
     "visualType": "actionButton",

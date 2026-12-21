@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "debf1ab301958c5b101a",
   "position": {
     "x": 208,
     "y": 266,
-    "z": 200,
+    "z": 26000,
     "height": 422,
     "width": 522,
-    "tabOrder": 200
+    "tabOrder": 25000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -313,7 +313,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Kịch bản tối ưu Batch size: Chi phí điện / tháng theo Batch 1 → 32 (VND, Poly2 DAX)'"
+                  "Value": "'Chi phí điện / tháng theo Batch (VND) · task sinh: Batch > 8 là ngoại suy'"
                 }
               }
             },

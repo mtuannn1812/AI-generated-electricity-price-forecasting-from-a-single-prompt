@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "49848d3a0d0f28efe501",
   "position": {
     "x": 208,
     "y": 436,
-    "z": 200,
+    "z": 24000,
     "height": 252,
     "width": 522,
-    "tabOrder": 202
+    "tabOrder": 25000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -32,6 +32,24 @@
             }
           ]
         },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimTask"
+                    }
+                  },
+                  "Property": "task"
+                }
+              },
+              "queryRef": "DimTask.task",
+              "nativeQueryRef": "task"
+            }
+          ]
+        },
         "Y": {
           "projections": [
             {
@@ -48,24 +66,6 @@
               "queryRef": "_Measures.Wh Trung vi",
               "nativeQueryRef": "Wh Trung vi",
               "displayName": "Wh/truy vấn"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DimTask"
-                    }
-                  },
-                  "Property": "task"
-                }
-              },
-              "queryRef": "DimTask.task",
-              "nativeQueryRef": "task"
             }
           ]
         }
@@ -362,7 +362,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Độ dài Input (0 / 32 / 128 token) tăng mạnh ở TC/QA (3,6×), nhẹ ở task sinh (1,1×)'"
+                  "Value": "'Input 32 → 128 token: TC/QA tăng 3,6×, task sinh chỉ 1,0–1,1×'"
                 }
               }
             },

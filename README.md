@@ -15,7 +15,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 | 2. Tiền xử lý (Bài 2) | `notebooks/03_tien_xu_ly.ipynb` | `Dataset_raw.csv` | `data/processed/` | Xong |
 | 3. EDA (Bài 4) | `notebooks/04_eda.ipynb` | `data/processed/` | `reports/figures/eda_01–07` | Xong |
 | 4. Dự đoán (Bài 5) | `notebooks/05_du_doan.ipynb` | `data/processed/X.csv`, `y.csv`, `groups.csv` | `models/poly2_log10_wh.joblib`, `reports/ket_qua_mo_hinh.csv` | Xong |
-| 5. Dashboard (Bài 3) | `dashboard/build_powerbi.py` | `data/processed/`, `data/reference/`, `models/`, `reports/` | `dashboard/powerbi/DS111_AI_Energy.pbix` & `.pbip` (5 trang) | Xong |
+| 5. Dashboard (Bài 3) | `dashboard/build_powerbi.py` | `data/processed/`, `data/reference/`, `models/`, `reports/` | `dashboard/powerbi/DS111_AI_Energy.pbix` & `.pbip` (6 trang) | Xong |
 | 6. Báo cáo cuối | | | | Chưa làm |
 
 ## Cấu trúc thư mục
@@ -42,7 +42,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 │   ├── 04_eda.ipynb             EDA (Bài 4)                     → reports/figures/
 │   └── 05_du_doan.ipynb         dự đoán (Bài 5)                 → models/, reports/
 ├── models/                      mô hình dự đoán cuối (đa thức bậc 2) + vùng áp dụng (.json)
-├── dashboard/                   dashboard Power BI Desktop 5 trang (DS111_AI_Energy.pbix, .pbip, Star Schema CSV, DAX)
+├── dashboard/                   dashboard Power BI Desktop 6 trang (DS111_AI_Energy.pbix, .pbip, Star Schema CSV, DAX, Python Visual)
 ├── reports/
 │   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–07)
 │   └── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
@@ -61,7 +61,7 @@ Quy ước: `raw/` là dữ liệu chưa làm sạch, `processed/` là dữ li�
 
 Chi tiết và bảng tổng kết: `notebooks/04_eda.ipynb` mục 10.
 
-- 5 task chia thành **2 nhóm**: task sinh nội dung (text generation, summarization) tốn điện gấp 22–39 lần task không sinh (ANOVA η² = 0,716 trên 93 cấu hình).
+- 5 task chia thành **2 nhóm**: task sinh nội dung (text generation, summarization) tốn điện gấp 22–39 lần task không sinh theo trung bình nhân, 27–32 lần theo trung vị (ANOVA η² = 0,716 trên 93 cấu hình).
 - Batch 1 → 8 giảm điện trung vị 6,1 lần ở task sinh nội dung, nhưng chỉ 1,6 lần ở task không sinh.
 - Điện gần tỉ lệ thuận với số token output: output dài gấp 5 lần thì điện tăng 4,75 lần.
 - Chi phí điện cho 1 triệu truy vấn trên T4: khoảng 242 VND (task không sinh) so với 6.596–7.780 VND (task sinh), trung vị theo cấu hình.

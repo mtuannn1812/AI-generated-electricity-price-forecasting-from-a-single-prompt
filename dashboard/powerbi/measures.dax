@@ -33,8 +33,23 @@ table _Measures
 		displayFolder: 01. KPI Tong quan
 
 	measure 'Params M' = AVERAGE ( FactByConfig[params_million] )
-		formatString: #,0.0 "M"
+		formatString: #,0.00 "M"
 		displayFolder: 01. KPI Tong quan
+
+	measure 'KR1 Batch' =
+			VAR _x = CALCULATE ( [He so giam Batch 1-8], REMOVEFILTERS (), DimTask[is_generative] = 1 )
+			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= 5.0, "✓ Đạt", "✗ Chưa đạt" ) )
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR2 Output' =
+			VAR _x = CALCULATE ( [Tang Output 20-100], REMOVEFILTERS () )
+			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= 4.0, "✓ Đạt", "✗ Chưa đạt" ) )
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR3 Sai so' =
+			VAR _x = CALCULATE ( [Poly2 B Sai TV], REMOVEFILTERS () )
+			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.0" ) & "% " & IF ( _x <= 20.0, "✓ Đạt", "✗ Chưa đạt" ) )
+		displayFolder: 00. Muc tieu (Key Result)
 
 	measure 'He so giam Batch 1-8' =
 			VAR _pairs =
@@ -133,7 +148,7 @@ table _Measures
 
 	measure 'Sim Wh Du doan' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
-			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.44 )
 			VAR _batch = SELECTEDVALUE ( Sim_Batch[batch_size], 1 )
 			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
 			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )
@@ -163,7 +178,7 @@ table _Measures
 
 	measure 'Sim Wh Batch 8' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
-			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.44 )
 			VAR _batch = 8
 			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
 			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )
@@ -221,7 +236,7 @@ table _Measures
 
 	measure 'Sim Wh Theo Batch Axis' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
-			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.44 )
 			VAR _batch = SELECTEDVALUE ( Sim_BatchAxis[batch_size], 1 )
 			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
 			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )
@@ -269,7 +284,7 @@ table _Measures
 
 	measure 'Sim Canh bao mien' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
-			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.44 )
 			VAR _batch = SELECTEDVALUE ( Sim_Batch[batch_size], 1 )
 			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
 			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )

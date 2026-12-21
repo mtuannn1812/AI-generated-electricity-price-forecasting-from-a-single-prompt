@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "186cabfac8466062a1cc",
   "position": {
     "x": 1009,
-    "y": 76,
-    "z": 103,
-    "height": 86,
+    "y": 152,
+    "z": 27000,
+    "height": 74,
     "width": 255,
-    "tabOrder": 103
+    "tabOrder": 27000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -105,7 +105,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "19D"
+                  "Value": "17D"
                 }
               }
             },

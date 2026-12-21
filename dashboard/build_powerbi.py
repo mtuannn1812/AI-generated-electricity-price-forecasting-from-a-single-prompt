@@ -8,10 +8,11 @@ Outputs under dashboard/powerbi/:
       * SemanticModel (TMDL v4.2): 7 Star Schema tables + 9 native What-If parameter tables,
         clean Model View diagramLayout.json, embedded Base64 CSVs (en-US parsing), and 30+ DAX measures
         including exact native DAX inference of the Bài 5 Poly2 model (diff < 1e-14 vs scikit-learn).
-      * Report (PBIR v4.0): 5 executive pages with persistent Corporate Navy Left Navigation Rail
+      * Report (PBIR v4.0): 6 executive pages with persistent Corporate Navy Left Navigation Rail
         (native PageNavigation + ClearAllSlicers buttons, synced slicers), live dynamic DAX subtitles,
         per-KPI accent bars, combo chart, visual-filtered scaling charts, in-cell data bars,
-        gradient & traffic-light icon conditional formatting, and Page 5 native What-If Poly2 Simulator.
+        gradient & traffic-light icon conditional formatting, Page 1 Goal / Key Result strip, Page 5 native
+        What-If Poly2 Simulator, and Page 6 distribution charts (Python Visuals: histogram + KDE, violin + box).
 """
 
 from __future__ import annotations
@@ -72,7 +73,17 @@ NAV_PAGES = [
     ("page3_do_luong", "3. Đo lường & Bài 5", "3. Đo lường & Bài 5"),
     ("page4_chi_tiet", "4. Chi tiết mô hình", "4. Chi tiết mô hình"),
     ("page5_mo_phong", "5. Mô phỏng Poly2", "5. Mô phỏng Poly2"),
+    ("page6_phan_bo", "6. Phân bố (Python)", "6. Phân bố (Python)"),
 ]
+
+# Ngưỡng Key Result hiển thị ở Trang 1. Đổi ngưỡng ở đây rồi chạy lại script.
+KR_BATCH_MIN = 5.0      # KR1: batch 1 → 8 giảm điện nhóm sinh nội dung ít nhất 5 lần (tức ≥ 80%)
+KR_OUTPUT_MIN = 4.0     # KR2: output 100 → 20 token giảm điện ít nhất 4 lần
+KR_PRED_ERR_MAX = 20.0  # KR3: sai số trung vị khi dự đoán mô hình mới đã đo trước 1 cấu hình (%)
+
+# Trang 5: mốc tham số lấy đúng từ 12 mô hình đã đo (không làm tròn), cộng 1 mốc cố ý nằm ngoài vùng đo.
+SIM_PARAMS_EXTRA = [500.0]
+SIM_DEFAULT_MODEL = "gpt2"
 
 # Design System Tokens (Executive Navy IBCS)
 C_RAIL = "#0F243E"
@@ -395,6 +406,28 @@ def export_star_schema_csvs() -> tuple[float, float]:
 # 2. EXACT NATIVE DAX GENERATOR FOR POLY2 MODEL (models/poly2_log10_wh.joblib)
 # =============================================================================
 
+def measured_params() -> pd.DataFrame:
+    """Return (task, model, params_million) of the 12 measured models, checked against the Poly2 domain."""
+    cfg = pd.read_csv(DATA_PROC / "dataset_by_config.csv")
+    rows = cfg[["task", "model", "params_million"]].drop_duplicates().reset_index(drop=True)
+    dom = json.loads((MODELS_DIR / "poly2_log10_wh.json").read_text(encoding="utf-8"))["domain"]
+    for r in rows.itertuples():
+        lo, hi = dom[r.task]["params"]
+        if not lo <= r.params_million <= hi:
+            raise ValueError(f"{r.model}: {r.params_million}M nằm ngoài vùng đo {lo}–{hi}M của {r.task}")
+    return rows
+
+
+def sim_params_dax() -> str:
+    values = sorted(set(measured_params()["params_million"]) | set(SIM_PARAMS_EXTRA))
+    return 'DATATABLE ( "params_m", DOUBLE, { ' + ", ".join(f"{{{v}}}" for v in values) + " } )"
+
+
+def sim_default_params() -> float:
+    rows = measured_params()
+    return float(rows.loc[rows["model"] == SIM_DEFAULT_MODEL, "params_million"].iloc[0])
+
+
 def generate_poly2_dax(batch_override_expr: str | None = None) -> str:
     """Emit exact DAX calculation matching scikit-learn Poly2 pipeline to < 1e-14."""
     pipe = joblib.load(MODELS_DIR / "poly2_log10_wh.joblib")
@@ -406,7 +439,7 @@ def generate_poly2_dax(batch_override_expr: str | None = None) -> str:
 
     lines = [
         'VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )',
-        "VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )",
+        f"VAR _params = SELECTEDVALUE ( Sim_Params[params_m], {sim_default_params()} )",
         f"VAR _batch = {batch_expr}",
         'VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )',
         'VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )',
@@ -460,7 +493,7 @@ def generate_domain_check_dax() -> str:
     switch_body = ",\n\t\t\t\t".join(checks)
     return "\n\t\t\t".join([
         'VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )',
-        "VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )",
+        f"VAR _params = SELECTEDVALUE ( Sim_Params[params_m], {sim_default_params()} )",
         "VAR _batch = SELECTEDVALUE ( Sim_Batch[batch_size], 1 )",
         "VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )",
         "VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )",
@@ -524,7 +557,7 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
         [
             {"name": "model", "dataType": "string", "isKey": True},
             {"name": "task", "dataType": "string"},
-            {"name": "params_million", "dataType": "double", "formatString": "#,0.0", "summarizeBy": "average"},
+            {"name": "params_million", "dataType": "double", "formatString": "#,0.00", "summarizeBy": "average"},
             {"name": "model_short", "dataType": "string"},
             {"name": "architecture", "dataType": "string"},
             {"name": "task_group", "dataType": "string"},
@@ -540,7 +573,7 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
             {"name": "model", "dataType": "string"},
             {"name": "model_short", "dataType": "string"},
             {"name": "architecture", "dataType": "string"},
-            {"name": "params_million", "dataType": "double", "formatString": "#,0.0"},
+            {"name": "params_million", "dataType": "double", "formatString": "#,0.00"},
             {"name": "batch_size", "dataType": "int64", "formatString": "0"},
             {"name": "input_len", "dataType": "int64", "formatString": "0"},
             {"name": "output_len", "dataType": "int64", "formatString": "0"},
@@ -574,7 +607,7 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
         [
             {"name": "task", "dataType": "string"},
             {"name": "model", "dataType": "string"},
-            {"name": "params_million", "dataType": "double", "formatString": "#,0.0"},
+            {"name": "params_million", "dataType": "double", "formatString": "#,0.00"},
             {"name": "batch_size", "dataType": "int64", "formatString": "0"},
             {"name": "input_len", "dataType": "int64", "formatString": "0"},
             {"name": "output_len", "dataType": "int64", "formatString": "0"},
@@ -641,8 +674,8 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
 
     write_text(def_dir / "tables" / "Sim_Params.tmdl", build_calc_table_tmdl(
         "Sim_Params",
-        [{"name": "params_m", "dataType": "double", "formatString": "#,0.0"}],
-        'DATATABLE ( "params_m", DOUBLE, { {11.7}, {25.6}, {60.5}, {65.2}, {67.0}, {81.9}, {86.6}, {109.5}, {124.4}, {305.5}, {354.8}, {500.0} } )',
+        [{"name": "params_m", "dataType": "double", "formatString": "#,0.00"}],
+        sim_params_dax(),
     ))
 
     write_text(def_dir / "tables" / "Sim_Batch.tmdl", build_calc_table_tmdl(
@@ -745,8 +778,23 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
 \t\tdisplayFolder: 01. KPI Tong quan
 
 \tmeasure 'Params M' = AVERAGE ( FactByConfig[params_million] )
-\t\tformatString: #,0.0 "M"
+\t\tformatString: #,0.00 "M"
 \t\tdisplayFolder: 01. KPI Tong quan
+
+\tmeasure 'KR1 Batch' =
+\t\t\tVAR _x = CALCULATE ( [He so giam Batch 1-8], REMOVEFILTERS (), DimTask[is_generative] = 1 )
+\t\t\tRETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= {KR_BATCH_MIN}, "✓ Đạt", "✗ Chưa đạt" ) )
+\t\tdisplayFolder: 00. Muc tieu (Key Result)
+
+\tmeasure 'KR2 Output' =
+\t\t\tVAR _x = CALCULATE ( [Tang Output 20-100], REMOVEFILTERS () )
+\t\t\tRETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= {KR_OUTPUT_MIN}, "✓ Đạt", "✗ Chưa đạt" ) )
+\t\tdisplayFolder: 00. Muc tieu (Key Result)
+
+\tmeasure 'KR3 Sai so' =
+\t\t\tVAR _x = CALCULATE ( [Poly2 B Sai TV], REMOVEFILTERS () )
+\t\t\tRETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.0" ) & "% " & IF ( _x <= {KR_PRED_ERR_MAX}, "✓ Đạt", "✗ Chưa đạt" ) )
+\t\tdisplayFolder: 00. Muc tieu (Key Result)
 
 \tmeasure 'He so giam Batch 1-8' =
 \t\t\tVAR _pairs =
@@ -1203,18 +1251,18 @@ def make_sidebar_and_header(
         ], z=20),
     ]
 
-    # 5 Navigation Buttons (y=76..292)
+    # 6 Navigation Buttons (y=76..288)
     for idx, (pid, _, btn_lbl) in enumerate(NAV_PAGES):
-        by = 76 + idx * 44
+        by = 76 + idx * 36
         is_act = (pid == active_page_id)
         vis.append(make_action_button(
             active_page_id, f"nav_{idx}", btn_lbl,
-            10, by, 172, 40,
+            10, by, 172, 32,
             action_type="PageNavigation", nav_target=pid,
             is_active=is_act, z=60 + idx,
         ))
         if is_act:
-            vis.append(make_rect(active_page_id, f"nav_pill_{idx}", 10, by + 7, 4, 26, C_AMBER, z=80, radius=2))
+            vis.append(make_rect(active_page_id, f"nav_pill_{idx}", 10, by + 5, 4, 22, C_AMBER, z=80, radius=2))
 
     # Divider under nav buttons
     vis.append(make_rect(active_page_id, "rail_div", 14, 302, 164, 1, C_RAIL_DIV, z=15))
@@ -1816,6 +1864,38 @@ def make_table(
     }
 
 
+def distribution_note() -> str:
+    """Nhận xét cố định ở Trang 6, tính từ 93 cấu hình lúc chạy script."""
+    cfg = pd.read_csv(DATA_PROC / "dataset_by_config.csv")
+    wh = cfg["wh_per_query_mean"]
+    gen = cfg["task"].isin([t[0] for t in TASK_META if t[3] == 1])
+    top_non = wh[~gen].max()
+    spread = wh.groupby(cfg["task"]).agg(lambda v: v.max() / v.min())
+    vn = lambda v, nd: f"{v:.{nd}f}".replace(".", ",").replace("-", "−")
+    return (
+        f"Trên cả {len(cfg)} cấu hình, hai nhóm gần như không chồng nhau: chỉ {int((wh[gen] <= top_non).sum())}/{int(gen.sum())} "
+        f"cấu hình sinh nội dung tốn ít điện hơn mức cao nhất của nhóm không sinh ({vn(top_non, 5)} Wh). "
+        f"Trong cùng một task, cấu hình đắt nhất gấp {spread.min():.0f}–{spread.max():.0f} lần cấu hình rẻ nhất. "
+        f"Dữ liệu gốc lệch phải (skew {vn(wh.skew(), 2)}); sau log10 gần đối xứng ({vn(np.log10(wh).skew(), 2)})."
+    )
+
+
+def make_python_visual(page_id: str, key: str, title: str, x: int, y: int, w: int, h: int, cols: list[tuple[str, str]], script: str, tab: int = 200) -> dict:
+    """Python Visual: Power BI truyền các cột vào DataFrame `dataset`, script vẽ bằng matplotlib/seaborn."""
+    return {
+        "$schema": VISUAL_SCHEMA,
+        "name": vid(f"{page_id}_{key}"),
+        "position": {"x": x, "y": y, "z": 200, "height": h, "width": w, "tabOrder": tab},
+        "visual": {
+            "visualType": "pythonVisual",
+            "query": {"queryState": {"Values": {"projections": [col_proj(e, c) for e, c in cols]}}},
+            "objects": {"script": [{"properties": {"source": lit_str(script), "provider": lit_str("Python")}}]},
+            "visualContainerObjects": vco_card(title, pad=8),
+            "drillFilterOtherVisuals": True,
+        },
+    }
+
+
 def write_page(pages_dir: Path, page_id: str, display_name: str, visuals: list[dict]) -> None:
     pdir = pages_dir / page_id
     write_json(pdir / "page.json", {
@@ -1834,7 +1914,7 @@ def write_page(pages_dir: Path, page_id: str, display_name: str, visuals: list[d
 
 
 # =============================================================================
-# 5. BUILD COMPLETE 5-PAGE EXECUTIVE REPORT (PBIR v4.0)
+# 5. BUILD COMPLETE 6-PAGE EXECUTIVE REPORT (PBIR v4.0)
 # =============================================================================
 
 def build_report() -> None:
@@ -1916,7 +1996,7 @@ def build_report() -> None:
 
     wh_med = meas_proj("_Measures", "Wh Trung vi", "Wh/truy vấn")
     vnd_med = meas_proj("_Measures", "VND 1M Trung vi", "VND / 1M")
-    ms_med = meas_proj("_Measures", "ms per Query", "Độ trễ (ms)")
+    ms_med = meas_proj("_Measures", "ms per Query", "GPU ms / truy vấn")
 
     # -------------------------------------------------------------------------
     # PAGE 1: 1. Tổng quan (Executive Summary — 4 Accent KPIs + Combo + Data Bars)
@@ -1927,17 +2007,27 @@ def build_report() -> None:
             "Tổng quan Điện năng & Chi phí Suy luận Mô hình AI",
             "Tesla T4 · 12 Mô hình · 93 Cấu hình",
         ),
-        # 4 Accent-Bar Hero KPI Cards (x=208..1264, 4 x 255 + 3 x 12 = 1056)
-        make_kpi_card("page1_tong_quan", "wh", "Wh Trung vi", "Trung vị Wh / truy vấn", C_NAVY, 208, 76, 255, 86, 19, 100),
-        make_kpi_card("page1_tong_quan", "vnd", "VND 1M Trung vi", "Chi phí / 1 triệu truy vấn", C_AMBER, 475, 76, 255, 86, 19, 101),
-        make_kpi_card("page1_tong_quan", "co2", "kgCO2 1M Trung vi", "Phát thải / 1 triệu truy vấn", C_TEAL, 742, 76, 255, 86, 19, 102),
-        make_kpi_card("page1_tong_quan", "bat", "He so giam Batch 1-8", "Hệ số giảm Batch 1 → 8", C_BLUE, 1009, 76, 255, 86, 19, 103),
+        # Goal + 3 Key Result (y=76..142): ngưỡng nằm ở KR_* đầu file, trạng thái tính bằng DAX, không đổi theo bộ lọc
+        make_rect("page1_tong_quan", "goal_bg", 208, 76, 330, 66, C_NAVY, z=90, radius=8),
+        make_textbox("page1_tong_quan", "goal_txt", 222, 83, 304, 54, [
+            {"textRuns": [{"value": "MỤC TIÊU (GOAL)", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "10px", "color": C_AMBER}}], "horizontalTextAlignment": "left"},
+            {"textRuns": [{"value": "Giảm ít nhất 80% điện, chi phí và CO₂ trên mỗi truy vấn của nhóm sinh nội dung", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "12px", "color": "#FFFFFF"}}], "horizontalTextAlignment": "left"},
+        ], z=95),
+        make_kpi_card("page1_tong_quan", "kr1", "KR1 Batch", f"KR1 · Batch 1 → 8 giảm điện ≥ {KR_BATCH_MIN:g}×", C_GREEN, 550, 76, 230, 66, 14, 96),
+        make_kpi_card("page1_tong_quan", "kr2", "KR2 Output", f"KR2 · Output 100 → 20 giảm ≥ {KR_OUTPUT_MIN:g}×", C_GREEN, 792, 76, 230, 66, 14, 97),
+        make_kpi_card("page1_tong_quan", "kr3", "KR3 Sai so", f"KR3 · Sai số dự đoán ≤ {KR_PRED_ERR_MAX:g}%", C_GREEN, 1034, 76, 230, 66, 14, 98),
 
-        # Row 1 (y=174, h=250): Left Wh by Task (Log) + Right GPU/RAM/CPU Stacked
+        # 4 Accent-Bar Hero KPI Cards (x=208..1264, 4 x 255 + 3 x 12 = 1056)
+        make_kpi_card("page1_tong_quan", "wh", "Wh Trung vi", "Trung vị Wh / truy vấn", C_NAVY, 208, 152, 255, 74, 17, 100),
+        make_kpi_card("page1_tong_quan", "vnd", "VND 1M Trung vi", "Chi phí / 1 triệu truy vấn", C_AMBER, 475, 152, 255, 74, 17, 101),
+        make_kpi_card("page1_tong_quan", "co2", "kgCO2 1M Trung vi", "Phát thải / 1 triệu truy vấn", C_TEAL, 742, 152, 255, 74, 17, 102),
+        make_kpi_card("page1_tong_quan", "bat", "He so giam Batch 1-8", "Hệ số giảm Batch 1 → 8", C_BLUE, 1009, 152, 255, 74, 17, 103),
+
+        # Row 1 (y=236, h=222): Left Wh by Task (Log) + Right GPU/RAM/CPU Stacked
         make_bar_chart(
             "page1_tong_quan", "wh_task",
-            "Hai task sinh tốn điện gấp 22–39× nhóm không sinh (Wh/truy vấn, log)",
-            208, 174, 522, 250,
+            "Hai task sinh tốn điện gấp 27–32× ba task không sinh (trung vị, log)",
+            208, 236, 522, 222,
             "DimTask", "task", [wh_med],
             visual_type="clusteredBarChart",
             log_y=True, val_start=0.00001,
@@ -1947,7 +2037,7 @@ def build_report() -> None:
         make_bar_chart(
             "page1_tong_quan", "power_share",
             "Cơ cấu điện CodeCarbon theo task: GPU ~77%, RAM ~21%, CPU ~2%",
-            742, 174, 522, 250,
+            742, 236, 522, 222,
             "DimTask", "task",
             [
                 meas_proj("_Measures", "GPU Share", "GPU %"),
@@ -1964,11 +2054,11 @@ def build_report() -> None:
             tab=201,
         ),
 
-        # Row 2 (y=436, h=252): Left Combo (VND/1M + Latency ms) + Right Executive Task Summary Table (Data Bars + Gradient!)
+        # Row 2 (y=468, h=220): Left Combo (VND/1M + Latency ms) + Right Executive Task Summary Table (Data Bars + Gradient!)
         make_combo_chart(
             "page1_tong_quan", "vnd_latency_combo",
-            "Chi phí 1 triệu truy vấn (cột cam, VND) & Độ trễ trung vị (đường xanh, ms)",
-            208, 436, 522, 252,
+            "Chi phí / 1M truy vấn (cột, VND) & thời gian GPU / truy vấn (đường)",
+            208, 468, 522, 220,
             "DimTask", "task",
             vnd_med, ms_med,
             col_color=C_AMBER, line_color=C_NAVY, tab=202,
@@ -1976,7 +2066,7 @@ def build_report() -> None:
         make_table(
             "page1_tong_quan", "task_summary_tbl",
             "Bảng tổng hợp 5 Task: Điện năng, Chi phí 1M & Hiệu quả Batch 1 → 8",
-            742, 436, 522, 252,
+            742, 468, 522, 220,
             [
                 col_proj("DimTask", "task", display_name="Task"),
                 col_proj("DimTask", "task_group", display_name="Nhóm"),
@@ -2046,7 +2136,7 @@ def build_report() -> None:
         ),
         make_bar_chart(
             "page2_cau_hinh", "input_bar",
-            "Độ dài Input (0 / 32 / 128 token) tăng mạnh ở TC/QA (3,6×), nhẹ ở task sinh (1,1×)",
+            "Input 32 → 128 token: TC/QA tăng 3,6×, task sinh chỉ 1,0–1,1×",
             208, 436, 522, 252,
             "FactByConfig", "input_len", [wh_med],
             visual_type="clusteredColumnChart",
@@ -2216,7 +2306,7 @@ def build_report() -> None:
         # Bottom 2 Live Scenario Charts (y=266..688, h=422)
         make_bar_chart(
             "page5_mo_phong", "sim_batch_chart",
-            "Kịch bản tối ưu Batch size: Chi phí điện / tháng theo Batch 1 → 32 (VND, Poly2 DAX)",
+            "Chi phí điện / tháng theo Batch (VND) · task sinh: Batch > 8 là ngoại suy",
             208, 266, 522, 422,
             "Sim_BatchAxis", "batch_label",
             [meas_proj("_Measures", "Sim Chi phi theo Batch", "Chi phí / tháng (VND)")],
@@ -2234,6 +2324,35 @@ def build_report() -> None:
         ),
     ]
     write_page(pages_dir, "page5_mo_phong", "5. Mô phỏng Poly2", p5)
+
+    # -------------------------------------------------------------------------
+    # PAGE 6: 6. Phân bố (Python Visual: histogram + KDE, violin + box)
+    # -------------------------------------------------------------------------
+    py_cols = [("FactByConfig", c) for c in ("config_key", "task", "task_group", "wh_per_query_mean")]
+    read = lambda name: (Path(__file__).resolve().parent / "python_visuals" / name).read_text(encoding="utf-8")
+    p6 = [
+        *make_sidebar_and_header(
+            "page6_phan_bo",
+            "Phân bố Điện năng của 93 Cấu hình (Python Visual)",
+            "Python · pandas · matplotlib · seaborn",
+        ),
+        make_python_visual(
+            "page6_phan_bo", "hist_kde",
+            "Histogram + KDE: hai nhóm task tách thành hai cụm (trục log)",
+            208, 76, 522, 520, py_cols, read("histogram_kde.py"), tab=200,
+        ),
+        make_python_visual(
+            "page6_phan_bo", "violin_box",
+            "Violin + Box plot theo task: task sinh cao hơn và trải rộng hơn (trục log)",
+            742, 76, 522, 520, py_cols, read("violin_box.py"), tab=201,
+        ),
+        make_rect("page6_phan_bo", "note_bg", 208, 608, 1056, 80, C_CARD, z=90, radius=8),
+        make_textbox("page6_phan_bo", "note_txt", 224, 618, 1024, 62, [
+            {"textRuns": [{"value": "Cách đọc", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "12px", "color": C_NAVY_DARK}}], "horizontalTextAlignment": "left"},
+            {"textRuns": [{"value": distribution_note(), "textStyle": {"fontFamily": "Segoe UI", "fontSize": "12px", "color": C_TEXT}}], "horizontalTextAlignment": "left"},
+        ], z=95),
+    ]
+    write_page(pages_dir, "page6_phan_bo", "6. Phân bố (Python)", p6)
 
 
 def main() -> None:
