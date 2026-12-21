@@ -10,104 +10,205 @@
       "nodes": [
         {
           "location": {
-            "x": 707.50643052242094,
-            "y": 218.91453190380878
-          },
-          "nodeIndex": "_Measures",
-          "nodeLineageTag": "6f659529-4d83-47c2-8ddf-944ead50b84f",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 991.50643052242094,
-            "y": 244.91453190380878
-          },
-          "nodeIndex": "DimConstants",
-          "nodeLineageTag": "d38261e2-5dad-4130-a1ac-c97edf15bcc7",
-          "size": {
-            "height": 248,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 187.24978266059782,
-            "y": -50
-          },
-          "nodeIndex": "DimModel",
-          "nodeLineageTag": "c48edc86-2ae0-43b3-b852-e86a01269884",
-          "size": {
-            "height": 224,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 473.50643052242094,
-            "y": 62.331770466917533
+            "x": 80,
+            "y": 30
           },
           "nodeIndex": "DimTask",
-          "nodeLineageTag": "bc0b0e10-e14f-49c0-9e59-069db8c6407e",
+          "nodeLineageTag": "35606a7726a24dd2e5a1",
           "size": {
-            "height": 272,
-            "width": 234
-          },
-          "zIndex": 0
+            "height": 220,
+            "width": 230
+          }
         },
         {
           "location": {
-            "x": 50,
-            "y": 227.23035165706227
+            "x": 420,
+            "y": 30
+          },
+          "nodeIndex": "DimModel",
+          "nodeLineageTag": "c3fa5f1e7b51e63c2179",
+          "size": {
+            "height": 200,
+            "width": 230
+          }
+        },
+        {
+          "location": {
+            "x": 80,
+            "y": 320
           },
           "nodeIndex": "FactByConfig",
-          "nodeLineageTag": "827ee1c7-c264-48d9-ba50-de95f3ca455b",
+          "nodeLineageTag": "03f1373e1d68dacbd8d8",
           "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
+            "height": 320,
+            "width": 250
+          }
         },
         {
           "location": {
-            "x": 395.35626548512585,
-            "y": 387.82906380761756
+            "x": 420,
+            "y": 320
           },
           "nodeIndex": "FactRuns",
-          "nodeLineageTag": "115b4bb5-12d1-4592-b18b-36adeee3d3d6",
+          "nodeLineageTag": "216f25103407dba368f5",
           "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
+            "height": 320,
+            "width": 250
+          }
         },
         {
           "location": {
-            "x": 1275.5064305224209,
-            "y": 218.91453190380878
+            "x": 760,
+            "y": 30
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "404d5541a90c6fd55d00",
+          "size": {
+            "height": 280,
+            "width": 240
+          }
+        },
+        {
+          "location": {
+            "x": 760,
+            "y": 360
           },
           "nodeIndex": "ModelBenchmark",
-          "nodeLineageTag": "f8ae1a27-e2c5-4eb5-bdca-12c982fa6206",
+          "nodeLineageTag": "bea9d59539c50efae6c9",
           "size": {
-            "height": 300,
-            "width": 234
+            "height": 240,
+            "width": 240
+          }
+        },
+        {
+          "location": {
+            "x": 1060,
+            "y": 30
           },
-          "zIndex": 0
+          "nodeIndex": "DimConstants",
+          "nodeLineageTag": "27cdabf0a190ef662964",
+          "size": {
+            "height": 190,
+            "width": 220
+          }
+        },
+        {
+          "location": {
+            "x": 1060,
+            "y": 250
+          },
+          "nodeIndex": "Sim_Task",
+          "nodeLineageTag": "7810a41eb26ce28c6995",
+          "size": {
+            "height": 110,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1060,
+            "y": 380
+          },
+          "nodeIndex": "Sim_Params",
+          "nodeLineageTag": "0d35b238a9535eec1a9e",
+          "size": {
+            "height": 100,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1060,
+            "y": 500
+          },
+          "nodeIndex": "Sim_Batch",
+          "nodeLineageTag": "d2aa5503857f2f20fcb2",
+          "size": {
+            "height": 100,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1280,
+            "y": 30
+          },
+          "nodeIndex": "Sim_InputLen",
+          "nodeLineageTag": "a98859d5bec60052a063",
+          "size": {
+            "height": 100,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1280,
+            "y": 150
+          },
+          "nodeIndex": "Sim_OutputLen",
+          "nodeLineageTag": "f0967415ea01ea482711",
+          "size": {
+            "height": 100,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1280,
+            "y": 270
+          },
+          "nodeIndex": "Sim_VolumeM",
+          "nodeLineageTag": "d6441f8cc15c29ec6eab",
+          "size": {
+            "height": 100,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1280,
+            "y": 390
+          },
+          "nodeIndex": "Sim_PUE",
+          "nodeLineageTag": "222a770568932b6f6242",
+          "size": {
+            "height": 110,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1280,
+            "y": 520
+          },
+          "nodeIndex": "Sim_BatchAxis",
+          "nodeLineageTag": "67dd8697df2de7ddbcd9",
+          "size": {
+            "height": 110,
+            "width": 190
+          }
+        },
+        {
+          "location": {
+            "x": 1500,
+            "y": 30
+          },
+          "nodeIndex": "Sim_PUEAxis",
+          "nodeLineageTag": "0bf0f5122d3b1133e145",
+          "size": {
+            "height": 110,
+            "width": 190
+          }
         }
       ],
-      "name": "All tables",
-      "zoomValue": 100,
-      "pinKeyFieldsToTop": false,
+      "name": "DS111 Star Schema",
+      "zoomValue": 85,
+      "pinKeyFieldsToTop": true,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,
       "tablesLocked": false
     }
   ],
-  "selectedDiagram": "All tables",
-  "defaultDiagram": "All tables"
+  "selectedDiagram": "DS111 Star Schema",
+  "defaultDiagram": "DS111 Star Schema"
 }

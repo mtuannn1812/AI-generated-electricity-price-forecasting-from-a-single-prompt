@@ -17,6 +17,15 @@ ref table FactRuns
 ref table DimConstants
 ref table ModelBenchmark
 ref table _Measures
+ref table Sim_Task
+ref table Sim_Params
+ref table Sim_Batch
+ref table Sim_InputLen
+ref table Sim_OutputLen
+ref table Sim_VolumeM
+ref table Sim_PUE
+ref table Sim_BatchAxis
+ref table Sim_PUEAxis
 
 ref cultureInfo en-US
 

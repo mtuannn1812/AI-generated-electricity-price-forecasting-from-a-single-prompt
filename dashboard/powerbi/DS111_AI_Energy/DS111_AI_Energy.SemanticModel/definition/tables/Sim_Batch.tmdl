@@ -1,0 +1,14 @@
+table Sim_Batch
+	lineageTag: cbb5023c-e08d-485a-92f2-002e7836acac
+
+	column batch_size
+		dataType: int64
+		formatString: 0
+		lineageTag: 2513bf7f-fd7d-46a3-af85-c8ed6b327a84
+		summarizeBy: none
+		sourceColumn: [batch_size]
+
+	partition Sim_Batch = calculated
+		mode: import
+		source = DATATABLE ( "batch_size", INTEGER, { {1}, {2}, {4}, {8}, {16}, {32} } )
+

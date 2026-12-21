@@ -15,7 +15,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 | 2. Tiền xử lý (Bài 2) | `notebooks/03_tien_xu_ly.ipynb` | `Dataset_raw.csv` | `data/processed/` | Xong |
 | 3. EDA (Bài 4) | `notebooks/04_eda.ipynb` | `data/processed/` | `reports/figures/eda_01–07` | Xong |
 | 4. Dự đoán (Bài 5) | `notebooks/05_du_doan.ipynb` | `data/processed/X.csv`, `y.csv`, `groups.csv` | `models/poly2_log10_wh.joblib`, `reports/ket_qua_mo_hinh.csv` | Xong |
-| 5. Dashboard (Bài 3) | `dashboard/build_dashboard.py`, `dashboard/build_pbip.py` | `data/processed/`, `models/`, `reports/` | `dashboard/powerbi/DS111_AI_Energy.pbix`, `.pbip`, `dashboard/index.html` | Xong |
+| 5. Dashboard (Bài 3) | `dashboard/build_powerbi.py` | `data/processed/`, `data/reference/`, `models/`, `reports/` | `dashboard/powerbi/DS111_AI_Energy.pbix` & `.pbip` (5 trang) | Xong |
 | 6. Báo cáo cuối | | | | Chưa làm |
 
 ## Cấu trúc thư mục
@@ -42,7 +42,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 │   ├── 04_eda.ipynb             EDA (Bài 4)                     → reports/figures/
 │   └── 05_du_doan.ipynb         dự đoán (Bài 5)                 → models/, reports/
 ├── models/                      mô hình dự đoán cuối (đa thức bậc 2) + vùng áp dụng (.json)
-├── dashboard/                   dashboard Power BI Desktop (DS111_AI_Energy.pbix & .pbip) + bản web tương tác (index.html)
+├── dashboard/                   dashboard Power BI Desktop 5 trang (DS111_AI_Energy.pbix, .pbip, Star Schema CSV, DAX)
 ├── reports/
 │   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–07)
 │   └── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
@@ -96,8 +96,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_thu_thap_va_ghe
 jupyter nbconvert --to notebook --execute --inplace notebooks/03_tien_xu_ly.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/04_eda.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/05_du_doan.ipynb
-python dashboard/build_dashboard.py   # tạo lại dashboard/index.html và bảng Star Schema CSV trong dashboard/powerbi/
-python dashboard/build_pbip.py        # tạo lại dự án Power BI Desktop (.pbip / TMDL / PBIR)
+python dashboard/build_powerbi.py     # tạo lại Star Schema CSV, theme, DAX và dự án Power BI Desktop (.pbip)
 ```
 
 `01_do_dien_colab.ipynb` cần Colab có GPU (`codecarbon`, `transformers`, `torch`, `pynvml`); không cần chạy lại vì số đo đã có trong `data/raw/runs.csv`.

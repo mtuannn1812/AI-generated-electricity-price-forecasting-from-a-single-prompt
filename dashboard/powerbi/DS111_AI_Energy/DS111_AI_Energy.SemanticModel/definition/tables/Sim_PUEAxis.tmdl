@@ -1,0 +1,29 @@
+table Sim_PUEAxis
+	lineageTag: c50432cd-f6ea-409a-92e2-c6cbb3a3da86
+
+	column pue_label
+		dataType: string
+		lineageTag: 5ef15339-beac-4991-a9a1-9d3b3d15fd94
+		summarizeBy: none
+		sourceColumn: [pue_label]
+		sortByColumn: sort_order
+
+	column pue_value
+		dataType: double
+		formatString: 0.00
+		lineageTag: 58634327-ee1d-43c2-8fad-96e6c6026c90
+		summarizeBy: none
+		sourceColumn: [pue_value]
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 881357fd-9a72-4a6f-8c9c-04d77d5a7ef3
+		summarizeBy: none
+		sourceColumn: [sort_order]
+
+	partition Sim_PUEAxis = calculated
+		mode: import
+		source = DATATABLE ( "pue_label", STRING, "pue_value", DOUBLE, "sort_order", INTEGER, { {"PUE 1.00 (GPU)", 1.00, 1}, {"PUE 1.20 (Cloud)", 1.20, 2}, {"PUE 1.58 (TB toàn cầu)", 1.58, 3}, {"PUE 2.00 (On-prem)", 2.00, 4} } )
+

@@ -1,0 +1,22 @@
+table Sim_Task
+	lineageTag: 1c428d4b-b6b1-43d1-8c81-16eae76f5cf9
+
+	column task
+		dataType: string
+		lineageTag: d9e5618e-4d54-4e36-96f4-27eac0bbf74e
+		summarizeBy: none
+		sourceColumn: [task]
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8418ec45-fb84-49a3-b38f-362ad7f6357f
+		summarizeBy: none
+		sourceColumn: [sort_order]
+
+	partition Sim_Task = calculated
+		mode: import
+		source = DATATABLE ( "task", STRING, "sort_order", INTEGER, { {"text generation", 1}, {"summarization", 2}, {"image classification", 3}, {"question answering", 4}, {"text classification", 5} } )
+

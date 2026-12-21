@@ -1,5 +1,5 @@
 {
-  "name": "DS111 Corporate Navy",
+  "name": "DS111ExecutiveNavy-b7e4c1a2.json",
   "dataColors": [
     "#257de0",
     "#f47230",
@@ -7,8 +7,8 @@
     "#f2a600",
     "#ee7fac",
     "#1F3A5F",
-    "#64748B",
-    "#C62828"
+    "#0D9488",
+    "#64748B"
   ],
   "background": "#FFFFFF",
   "foreground": "#1E293B",
@@ -22,54 +22,43 @@
   "null": "#CBD5E1",
   "textClasses": {
     "callout": {
-      "fontSize": 26,
+      "fontSize": 20,
       "fontFace": "Segoe UI Semibold",
-      "color": "#1E293B"
+      "color": "#0F243E"
     },
     "title": {
-      "fontSize": 12,
-      "fontFace": "Segoe UI Semibold",
-      "color": "#1E293B"
-    },
-    "header": {
       "fontSize": 11,
       "fontFace": "Segoe UI Semibold",
-      "color": "#1E293B"
+      "color": "#0F243E"
+    },
+    "header": {
+      "fontSize": 9.5,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F243E"
     },
     "label": {
-      "fontSize": 10,
+      "fontSize": 9,
       "fontFace": "Segoe UI",
       "color": "#64748B"
     }
   },
   "visualStyles": {
-    "*": {
+    "cardVisual": {
       "*": {
-        "background": [
+        "value": [
           {
-            "show": true,
-            "color": {
-              "solid": {
-                "color": "#FFFFFF"
-              }
-            },
-            "transparency": 0
+            "$id": "default",
+            "labelDisplayUnits": 1
           }
-        ],
-        "border": [
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "columnHeaders": [
           {
-            "show": true,
-            "color": {
-              "solid": {
-                "color": "#E2E8F0"
-              }
-            },
-            "radius": 6
-          }
-        ],
-        "dropShadow": [
-          {
-            "show": false
+            "autoSizeColumnWidth": true,
+            "columnAdjustment": "growToFit"
           }
         ]
       }
@@ -80,7 +69,7 @@
           {
             "color": {
               "solid": {
-                "color": "#F5F7FA"
+                "color": "#F4F6FA"
               }
             },
             "transparency": 0

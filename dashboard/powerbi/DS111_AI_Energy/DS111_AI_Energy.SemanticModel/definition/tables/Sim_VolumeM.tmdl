@@ -1,0 +1,14 @@
+table Sim_VolumeM
+	lineageTag: edec723b-726e-49e6-876f-7237a4298b0c
+
+	column queries_m
+		dataType: int64
+		formatString: #,0
+		lineageTag: fad2d452-375b-4043-a56d-2024d6aacbb8
+		summarizeBy: none
+		sourceColumn: [queries_m]
+
+	partition Sim_VolumeM = calculated
+		mode: import
+		source = DATATABLE ( "queries_m", INTEGER, { {1}, {5}, {10}, {25}, {50}, {100} } )
+

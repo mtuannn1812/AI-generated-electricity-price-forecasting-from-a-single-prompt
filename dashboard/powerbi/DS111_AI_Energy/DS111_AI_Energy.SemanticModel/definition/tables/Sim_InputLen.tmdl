@@ -1,0 +1,14 @@
+table Sim_InputLen
+	lineageTag: ce823ec5-8063-4164-911f-33e9c6400506
+
+	column input_len
+		dataType: int64
+		formatString: 0
+		lineageTag: b98e042b-f9a2-4468-b083-8904fd94cc82
+		summarizeBy: none
+		sourceColumn: [input_len]
+
+	partition Sim_InputLen = calculated
+		mode: import
+		source = DATATABLE ( "input_len", INTEGER, { {0}, {32}, {64}, {128}, {256} } )
+

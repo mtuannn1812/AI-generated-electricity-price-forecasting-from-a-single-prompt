@@ -1,8 +1,9 @@
-# Hướng dẫn Dashboard (Bài 3) · DS111 Điện năng Suy luận AI
+# Hướng dẫn Dashboard Power BI (Bài 3) · DS111 Điện năng Suy luận AI
 
-Tài liệu này mô tả thiết kế dashboard cho đồ án DS111, gồm hai bản đồng bộ:
-1. **Dashboard Power BI Desktop (`dashboard/powerbi/DS111_AI_Energy.pbix` & dự án `.pbip`)**: file Power BI hoàn chỉnh gồm Star Schema 7 bảng, 20 measures DAX, theme Corporate Navy và 4 trang phân tích tương tác (sinh từ `dashboard/build_pbip.py` và đóng gói sẵn dữ liệu trong `.pbix`).
-2. **Dashboard tương tác ngoại tuyến (`dashboard/index.html`)**: bản web bổ trợ (sinh từ `dashboard/build_dashboard.py`), mở trực tiếp bằng trình duyệt không cần cài đặt, có thêm Trang 5 mô phỏng trực tiếp mô hình Poly2.
+Dashboard Bài 3 của đồ án DS111 được thiết kế và triển khai hoàn toàn nguyên bản trên **Microsoft Power BI Desktop** (độc lập từ `data/processed/`, `data/reference/`, `models/` và `reports/` thông qua script `dashboard/build_powerbi.py`).
+
+- **File đóng gói sẵn dữ liệu (mở ngay 1 cú nhấp):** `dashboard/powerbi/DS111_AI_Energy.pbix` (`577 KB`) — mở trực tiếp trên Power BI Desktop, không cần cấu hình lại đường dẫn CSV.
+- **Dự án mã nguồn Power BI Project (`.pbip`):** `dashboard/powerbi/DS111_AI_Energy/DS111_AI_Energy.pbip` (định dạng TMDL v4.2 + PBIR v4.0, dữ liệu CSV nhúng Base64 với chuẩn số `"en-US"`).
 
 ---
 
@@ -12,90 +13,82 @@ Tài liệu này mô tả thiết kế dashboard cho đồ án DS111, gồm hai 
 |---|---|
 | **Goal** | Giảm chi phí điện và phát thải CO₂ trên mỗi 1.000 / 1 triệu truy vấn khi triển khai mô hình AI |
 | **Người xem** | Kỹ sư triển khai mô hình AI, giảng viên đánh giá đồ án |
-| **KPI chính** | Trung vị `Wh / truy vấn`, `VND / 1 triệu truy vấn` (EVN 2.159,9037 VND/kWh, chưa VAT), `kgCO₂ / 1 triệu truy vấn` (659,2 gCO₂/kWh), biên độ `Đắt nhất / Rẻ nhất`, hệ số giảm `Batch 1 → 8` |
-| **Key Result 1** | Gộp `batch 1 → 8` giảm trung vị **6,14×** ở task sinh nội dung (tiết kiệm 17.397–78.023 VND và 5,31–23,81 kg CO₂ mỗi triệu truy vấn text generation) |
-| **Key Result 2** | Kiểm soát độ dài output: tăng `20 → 100 token` làm điện tăng **4,75×** (độ co giãn 0,93–1,02) |
-| **Key Result 3** | Đo trước 1 cấu hình của mô hình mới giúp mô hình Poly2 dự đoán các cấu hình còn lại với sai trung vị cân bằng **15,6%** (so với **51,3%** khi không đo) |
+| **KPI chính** | Trung vị `Wh / truy vấn`, `VND / 1 triệu truy vấn` (EVN 2.159,9037 VND/kWh, chưa VAT), `kgCO₂ / 1 triệu truy vấn` (659,2 gCO₂/kWh), hệ số giảm `Batch 1 → 8` (theo cặp đối chứng), biên độ `Đắt nhất / Rẻ nhất` |
+| **Key Result 1** | Gộp `batch 1 → 8` giảm điện trung vị **6,14×** ở nhóm task sinh nội dung và **1,64×** ở nhóm không sinh |
+| **Key Result 2** | Kiểm soát độ dài output: tăng `20 → 100 token` làm điện tăng **4,75×** (gần tỉ lệ thuận trên cả 5 mô hình sinh) |
+| **Key Result 3** | Đo trước 1 cấu hình của mô hình mới giúp mô hình Đa thức bậc 2 (Poly2) đạt `R² = 0,988`, sai số trung vị cân bằng **15,6%** (so với **51,3%** khi không đo) |
 
 ---
 
-## 2. Mô hình dữ liệu Star Schema (`dashboard/powerbi/`)
+## 2. Mô hình dữ liệu Star Schema & What-If Parameters
 
-Tạo lại bất cứ lúc nào bằng lệnh `python dashboard/build_dashboard.py`.
+Tất cả bảng và quan hệ được sắp xếp sẵn trong **Model View (`DS111 Star Schema`)**:
 
 ```
                   ┌──────────────┐
                   │   DimTask    │  (5 task, nhóm sinh/không sinh, màu cố định, mốc Luccioni)
                   └──────┬───────┘
                          │ 1 : *
-┌──────────────┐  ┌──────┴───────┐  ┌──────────────┐
-│   DimModel   ├──┤ FactByConfig │  │ DimConstants │  (giá EVN, hệ số phát thải VN)
-│  (12 mô hình)│1 │ (93 cấu hình)│  └──────────────┘
-└──────┬───────┘  └──────────────┘
-       │ 1 : *
-┌──────┴───────┐
-│   FactRuns   │  (1.019 lần đo sạch, dùng khi cần xem phân phối từng lần lặp)
+┌──────────────┐  ┌──────┴───────┐  ┌────────────────┐
+│   DimModel   ├──┤ FactByConfig │  │ ModelBenchmark │  (so sánh 5 mô hình Bài 5)
+│  (12 mô hình)│1 │ (93 cấu hình)│  └────────────────┘
+└──────┬───────┘  └──────────────┘  ┌────────────────┐
+       │ 1 : *                      │  DimConstants  │  (giá EVN, hệ số phát thải VN)
+┌──────┴───────┐                    └────────────────┘
+│   FactRuns   │  (1.019 lần đo sạch, dùng tính cơ cấu GPU/RAM/CPU)
 └──────────────┘
 ```
 
-- **Quy tắc quan hệ:** 1 – nhiều (`Single direction`) từ `DimTask[task]` và `DimModel[model]` sang `FactByConfig` (và `FactRuns`).
-- **Đơn vị phân tích chính:** ưu tiên tính KPI và biểu đồ từ **`FactByConfig` (93 cấu hình)** để tránh giả lặp 11 lần đo.
+- **Quy tắc quan hệ:** `1 : *` một chiều (`Single direction`) từ `DimTask[task]` và `DimModel[model]` sang `FactByConfig` và `FactRuns`.
+- **Đơn vị phân tích chính:** mọi KPI và biểu đồ tổng hợp đều tính trên **`FactByConfig` (93 cấu hình)** để tránh giả lặp 11 lần đo; `FactRuns` chỉ dùng cho cơ cấu GPU/RAM/CPU.
+- **Bảng tham số What-If (Trang 5):** `Sim_Task`, `Sim_Params`, `Sim_Batch`, `Sim_InputLen`, `Sim_OutputLen`, `Sim_VolumeM`, `Sim_PUE`, `Sim_BatchAxis`, `Sim_PUEAxis` (các bảng DAX độc lập phục vụ mô phỏng kịch bản theo thời gian thực).
 
 ---
 
-## 3. Hệ thống màu sắc & Theme JSON (`dashboard/powerbi/ds111_theme.json`)
+## 3. Hệ thống màu sắc & Thiết kế Power BI (Executive Navy)
 
-Áp dụng nguyên tắc **60 – 30 – 10** (Corporate Navy) kết hợp **bảng màu 5 task cố định** đồng bộ với notebook EDA (`04_eda.ipynb`):
+Áp dụng nguyên tắc **60 – 30 – 10** kết hợp bảng màu 5 task đồng bộ với notebook EDA (`04_eda.ipynb`):
 
-| Vai trò / Task | Mã HEX | Ghi chú |
+| Vai trò / Task | Mã HEX | Ứng dụng trong Power BI |
 |---|---|---|
-| Nền trang / Nền thẻ | `#F5F7FA` / `#FFFFFF` | Trung tính, không bóng đổ nặng |
-| Chủ đạo (Header, đường chính) | `#1F3A5F` | Corporate Navy |
-| Nhấn / Cảnh báo / Tốt | `#F18F01` / `#C62828` / `#2E7D32` | Luôn kèm ký hiệu ▲ / ▼ cho người mù màu |
-| `text classification` | `#257de0` | Xanh dương |
-| `question answering` | `#f47230` | Cam |
-| `image classification` | `#00b894` | Xanh ngọc |
-| `text generation` | `#f2a600` | Vàng hổ phách |
-| `summarization` | `#ee7fac` | Hồng |
+| Thanh điều hướng trái (Left Nav Rail) | `#0F243E` | Giữ cố định 5 trang, nút điều hướng `PageNavigation` + `ClearAllSlicers` |
+| Nền canvas / Nền thẻ | `#F4F6FA` / `#FFFFFF` | Viền mảnh `#E2E8F0`, không đổ bóng nặng |
+| Chủ đạo / Chi phí / Carbon / Hiệu quả | `#1F3A5F` / `#F18F01` / `#0D9488` / `#257DE0` | Thanh nhấn trái `accentBar` trên từng KPI card và màu biểu đồ chính |
+| Bảng màu 5 task cố định | `#257de0`, `#f47230`, `#00b894`, `#f2a600`, `#ee7fac` | Thống nhất trên biểu đồ đường, cột nhóm và scatter |
 
-**Cách nạp theme trong Power BI Desktop:** `View → Themes → Browse for themes` → chọn `dashboard/powerbi/ds111_theme.json`.
+Custom theme được đăng ký sẵn bên trong file `.pbix` / `.pbip` và xuất riêng tại `dashboard/powerbi/ds111_theme.json`.
 
 ---
 
-## 4. Bộ Measures DAX (`dashboard/powerbi/measures.dax`)
+## 4. Bộ Measures DAX (`_Measures`, 30+ measures)
 
-Tạo bảng rỗng `_Measures` trong Power BI Desktop và dán các measures trong `dashboard/powerbi/measures.dax`. Các nhóm chính gồm:
-- **KPI nền tảng:** `Wh/truy vấn (Trung vị)`, `Wh/truy vấn NVML (Trung vị)`, `VND / 1 triệu truy vấn (Trung vị)`, `kgCO2 / 1 triệu truy vấn (Trung vị)`, `Tỉ số Đắt nhất / Rẻ nhất`.
-- **Tối ưu cấu hình:** `Wh Batch 1`, `Wh Batch 8`, `Hệ số giảm Batch 1 -> 8`, `Tiết kiệm VND / 1M (Batch 1 -> 8)`, `Nhãn tiết kiệm Batch 1 -> 8` (kèm ký hiệu `▼`).
-- **Đối chiếu & Chất lượng:** `Luccioni kWh / 1.000 truy vấn`, `Tỉ số Luccioni / Nhóm đo`, `Tỉ số CodeCarbon / NVML`, `CV % lặp lại (Trung vị)`, `Công suất GPU NVML (W)`.
-- **Định dạng động:** `Màu theo Task` (đọc từ `DimTask[color_hex]`), `Màu cảnh báo CV %`.
-
----
-
-## 5. Thiết kế 5 trang Dashboard (luồng đọc tổng quan → chi tiết → hành động)
-
-Canvas chuẩn **16:9 (1280 × 720)**, thanh Slicer đồng bộ ở trên cùng (`Nhóm task`, `Task`, `Batch size`, `Kiến trúc` + nút `Đặt lại bộ lọc`):
-
-1. **Trang 1 · Tổng quan KPI:**
-   - 5 KPI Card hàng trên: Trung vị Wh/truy vấn, VND/1M truy vấn, kgCO₂/1M truy vấn, Biên độ Đắt/Rẻ, Hiệu quả Batch 1 → 8.
-   - Bar ngang thang log theo task (kèm khoảng min–max) · Stacked Bar cơ cấu GPU/RAM/CPU · Dot plot chi phí VND/1M · Khung Goal/KR.
-2. **Trang 2 · Tác động Batch & Độ dài:**
-   - Biểu đồ đường log-log `Wh vs Batch` (5 task) · `Wh vs Output` (Batch 1 liền / Batch 8 đứt) · Bar ngang tỉ số cặp cấu hình (tương tác yếu tố × task) · Scatter `Tham số (M) vs Wh` (nổi bật ngoại lệ `t5-small`).
-3. **Trang 3 · So sánh Luccioni (2024) & Chất lượng đo:**
-   - Dumbbell chart thang log `Nhóm đo (T4) vs Luccioni (A100)` kèm tỉ số `6×–36×` · Scatter `CodeCarbon/NVML vs Công suất GPU NVML` kèm đường lý thuyết $1 + 10{,}1 / P_{\text{NVML}}$ và mốc TDP 70 W · So sánh mô hình Bài 5 (Cách A, Cách B cân bằng 12 MH, Macro 12 MH, Cách C).
-4. **Trang 4 · Chi tiết 12 Mô hình & 93 Cấu hình:**
-   - Xếp hạng 12 mô hình theo trung vị Wh & VND/1M · Bảng ma trận 93 cấu hình có thanh dữ liệu (data bar), tô màu điều kiện cột `CV %`, hỗ trợ tìm kiếm, sắp xếp và xuất CSV.
-5. **Trang 5 · Mô phỏng Dự đoán (chỉ có trên `dashboard/index.html`):**
-   - Nhập `task`, `params_million`, `batch_size`, `input_len`, `output_len`, số truy vấn và hệ số `PUE` → chạy trực tiếp trọng số trích xuất từ `models/poly2_log10_wh.joblib` (sai số so với scikit-learn `< 1e-15`), tự động cảnh báo ngoại suy ngoài vùng dữ liệu và so sánh kịch bản Batch kèm 3 cấu hình đo thật gần nhất.
+Toàn bộ measures được tổ chức trong 6 Display Folders (xem chi tiết tại `dashboard/powerbi/measures.dax`):
+- **`01. KPI Tong quan`:** `Wh Trung vi`, `VND 1M Trung vi`, `kgCO2 1M Trung vi`, `Bien do Dat Re`, `ms per Query`, `So cau hinh`, `So lan do sach`.
+- **`02. Toi uu Batch & Cau hinh`:** tính trung vị theo **cặp đối chứng chuẩn (`MEDIANX`)** cho `He so giam Batch 1-8` (`5,80×`), `Giam Batch 1-8 Sinh` (`6,14×`), `Giam Batch 1-8 Khong sinh` (`1,64×`) và `Tang Output 20-100` (`4,75×`).
+- **`03. Co cau & Do luong`:** `GPU Share`, `RAM Share`, `CPU Share`, `CV Trung vi` (`1,52%`), `Ti so CC NVML` (`1,155`, GPU CodeCarbon / GPU NVML), `GPU NVML W` (`65,2 W`).
+- **`04. So sanh Luccioni`:** `T4 kWh 1000q`, `Luccioni kWh 1000q`, `Ti so Luccioni`, `Poly2 B Sai TV` (`15,6%`).
+- **`05. Mo phong Poly2 (DAX)`:** thực thi trực tiếp trọng số mô hình Đa thức bậc 2 (`StandardScaler` + 54 hạng tử bậc 2 từ `models/poly2_log10_wh.joblib`, sai lệch so với scikit-learn `< 10⁻¹⁴`) để tính `Sim Wh Du doan`, `Sim Chi phi Thang VND`, `Sim CO2 Thang kg`, `Sim Tiet kiem Batch 8 VND`, kịch bản `Batch 1 → 32`, `PUE 1.0 → 2.0` và kiểm tra tự động vùng áp dụng `Sim Canh bao mien`.
+- **`06. Chu thich dong`:** `Tom tat bo loc dong` — phụ đề tự động cập nhật số cấu hình, số lần đo và chi phí trung vị mỗi khi người dùng thay đổi slicer.
 
 ---
 
-## 6. Mở và tạo lại trên Power BI Desktop
+## 5. Cấu trúc 5 trang Dashboard trong Power BI (`1280 × 720`)
 
-- **Cách mở nhanh nhất (đã kèm sẵn dữ liệu):** mở trực tiếp **`dashboard/powerbi/DS111_AI_Energy.pbix`** bằng Microsoft Power BI Desktop. Tất cả 7 bảng (1.019 lần đo, 93 cấu hình, bảng so sánh Bài 5), 20 measures DAX và 4 trang biểu đồ đều sẵn sàng tương tác ngay mà không cần cấu hình đường dẫn CSV.
-- **Bản mã nguồn Power BI Project (`.pbip`):** mở `dashboard/powerbi/DS111_AI_Energy/DS111_AI_Energy.pbip` (định dạng TMDL + PBIR, dữ liệu CSV nhúng Base64 trong Power Query M). Lần đầu mở sau khi clone repo, bấm **Refresh** trên thanh Home để nạp dữ liệu vào bộ nhớ đệm cục bộ.
-- **Tạo lại từ đầu bằng code:**
+Cả 5 trang dùng chung **Left Navigation Rail** bên trái (chuyển trang bằng `Ctrl + Click` trong Power BI Desktop, hoặc click trực tiếp khi publish) cùng **4 Slicer đồng bộ (`syncGroup`)** ở Trang 1–4 và nút **`↺ Đặt lại bộ lọc`** (`ClearAllSlicers`):
+
+1. **`1. Tổng quan`:** 4 KPI accent-bar, biểu đồ thanh ngang thang log Wh/truy vấn, cơ cấu GPU/RAM/CPU (đủ 5 task), **Combo Chart** `VND/1M + Độ trễ ms`, và bảng tổng hợp 5 task có **Data Bars** (`Wh/Q`) + **Gradient** (`VND/1M`).
+2. **`2. Batch & Độ dài`:** 4 KPI đối chứng cặp (`6,14×`, `1,64×`, `4,75×`, `1.474×`), đường log `Batch 1 → 8 → 32`, đường `Output 20 → 50 → 100` đã lọc `Output > 0` tách riêng 5 mô hình sinh, cột phân loại `Input 0 / 32 / 128`, và scatter log-log `Tham số (M) vs Wh` (ngoại lệ `T5-small`).
+3. **`3. Đo lường & Bài 5`:** 4 KPI chất lượng đo & Bài 5 (`1,52%`, `1,155`, `65,2 W`, `15,6%`), đối chiếu `Nhóm đo T4 vs Luccioni 2024 A100` (`kWh/1.000q`, thang log), scatter `CodeCarbon/NVML vs GPU NVML (W)`, và bảng so sánh 5 mô hình Bài 5 có tô màu **Gradient** (`B R²`, `B Sai TV %`).
+4. **`4. Chi tiết mô hình`:** xếp hạng trọn vẹn **12/12 mô hình** theo trung vị Wh/truy vấn (thang log, không thanh cuộn) và bảng tra cứu 93 cấu hình (`FactByConfig`) tích hợp **Data Bars** (`Wh/Q`, `VND/1M`) và **Traffic-Light Icons** cảnh báo cột `CV %` (`< 2%` xanh, `2–5%` vàng, `≥ 5%` đỏ).
+5. **`5. Mô phỏng Poly2`:** công cụ **What-If Calculator nguyên bản bằng DAX** với 7 slicer tham số (`Task`, `Tham số M`, `Batch`, `Input`, `Output`, `Triệu Q/tháng`, `PUE`), cảnh báo ngoại suy vùng đo T4 tự động, 4 KPI dự đoán chi phí/CO₂/tiết kiệm Batch 8, cùng 2 biểu đồ so sánh trực tiếp kịch bản `Batch 1 → 32` và `PUE 1.0 → 2.0`.
+
+---
+
+## 6. Cách mở và tạo lại bằng code
+
+- **Mở nhanh để xem / thuyết trình:** mở trực tiếp `dashboard/powerbi/DS111_AI_Energy.pbix` bằng Microsoft Power BI Desktop.
+- **Mở bản mã nguồn `.pbip`:** mở `dashboard/powerbi/DS111_AI_Energy/DS111_AI_Energy.pbip` (nếu mới clone từ Git, bấm **Home → Refresh** 1 lần để nạp dữ liệu từ bảng CSV nhúng sẵn).
+- **Tạo lại toàn bộ bảng CSV, theme, DAX và dự án `.pbip` từ code:**
   ```bash
-  python dashboard/build_dashboard.py   # xuất CSV Star Schema, theme, DAX và dashboard/index.html
-  python dashboard/build_pbip.py        # sinh lại dự án Power BI (.pbip / TMDL / PBIR)
+  python dashboard/build_powerbi.py
   ```

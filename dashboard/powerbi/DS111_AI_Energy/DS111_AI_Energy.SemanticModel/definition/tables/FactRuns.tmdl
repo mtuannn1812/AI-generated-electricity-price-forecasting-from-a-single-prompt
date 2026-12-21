@@ -1,147 +1,147 @@
 table FactRuns
-	lineageTag: 115b4bb5-12d1-4592-b18b-36adeee3d3d6
+	lineageTag: af63a718-8a87-4546-b421-a4e1b98fac7a
 
 	column task
 		dataType: string
-		lineageTag: bada81ea-d09c-4b9f-8a2e-9ce999cb5977
+		lineageTag: cb2ea173-adfb-4daa-b2e6-997abe8ba705
 		summarizeBy: none
 		sourceColumn: task
 
 	column model
 		dataType: string
-		lineageTag: a756cb49-1c42-497e-99ac-1a19b39e19ba
+		lineageTag: a560193b-888c-4150-8b92-975dad35e533
 		summarizeBy: none
 		sourceColumn: model
 
 	column params_million
 		dataType: double
 		formatString: #,0.0
-		lineageTag: a7b0a7ac-43ca-499a-856e-f6a0bac19e2a
+		lineageTag: c17a4660-17f2-4125-9a46-28e207b0c8b4
 		summarizeBy: none
 		sourceColumn: params_million
 
 	column batch_size
 		dataType: int64
 		formatString: 0
-		lineageTag: 1e87c187-fded-4c92-a54d-2c82eec3996f
+		lineageTag: 26ba4df5-7120-4ca1-938a-8955ff8678da
 		summarizeBy: none
 		sourceColumn: batch_size
 
 	column input_len
 		dataType: int64
 		formatString: 0
-		lineageTag: 84c45259-0702-40dc-8ae6-35af84c91ef2
+		lineageTag: b203b873-3c38-403b-b099-4fbc4ee5d5b2
 		summarizeBy: none
 		sourceColumn: input_len
 
 	column output_len
 		dataType: int64
 		formatString: 0
-		lineageTag: 4583575f-8f4c-4f21-8259-855a475440e8
+		lineageTag: cad4f4a3-024f-4e85-81e6-4a0d79c4eeba
 		summarizeBy: none
 		sourceColumn: output_len
 
 	column n_queries
 		dataType: int64
 		formatString: #,0
-		lineageTag: 500dc006-d690-4854-b718-147889fcac85
+		lineageTag: 8614a0bc-817b-428b-bd3d-21475ae49d1d
 		summarizeBy: sum
 		sourceColumn: n_queries
 
 	column run_id
 		dataType: int64
 		formatString: 0
-		lineageTag: 35956679-281a-4365-b952-47ed00f43575
+		lineageTag: 192227d7-da42-4512-a4ba-afdd94d2dfb9
 		summarizeBy: none
 		sourceColumn: run_id
 
 	column seconds
 		dataType: double
 		formatString: 0.00
-		lineageTag: a230d973-fa41-4085-8804-aadf2e4c884e
+		lineageTag: 076d95cf-08db-4ff7-a2e5-4d4420a549fd
 		summarizeBy: average
 		sourceColumn: seconds
 
 	column kwh
 		dataType: double
 		formatString: 0.000000
-		lineageTag: 89b97861-1956-4007-b5b4-71b1f12c81a9
+		lineageTag: 51ec0a6e-e6d6-44cf-940b-dc3a00a28647
 		summarizeBy: sum
 		sourceColumn: kwh
 
 	column gpu_kwh
 		dataType: double
 		formatString: 0.000000
-		lineageTag: 074c86e7-778c-4141-a5cc-9654a6e7ada4
+		lineageTag: 877d5ec5-6ef5-4a77-b4a6-c556a767308a
 		summarizeBy: sum
 		sourceColumn: gpu_kwh
 
 	column cpu_kwh
 		dataType: double
 		formatString: 0.000000
-		lineageTag: 7c737d04-127b-4175-bb17-1a20c3b86d33
+		lineageTag: d52e881c-726f-44e7-a7af-a67b739b09f9
 		summarizeBy: sum
 		sourceColumn: cpu_kwh
 
 	column ram_kwh
 		dataType: double
 		formatString: 0.000000
-		lineageTag: 1b49157a-53db-4be1-931a-0f84b8ba9b47
+		lineageTag: b0298526-86f2-4120-8f25-5da378c4bab5
 		summarizeBy: sum
 		sourceColumn: ram_kwh
 
 	column gpu_kwh_nvml
 		dataType: double
 		formatString: 0.000000
-		lineageTag: e6c1591f-6cb6-4377-b754-57a9694a66a6
+		lineageTag: fdae972a-d829-43db-9777-aa14421640b4
 		summarizeBy: sum
 		sourceColumn: gpu_kwh_nvml
 
 	column wh_per_query
 		dataType: double
 		formatString: 0.00000
-		lineageTag: d9ef0691-1d7d-446a-a02f-c5bbbe7cc3ba
+		lineageTag: 172016fb-64b4-4348-8597-c242f9fdb154
 		summarizeBy: average
 		sourceColumn: wh_per_query
 
 	column log10_wh_per_query
 		dataType: double
 		formatString: 0.000
-		lineageTag: 22896a60-154f-48ec-abbf-d6781b0a030d
+		lineageTag: 551cd440-3e40-45e9-ac89-47926bb35a14
 		summarizeBy: average
 		sourceColumn: log10_wh_per_query
 
 	column vnd_per_1000q
 		dataType: double
 		formatString: #,0.00
-		lineageTag: 49d3d6a0-4ce8-4d10-bd35-2a2b33dfeeed
+		lineageTag: 38dde9a7-abf4-4b8e-a0a7-a73ba4bef7af
 		summarizeBy: average
 		sourceColumn: vnd_per_1000q
 
 	column co2_g_per_1000q
 		dataType: double
 		formatString: 0.000
-		lineageTag: d844f09c-cf58-42f6-8bcf-4bbe05db74a0
+		lineageTag: adab8c86-943c-47a7-893f-8794d6476c93
 		summarizeBy: average
 		sourceColumn: co2_g_per_1000q
 
 	column power_w
 		dataType: double
 		formatString: 0.0
-		lineageTag: fd44f1d2-1dac-441b-99f5-4d85f08766a8
+		lineageTag: 4a5e90ef-a2dd-448a-a0cd-cd147ec319f4
 		summarizeBy: average
 		sourceColumn: power_w
 
 	column ms_per_query
 		dataType: double
 		formatString: #,0.0
-		lineageTag: b8c57091-5176-4cf9-848c-e835275369a0
+		lineageTag: 2ce2fd49-8a22-4a3c-a012-921772801041
 		summarizeBy: average
 		sourceColumn: ms_per_query
 
 	column flag_short
 		dataType: string
-		lineageTag: 9c86a57a-c5e6-4ba3-8e24-a847ebb8208a
+		lineageTag: 002f4c77-3c70-444c-8f76-a67e558f6db1
 		summarizeBy: none
 		sourceColumn: flag_short
 

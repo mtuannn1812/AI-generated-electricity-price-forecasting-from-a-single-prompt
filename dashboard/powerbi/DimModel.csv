@@ -1,12 +1,12 @@
 ﻿model,task,params_million,model_short,architecture,task_group
-microsoft/resnet-18,image classification,11.69,ResNet-18,CNN,Không sinh
-microsoft/resnet-50,image classification,25.56,ResNet-50,CNN,Không sinh
+microsoft/resnet-18,image classification,11.69,ResNet-18,CNN (ResNet),Không sinh
+microsoft/resnet-50,image classification,25.56,ResNet-50,CNN (ResNet),Không sinh
 google/vit-base-patch16-224,image classification,86.57,ViT-base-224,Vision Transformer,Không sinh
-distilbert-base-cased-distilled-squad,question answering,65.19,DistilBERT-SQuAD,Encoder-only (BERT),Không sinh
-deepset/roberta-base-squad2,question answering,124.06,RoBERTa-SQuAD2,Encoder-only (BERT),Không sinh
-t5-small,summarization,60.51,T5-small,Encoder-Decoder,Sinh nội dung
-sshleifer/distilbart-cnn-12-6,summarization,305.51,DistilBART-CNN,Encoder-Decoder,Sinh nội dung
-distilbert-base-uncased-finetuned-sst-2-english,text classification,66.96,DistilBERT-SST2,Encoder-only (BERT),Không sinh
+distilbert-base-cased-distilled-squad,question answering,65.19,DistilBERT-SQuAD,Encoder-only (DistilBERT),Không sinh
+deepset/roberta-base-squad2,question answering,124.06,RoBERTa-SQuAD2,Encoder-only (RoBERTa),Không sinh
+t5-small,summarization,60.51,T5-small,Encoder-Decoder (T5),Sinh nội dung
+sshleifer/distilbart-cnn-12-6,summarization,305.51,DistilBART-CNN,Encoder-Decoder (BART),Sinh nội dung
+distilbert-base-uncased-finetuned-sst-2-english,text classification,66.96,DistilBERT-SST2,Encoder-only (DistilBERT),Không sinh
 textattack/bert-base-uncased-SST-2,text classification,109.48,BERT-base-SST2,Encoder-only (BERT),Không sinh
 distilgpt2,text generation,81.91,DistilGPT-2,Decoder-only (GPT),Sinh nội dung
 gpt2,text generation,124.44,GPT-2,Decoder-only (GPT),Sinh nội dung

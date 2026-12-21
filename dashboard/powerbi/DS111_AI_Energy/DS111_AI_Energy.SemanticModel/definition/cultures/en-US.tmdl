@@ -5,6 +5,150 @@ cultureInfo en-US
 			  "Version": "2.0.0",
 			  "Language": "en-US",
 			  "Entities": {
+			    "table_measures.he_so_giam_batch_18": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "He so giam Batch 1-8"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Hệ số giảm Batch 1 → 8": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Batch 1→8": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.vnd_1m_trung_vi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "VND 1M Trung vi"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chi phí / 1 triệu truy vấn": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "VND / 1M": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.kgco2_1m_trung_vi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "kgCO2 1M Trung vi"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Phát thải / 1 triệu truy vấn": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "kgCO₂ / 1M": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.wh_trung_vi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Wh Trung vi"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Trung vị Wh / truy vấn": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Wh/truy vấn": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Wh/Q": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Wh / Q": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
 			    "table_measures.gpu_share": {
 			      "Definition": {
 			        "Binding": {
@@ -68,37 +212,17 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "table_measures.wh_trung_vi": {
+			    "table_measures.ms_per_query": {
 			      "Definition": {
 			        "Binding": {
 			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "Wh Trung vi"
+			          "ConceptualProperty": "ms per Query"
 			        }
 			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Wh/truy vấn": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
-			          "Trung vị Wh / truy vấn": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
-			          "Wh / truy vấn": {
+			          "Độ trễ (ms)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -109,58 +233,17 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "table_measures.vnd_1m_trung_vi": {
+			    "table_measures.giam_batch_18_khong_sinh": {
 			      "Definition": {
 			        "Binding": {
 			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "VND 1M Trung vi"
+			          "ConceptualProperty": "Giam Batch 1-8 Khong sinh"
 			        }
 			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "VND / 1M": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
-			          "Chi phí / 1 triệu truy vấn": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
-			    },
-			    "table_measures.kgco2_1m_trung_vi": {
-			      "Definition": {
-			        "Binding": {
-			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "kgCO2 1M Trung vi"
-			        }
-			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Phát thải / 1 triệu truy vấn": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
-			          "kgCO₂ / 1M": {
+			          "Giảm Batch 1 → 8 (Không sinh)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -181,7 +264,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Đắt nhất / Rẻ nhất": {
+			          "Biên độ Đắt nhất / Rẻ nhất": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -192,17 +275,17 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "table_measures.he_so_giam_batch_18": {
+			    "table_measures.tang_output_20100": {
 			      "Definition": {
 			        "Binding": {
 			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "He so giam Batch 1-8"
+			          "ConceptualProperty": "Tang Output 20-100"
 			        }
 			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Giảm khi Batch 1 → 8": {
+			          "Tăng điện khi Output 20 → 100": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -234,6 +317,68 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
+			    "table_measures.giam_batch_18_sinh": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Giam Batch 1-8 Sinh"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Giảm Batch 1 → 8 (Task sinh)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.gpu_nvml_w": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "GPU NVML W"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Công suất GPU NVML": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "GPU NVML (W)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "NVML (W)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
 			    "table_measures.t4_kwh_1000q": {
 			      "Definition": {
 			        "Binding": {
@@ -244,7 +389,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Nhóm đo T4 (kWh/1.000q)": {
+			          "Nhóm đo T4": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -266,78 +411,6 @@ cultureInfo en-US
 			      "Terms": [
 			        {
 			          "Luccioni 2024 A100": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
-			    },
-			    "table_measures.gpu_nvml_w": {
-			      "Definition": {
-			        "Binding": {
-			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "GPU NVML W"
-			        }
-			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "GPU NVML (W)": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
-			          "Công suất GPU NVML": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
-			          "NVML (W)": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
-			    },
-			    "table_measures.ti_so_cc_nvml": {
-			      "Definition": {
-			        "Binding": {
-			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "Ti so CC NVML"
-			        }
-			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "CodeCarbon / NVML": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
-			          "Tỉ số CodeCarbon / NVML": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -379,17 +452,27 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "table_measures.so_cau_hinh": {
+			    "table_measures.ti_so_cc_nvml": {
 			      "Definition": {
 			        "Binding": {
 			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "So cau hinh"
+			          "ConceptualProperty": "Ti so CC NVML"
 			        }
 			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Tổng cấu hình đo": {
+			          "CC / NVML": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Tỉ số CodeCarbon / NVML": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -400,17 +483,185 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "table_measures.so_lan_do_sach": {
+			    "table_measures.poly2_b_sai_tv": {
 			      "Definition": {
 			        "Binding": {
 			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "So lan do sach"
+			          "ConceptualProperty": "Poly2 B Sai TV"
 			        }
 			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Lần đo sau làm sạch": {
+			          "Poly2 Cách B (Sai TV cân bằng)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.sim_wh_du_doan": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Sim Wh Du doan"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Dự đoán Wh / truy vấn (Poly2)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.sim_chi_phi_nam_theo_pue": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Sim Chi phi Nam theo PUE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chi phí / năm (VND)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.sim_co2_thang_kg": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Sim CO2 Thang kg"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Phát thải CO₂ / tháng": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.sim_tiet_kiem_batch_8_vnd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Sim Tiet kiem Batch 8 VND"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tiết kiệm / tháng nếu Batch = 8": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.sim_chi_phi_theo_batch": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Sim Chi phi theo Batch"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chi phí / tháng (VND)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_measures.sim_chi_phi_thang_vnd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Sim Chi phi Thang VND"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chi phí điện / tháng (có PUE)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dimtask.task": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "DimTask",
+			          "ConceptualProperty": "task"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Task": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dimtask.task_group": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "DimTask",
+			          "ConceptualProperty": "task_group"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Nhóm": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

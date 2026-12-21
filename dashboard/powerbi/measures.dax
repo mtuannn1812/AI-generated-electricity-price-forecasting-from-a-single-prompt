@@ -1,90 +1,298 @@
--- ============================================================================
--- DS111 · Bộ Measures DAX cho Dashboard Điện năng & Chi phí Suy luận AI
--- Nạp dữ liệu từ dashboard/powerbi/: DimTask, DimModel, FactByConfig, FactRuns
--- Quan hệ 1-nhiều (Single direction):
---   DimTask[task]  1 -> * FactByConfig[task]  (và FactRuns[task])
---   DimModel[model] 1 -> * FactByConfig[model] (và FactRuns[model])
--- ============================================================================
+table _Measures
 
--- 1. KPI Nền tảng (trên 93 cấu hình độc lập, tránh giả lặp 11 lần đo)
-Số cấu hình = COUNTROWS ( FactByConfig )
+	measure 'So cau hinh' = COUNTROWS ( FactByConfig )
+		formatString: #,0
+		displayFolder: 01. KPI Tong quan
 
-Số lần đo sạch = COUNTROWS ( FactRuns )
+	measure 'So lan do sach' = COUNTROWS ( FactRuns )
+		formatString: #,0
+		displayFolder: 01. KPI Tong quan
 
-Wh/truy vấn (Trung vị) =
-MEDIAN ( FactByConfig[wh_per_query_mean] )
+	measure 'Wh Trung vi' = MEDIAN ( FactByConfig[wh_per_query_mean] )
+		formatString: 0.00000 "Wh"
+		displayFolder: 01. KPI Tong quan
 
-Wh/truy vấn (Trung bình) =
-AVERAGE ( FactByConfig[wh_per_query_mean] )
+	measure 'Wh Trung binh' = AVERAGE ( FactByConfig[wh_per_query_mean] )
+		formatString: 0.00000 "Wh"
+		displayFolder: 01. KPI Tong quan
 
-Wh/truy vấn NVML (Trung vị) =
-MEDIAN ( FactByConfig[gpu_wh_nvml_mean] )
+	measure 'VND 1M Trung vi' = MEDIAN ( FactByConfig[vnd_per_1m] )
+		formatString: #,0 "VND"
+		displayFolder: 01. KPI Tong quan
 
--- 2. Chi phí điện (EVN bình quân chưa VAT: 2159.9037 VND/kWh) & CO2 (659.2 gCO2/kWh)
-VND / 1.000 truy vấn (Trung vị) =
-MEDIAN ( FactByConfig[vnd_per_1000q_mean] )
+	measure 'kgCO2 1M Trung vi' = MEDIAN ( FactByConfig[kgco2_per_1m] )
+		formatString: 0.00 "kg CO2"
+		displayFolder: 01. KPI Tong quan
 
-VND / 1 triệu truy vấn (Trung vị) =
-MEDIAN ( FactByConfig[vnd_per_1m] )
+	measure 'Bien do Dat Re' = DIVIDE ( MAX ( FactByConfig[wh_per_query_mean] ), MIN ( FactByConfig[wh_per_query_mean] ) )
+		formatString: #,0"×"
+		displayFolder: 01. KPI Tong quan
 
-kgCO2 / 1 triệu truy vấn (Trung vị) =
-MEDIAN ( FactByConfig[kgco2_per_1m] )
+	measure 'ms per Query' = MEDIAN ( FactByConfig[ms_per_query_mean] )
+		formatString: #,0.0 "ms"
+		displayFolder: 01. KPI Tong quan
 
-Tỉ số Đắt nhất / Rẻ nhất =
-DIVIDE (
-    MAX ( FactByConfig[wh_per_query_mean] ),
-    MIN ( FactByConfig[wh_per_query_mean] )
-)
+	measure 'Params M' = AVERAGE ( FactByConfig[params_million] )
+		formatString: #,0.0 "M"
+		displayFolder: 01. KPI Tong quan
 
--- 3. Hiệu quả tối ưu Batch 1 -> Batch 8 (so trung vị cùng bộ lọc)
-Wh Batch 1 =
-CALCULATE ( [Wh/truy vấn (Trung vị)], FactByConfig[batch_size] = 1 )
+	measure 'He so giam Batch 1-8' =
+			VAR _pairs =
+			    SUMMARIZE ( FactByConfig, FactByConfig[model], FactByConfig[input_len], FactByConfig[output_len] )
+			RETURN
+			    MEDIANX (
+			        _pairs,
+			        VAR _b1 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 1 )
+			        VAR _b8 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 8 )
+			        RETURN IF ( NOT ISBLANK ( _b1 ) && NOT ISBLANK ( _b8 ), DIVIDE ( _b1, _b8 ) )
+			    )
+		formatString: 0.00"×"
+		displayFolder: 02. Toi uu Batch & Cau hinh
 
-Wh Batch 8 =
-CALCULATE ( [Wh/truy vấn (Trung vị)], FactByConfig[batch_size] = 8 )
+	measure 'Giam Batch 1-8 Sinh' =
+			CALCULATE ( [He so giam Batch 1-8], DimTask[is_generative] = 1 )
+		formatString: 0.00"×"
+		displayFolder: 02. Toi uu Batch & Cau hinh
 
-Hệ số giảm Batch 1 -> 8 =
-DIVIDE ( [Wh Batch 1], [Wh Batch 8] )
+	measure 'Giam Batch 1-8 Khong sinh' =
+			CALCULATE ( [He so giam Batch 1-8], DimTask[is_generative] = 0 )
+		formatString: 0.00"×"
+		displayFolder: 02. Toi uu Batch & Cau hinh
 
-Tiết kiệm VND / 1M (Batch 1 -> 8) =
-CALCULATE ( [VND / 1 triệu truy vấn (Trung vị)], FactByConfig[batch_size] = 1 )
-    - CALCULATE ( [VND / 1 triệu truy vấn (Trung vị)], FactByConfig[batch_size] = 8 )
+	measure 'Tang Output 20-100' =
+			MEDIANX (
+			    FILTER ( FactByConfig, FactByConfig[output_len] = 20 ),
+			    VAR _m = FactByConfig[model]
+			    VAR _b = FactByConfig[batch_size]
+			    VAR _i = FactByConfig[input_len]
+			    VAR _w20 = FactByConfig[wh_per_query_mean]
+			    VAR _w100 =
+			        CALCULATE (
+			            AVERAGE ( FactByConfig[wh_per_query_mean] ),
+			            REMOVEFILTERS ( FactByConfig ),
+			            FactByConfig[model] = _m,
+			            FactByConfig[batch_size] = _b,
+			            FactByConfig[input_len] = _i,
+			            FactByConfig[output_len] = 100
+			        )
+			    RETURN DIVIDE ( _w100, _w20 )
+			)
+		formatString: 0.00"×"
+		displayFolder: 02. Toi uu Batch & Cau hinh
 
-Nhãn tiết kiệm Batch 1 -> 8 =
-VAR Ratio = [Hệ số giảm Batch 1 -> 8]
-RETURN
-    IF (
-        ISBLANK ( Ratio ),
-        "–",
-        "▼ Giảm " & FORMAT ( Ratio, "0.0" ) & "×"
-    )
+	measure 'GPU Share' = DIVIDE ( SUM ( FactRuns[gpu_kwh] ), SUM ( FactRuns[kwh] ) )
+		formatString: 0.0%
+		displayFolder: 03. Co cau & Do luong
 
--- 4. So sánh với mốc Luccioni (2024) - Bảng 2
-Luccioni kWh / 1.000 truy vấn =
-AVERAGE ( DimTask[luccioni_kwh_per_1000q] )
+	measure 'RAM Share' = DIVIDE ( SUM ( FactRuns[ram_kwh] ), SUM ( FactRuns[kwh] ) )
+		formatString: 0.0%
+		displayFolder: 03. Co cau & Do luong
 
-Tỉ số Luccioni / Nhóm đo =
-DIVIDE ( [Luccioni kWh / 1.000 truy vấn], [Wh/truy vấn (Trung bình)] )
+	measure 'CPU Share' = DIVIDE ( SUM ( FactRuns[cpu_kwh] ), SUM ( FactRuns[kwh] ) )
+		formatString: 0.0%
+		displayFolder: 03. Co cau & Do luong
 
--- 5. Chất lượng phép đo (CodeCarbon vs NVML & Độ lặp lại CV%)
-Tỉ số CodeCarbon / NVML =
-MEDIAN ( FactByConfig[cc_nvml_ratio_med] )
+	measure 'Wh NVML Trung vi' = MEDIAN ( FactByConfig[gpu_wh_nvml_mean] )
+		formatString: 0.00000 "Wh"
+		displayFolder: 03. Co cau & Do luong
 
-CV % lặp lại (Trung vị) =
-MEDIAN ( FactByConfig[cv_pct] )
+	measure 'Ti so CC NVML' = MEDIAN ( FactByConfig[cc_nvml_ratio_med] )
+		formatString: 0.000
+		displayFolder: 03. Co cau & Do luong
 
-Công suất GPU NVML (W) =
-MEDIAN ( FactByConfig[gpu_w_nvml_mean] )
+	measure 'GPU NVML W' = MEDIAN ( FactByConfig[gpu_w_nvml_mean] )
+		formatString: 0.0 "W"
+		displayFolder: 03. Co cau & Do luong
 
--- 6. Màu động theo Task & Ngữ nghĩa (thân thiện người mù màu)
-Màu theo Task =
-SELECTEDVALUE ( DimTask[color_hex], "#1F3A5F" )
+	measure 'CV Trung vi' = MEDIAN ( FactByConfig[cv_pct] )
+		formatString: 0.00"%"
+		displayFolder: 03. Co cau & Do luong
 
-Màu cảnh báo CV % =
-SWITCH (
-    TRUE (),
-    ISBLANK ( [CV % lặp lại (Trung vị)] ), "#94A3B8",
-    [CV % lặp lại (Trung vị)] <= 2.0,      "#2E7D32",
-    [CV % lặp lại (Trung vị)] <= 3.5,      "#F9A825",
-                                           "#C62828"
-)
+	measure 'T4 kWh 1000q' = AVERAGE ( FactByConfig[wh_per_query_mean] )
+		formatString: 0.00000 "kWh"
+		displayFolder: 04. So sanh Luccioni
+
+	measure 'Luccioni kWh 1000q' = AVERAGE ( DimTask[luccioni_kwh_per_1000q] )
+		formatString: 0.000 "kWh"
+		displayFolder: 04. So sanh Luccioni
+
+	measure 'Ti so Luccioni' = DIVIDE ( [Luccioni kWh 1000q], [T4 kWh 1000q] )
+		formatString: 0.0"×"
+		displayFolder: 04. So sanh Luccioni
+
+	measure 'Poly2 B Sai TV' = CALCULATE ( AVERAGE ( ModelBenchmark[B_med_pct] ), ModelBenchmark[sort_order] = 4 )
+		formatString: 0.0"%"
+		displayFolder: 04. So sanh Luccioni
+
+	measure 'Tom tat bo loc dong' =
+			"Đang hiển thị " & FORMAT ( [So cau hinh], "#,0" ) & "/93 cấu hình ("
+			& FORMAT ( [So lan do sach], "#,0" ) & " lần đo sạch) · Trung vị "
+			& FORMAT ( [Wh Trung vi], "0.00000" ) & " Wh/truy vấn ≈ "
+			& FORMAT ( [VND 1M Trung vi], "#,0" ) & " VND / 1M truy vấn"
+		displayFolder: 06. Chu thich dong
+
+	measure 'Sim Wh Du doan' =
+			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _batch = SELECTEDVALUE ( Sim_Batch[batch_size], 1 )
+			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
+			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )
+			VAR _is_gen = ( _task = "text generation" || _task = "summarization" )
+			VAR _x0 = IF ( _task = "text classification", 1, 0 )
+			VAR _x1 = IF ( _task = "question answering", 1, 0 )
+			VAR _x2 = IF ( _task = "image classification", 1, 0 )
+			VAR _x3 = IF ( _task = "text generation", 1, 0 )
+			VAR _x4 = IF ( _task = "summarization", 1, 0 )
+			VAR _x5 = LOG10 ( _params )
+			VAR _x6 = LOG ( _batch, 2 )
+			VAR _x7 = IF ( _task = "image classification", 0, _in_raw )
+			VAR _x8 = IF ( _is_gen, _out_raw, 0 )
+			VAR _z0 = ( _x0 - (0.127576054955839) ) / (0.33361715357239)
+			VAR _z1 = ( _x1 - (0.129538763493621) ) / (0.3357952832399)
+			VAR _z2 = ( _x2 - (0.0971540726202159) ) / (0.296167450597667)
+			VAR _z3 = ( _x3 - (0.386653581943081) ) / (0.486983151159941)
+			VAR _z4 = ( _x4 - (0.259077526987242) ) / (0.438128248344497)
+			VAR _z5 = ( _x5 - (2.0412939823229) ) / (0.347408261092289)
+			VAR _z6 = ( _x6 - (1.90873405299313) ) / (1.80298309861856)
+			VAR _z7 = ( _x7 - (72.1334641805692) ) / (51.3815209550478)
+			VAR _z8 = ( _x8 - (36.6633954857704) ) / (37.9485673399107)
+			VAR _log10_wh = (-2.89154576110597) + (-0.0395655242193202) * _z0 + (-0.0427480007593053) * _z1 + (-0.0108586788616742) * _z2 + (0.0433984622795165) * _z3 + (0.0219935189020935) * _z4 + (0.271876314717448) * _z5 + (-0.343500866611431) * _z6 + (0.0770808009751011) * _z7 + (0.307784384349487) * _z8 + (-0.0883356773458135) * _z0 * _z0 + (0.0316100215647848) * _z0 * _z1 + (0.0171313679742351) * _z0 * _z2 + (0.0148184460119591) * _z0 * _z3 + (0.014985826645201) * _z0 * _z4 + (0.0550057054839977) * _z0 * _z5 + (0.053324592791465) * _z0 * _z6 + (0.0396347266762074) * _z0 * _z7 + (-0.0794719455052441) * _z0 * _z8 + (-0.0943222136217671) * _z1 * _z1 + (0.0182118741994078) * _z1 * _z2 + (0.0171992457308675) * _z1 * _z3 + (0.0167937169358432) * _z1 * _z4 + (0.0180869186319977) * _z1 * _z5 + (0.053331871207515) * _z1 * _z6 + (0.03916813995674) * _z1 * _z7 + (-0.0774327904451011) * _z1 * _z8 + (-0.0295398737931727) * _z2 * _z2 + (-0.00561478445812262) * _z2 * _z3 + (-0.000793660614210198) * _z2 * _z4 + (-0.0317630818239068) * _z2 * _z5 + (0.0776963227300438) * _z2 * _z6 + (-0.0100411276223923) * _z2 * _z7 + (-0.0904739269744396) * _z2 * _z8 + (0.0202021783991696) * _z3 * _z3 + (-0.0431250839006258) * _z3 * _z4 + (0.0441511413974974) * _z3 * _z5 + (-0.062250175090011) * _z3 * _z6 + (-0.025560335671081) * _z3 * _z7 + (0.0932322547230411) * _z3 * _z8 + (0.0241880453231075) * _z4 * _z4 + (-0.0833500692888835) * _z4 * _z5 + (-0.0648096194797027) * _z4 * _z6 + (-0.0250017966420139) * _z4 * _z7 + (0.0773920998676018) * _z4 * _z8 + (-0.0605051294556374) * _z5 * _z5 + (0.0179721350245195) * _z5 * _z6 + (0.00855257386303199) * _z5 * _z7 + (-0.00957515335951542) * _z5 * _z8 + (0.0407729919156339) * _z6 * _z6 + (0.0430264742030966) * _z6 * _z7 + (-0.0177945326083632) * _z6 * _z8 + (0.0186126779411785) * _z7 * _z7 + (-0.0101849108486291) * _z7 * _z8 + (-0.118116135976283) * _z8 * _z8
+			RETURN POWER ( 10, _log10_wh )
+		formatString: 0.00000 "Wh"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim Wh Batch 8' =
+			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _batch = 8
+			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
+			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )
+			VAR _is_gen = ( _task = "text generation" || _task = "summarization" )
+			VAR _x0 = IF ( _task = "text classification", 1, 0 )
+			VAR _x1 = IF ( _task = "question answering", 1, 0 )
+			VAR _x2 = IF ( _task = "image classification", 1, 0 )
+			VAR _x3 = IF ( _task = "text generation", 1, 0 )
+			VAR _x4 = IF ( _task = "summarization", 1, 0 )
+			VAR _x5 = LOG10 ( _params )
+			VAR _x6 = LOG ( _batch, 2 )
+			VAR _x7 = IF ( _task = "image classification", 0, _in_raw )
+			VAR _x8 = IF ( _is_gen, _out_raw, 0 )
+			VAR _z0 = ( _x0 - (0.127576054955839) ) / (0.33361715357239)
+			VAR _z1 = ( _x1 - (0.129538763493621) ) / (0.3357952832399)
+			VAR _z2 = ( _x2 - (0.0971540726202159) ) / (0.296167450597667)
+			VAR _z3 = ( _x3 - (0.386653581943081) ) / (0.486983151159941)
+			VAR _z4 = ( _x4 - (0.259077526987242) ) / (0.438128248344497)
+			VAR _z5 = ( _x5 - (2.0412939823229) ) / (0.347408261092289)
+			VAR _z6 = ( _x6 - (1.90873405299313) ) / (1.80298309861856)
+			VAR _z7 = ( _x7 - (72.1334641805692) ) / (51.3815209550478)
+			VAR _z8 = ( _x8 - (36.6633954857704) ) / (37.9485673399107)
+			VAR _log10_wh = (-2.89154576110597) + (-0.0395655242193202) * _z0 + (-0.0427480007593053) * _z1 + (-0.0108586788616742) * _z2 + (0.0433984622795165) * _z3 + (0.0219935189020935) * _z4 + (0.271876314717448) * _z5 + (-0.343500866611431) * _z6 + (0.0770808009751011) * _z7 + (0.307784384349487) * _z8 + (-0.0883356773458135) * _z0 * _z0 + (0.0316100215647848) * _z0 * _z1 + (0.0171313679742351) * _z0 * _z2 + (0.0148184460119591) * _z0 * _z3 + (0.014985826645201) * _z0 * _z4 + (0.0550057054839977) * _z0 * _z5 + (0.053324592791465) * _z0 * _z6 + (0.0396347266762074) * _z0 * _z7 + (-0.0794719455052441) * _z0 * _z8 + (-0.0943222136217671) * _z1 * _z1 + (0.0182118741994078) * _z1 * _z2 + (0.0171992457308675) * _z1 * _z3 + (0.0167937169358432) * _z1 * _z4 + (0.0180869186319977) * _z1 * _z5 + (0.053331871207515) * _z1 * _z6 + (0.03916813995674) * _z1 * _z7 + (-0.0774327904451011) * _z1 * _z8 + (-0.0295398737931727) * _z2 * _z2 + (-0.00561478445812262) * _z2 * _z3 + (-0.000793660614210198) * _z2 * _z4 + (-0.0317630818239068) * _z2 * _z5 + (0.0776963227300438) * _z2 * _z6 + (-0.0100411276223923) * _z2 * _z7 + (-0.0904739269744396) * _z2 * _z8 + (0.0202021783991696) * _z3 * _z3 + (-0.0431250839006258) * _z3 * _z4 + (0.0441511413974974) * _z3 * _z5 + (-0.062250175090011) * _z3 * _z6 + (-0.025560335671081) * _z3 * _z7 + (0.0932322547230411) * _z3 * _z8 + (0.0241880453231075) * _z4 * _z4 + (-0.0833500692888835) * _z4 * _z5 + (-0.0648096194797027) * _z4 * _z6 + (-0.0250017966420139) * _z4 * _z7 + (0.0773920998676018) * _z4 * _z8 + (-0.0605051294556374) * _z5 * _z5 + (0.0179721350245195) * _z5 * _z6 + (0.00855257386303199) * _z5 * _z7 + (-0.00957515335951542) * _z5 * _z8 + (0.0407729919156339) * _z6 * _z6 + (0.0430264742030966) * _z6 * _z7 + (-0.0177945326083632) * _z6 * _z8 + (0.0186126779411785) * _z7 * _z7 + (-0.0101849108486291) * _z7 * _z8 + (-0.118116135976283) * _z8 * _z8
+			RETURN POWER ( 10, _log10_wh )
+		formatString: 0.00000 "Wh"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim Chi phi Thang VND' =
+			VAR _wh = [Sim Wh Du doan]
+			VAR _vol = SELECTEDVALUE ( Sim_VolumeM[queries_m], 10 )
+			VAR _pue = SELECTEDVALUE ( Sim_PUE[pue_value], 1.20 )
+			RETURN
+			    _wh * _vol * 1000 * _pue * 2159.9037
+		formatString: #,0 "VND"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim CO2 Thang kg' =
+			VAR _wh = [Sim Wh Du doan]
+			VAR _vol = SELECTEDVALUE ( Sim_VolumeM[queries_m], 10 )
+			VAR _pue = SELECTEDVALUE ( Sim_PUE[pue_value], 1.20 )
+			RETURN
+			    _wh * _vol * _pue * 659.2
+		formatString: #,0.0 "kg CO2"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim Tiet kiem Batch 8 VND' =
+			VAR _wh_now = [Sim Wh Du doan]
+			VAR _wh_b8 = [Sim Wh Batch 8]
+			VAR _vol = SELECTEDVALUE ( Sim_VolumeM[queries_m], 10 )
+			VAR _pue = SELECTEDVALUE ( Sim_PUE[pue_value], 1.20 )
+			RETURN
+			    MAX ( 0, ( _wh_now - _wh_b8 ) * _vol * 1000 * _pue * 2159.9037 )
+		formatString: #,0 "VND"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim Wh Theo Batch Axis' =
+			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _batch = SELECTEDVALUE ( Sim_BatchAxis[batch_size], 1 )
+			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
+			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )
+			VAR _is_gen = ( _task = "text generation" || _task = "summarization" )
+			VAR _x0 = IF ( _task = "text classification", 1, 0 )
+			VAR _x1 = IF ( _task = "question answering", 1, 0 )
+			VAR _x2 = IF ( _task = "image classification", 1, 0 )
+			VAR _x3 = IF ( _task = "text generation", 1, 0 )
+			VAR _x4 = IF ( _task = "summarization", 1, 0 )
+			VAR _x5 = LOG10 ( _params )
+			VAR _x6 = LOG ( _batch, 2 )
+			VAR _x7 = IF ( _task = "image classification", 0, _in_raw )
+			VAR _x8 = IF ( _is_gen, _out_raw, 0 )
+			VAR _z0 = ( _x0 - (0.127576054955839) ) / (0.33361715357239)
+			VAR _z1 = ( _x1 - (0.129538763493621) ) / (0.3357952832399)
+			VAR _z2 = ( _x2 - (0.0971540726202159) ) / (0.296167450597667)
+			VAR _z3 = ( _x3 - (0.386653581943081) ) / (0.486983151159941)
+			VAR _z4 = ( _x4 - (0.259077526987242) ) / (0.438128248344497)
+			VAR _z5 = ( _x5 - (2.0412939823229) ) / (0.347408261092289)
+			VAR _z6 = ( _x6 - (1.90873405299313) ) / (1.80298309861856)
+			VAR _z7 = ( _x7 - (72.1334641805692) ) / (51.3815209550478)
+			VAR _z8 = ( _x8 - (36.6633954857704) ) / (37.9485673399107)
+			VAR _log10_wh = (-2.89154576110597) + (-0.0395655242193202) * _z0 + (-0.0427480007593053) * _z1 + (-0.0108586788616742) * _z2 + (0.0433984622795165) * _z3 + (0.0219935189020935) * _z4 + (0.271876314717448) * _z5 + (-0.343500866611431) * _z6 + (0.0770808009751011) * _z7 + (0.307784384349487) * _z8 + (-0.0883356773458135) * _z0 * _z0 + (0.0316100215647848) * _z0 * _z1 + (0.0171313679742351) * _z0 * _z2 + (0.0148184460119591) * _z0 * _z3 + (0.014985826645201) * _z0 * _z4 + (0.0550057054839977) * _z0 * _z5 + (0.053324592791465) * _z0 * _z6 + (0.0396347266762074) * _z0 * _z7 + (-0.0794719455052441) * _z0 * _z8 + (-0.0943222136217671) * _z1 * _z1 + (0.0182118741994078) * _z1 * _z2 + (0.0171992457308675) * _z1 * _z3 + (0.0167937169358432) * _z1 * _z4 + (0.0180869186319977) * _z1 * _z5 + (0.053331871207515) * _z1 * _z6 + (0.03916813995674) * _z1 * _z7 + (-0.0774327904451011) * _z1 * _z8 + (-0.0295398737931727) * _z2 * _z2 + (-0.00561478445812262) * _z2 * _z3 + (-0.000793660614210198) * _z2 * _z4 + (-0.0317630818239068) * _z2 * _z5 + (0.0776963227300438) * _z2 * _z6 + (-0.0100411276223923) * _z2 * _z7 + (-0.0904739269744396) * _z2 * _z8 + (0.0202021783991696) * _z3 * _z3 + (-0.0431250839006258) * _z3 * _z4 + (0.0441511413974974) * _z3 * _z5 + (-0.062250175090011) * _z3 * _z6 + (-0.025560335671081) * _z3 * _z7 + (0.0932322547230411) * _z3 * _z8 + (0.0241880453231075) * _z4 * _z4 + (-0.0833500692888835) * _z4 * _z5 + (-0.0648096194797027) * _z4 * _z6 + (-0.0250017966420139) * _z4 * _z7 + (0.0773920998676018) * _z4 * _z8 + (-0.0605051294556374) * _z5 * _z5 + (0.0179721350245195) * _z5 * _z6 + (0.00855257386303199) * _z5 * _z7 + (-0.00957515335951542) * _z5 * _z8 + (0.0407729919156339) * _z6 * _z6 + (0.0430264742030966) * _z6 * _z7 + (-0.0177945326083632) * _z6 * _z8 + (0.0186126779411785) * _z7 * _z7 + (-0.0101849108486291) * _z7 * _z8 + (-0.118116135976283) * _z8 * _z8
+			RETURN POWER ( 10, _log10_wh )
+		formatString: 0.00000 "Wh"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim Chi phi theo Batch' =
+			VAR _wh_b = [Sim Wh Theo Batch Axis]
+			VAR _vol = SELECTEDVALUE ( Sim_VolumeM[queries_m], 10 )
+			VAR _pue = SELECTEDVALUE ( Sim_PUE[pue_value], 1.20 )
+			RETURN
+			    _wh_b * _vol * 1000 * _pue * 2159.9037
+		formatString: #,0 "VND"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim Chi phi Nam theo PUE' =
+			VAR _wh = [Sim Wh Du doan]
+			VAR _vol = SELECTEDVALUE ( Sim_VolumeM[queries_m], 10 )
+			VAR _pue_ax = SELECTEDVALUE ( Sim_PUEAxis[pue_value], 1.20 )
+			RETURN
+			    _wh * _vol * 1000 * _pue_ax * 2159.9037 * 12
+		formatString: #,0 "VND"
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	measure 'Sim Canh bao mien' =
+			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
+			VAR _params = SELECTEDVALUE ( Sim_Params[params_m], 124.4 )
+			VAR _batch = SELECTEDVALUE ( Sim_Batch[batch_size], 1 )
+			VAR _in_raw = SELECTEDVALUE ( Sim_InputLen[input_len], 128 )
+			VAR _out_raw = SELECTEDVALUE ( Sim_OutputLen[output_len], 100 )
+			VAR _is_gen = ( _task = "text generation" || _task = "summarization" )
+			VAR _in_eff = IF ( _task = "image classification", 0, _in_raw )
+			VAR _out_eff = IF ( _is_gen, _out_raw, 0 )
+			RETURN
+				SWITCH ( _task,
+					"image classification", IF ( _params >= 11.69 && _params <= 86.57 && _batch >= 1 && _batch <= 32 && _in_eff >= 0 && _in_eff <= 0 && _out_eff >= 0 && _out_eff <= 0, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (11.69–86.57M, Batch 1–32, In 0–0, Out 0–0)" ),
+				"question answering", IF ( _params >= 65.19 && _params <= 124.06 && _batch >= 1 && _batch <= 32 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 0 && _out_eff <= 0, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (65.19–124.06M, Batch 1–32, In 32–128, Out 0–0)" ),
+				"summarization", IF ( _params >= 60.51 && _params <= 305.51 && _batch >= 1 && _batch <= 8 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 20 && _out_eff <= 100, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (60.51–305.51M, Batch 1–8, In 32–128, Out 20–100)" ),
+				"text classification", IF ( _params >= 66.96 && _params <= 109.48 && _batch >= 1 && _batch <= 32 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 0 && _out_eff <= 0, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (66.96–109.48M, Batch 1–32, In 32–128, Out 0–0)" ),
+				"text generation", IF ( _params >= 81.91 && _params <= 354.82 && _batch >= 1 && _batch <= 8 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 20 && _out_eff <= 100, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (81.91–354.82M, Batch 1–8, In 32–128, Out 20–100)" ),
+					"Chọn tham số để mô phỏng"
+				)
+		displayFolder: 05. Mo phong Poly2 (DAX)
+
+	column _Placeholder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = { 0 }

@@ -109,16 +109,16 @@ Những điểm rút ra:
 
 ---
 
-## 4. Bài 3 · Dashboard → `dashboard/powerbi/DS111_AI_Energy.pbix` & `dashboard/index.html` (xong)
+## 4. Bài 3 · Dashboard Power BI → `dashboard/powerbi/DS111_AI_Energy.pbix` (xong)
 
-Hướng dẫn kỹ thuật & quy trình mở/tạo lại Power BI: `docs/huong_dan_powerbi.md`. Script sinh tự động: `dashboard/build_dashboard.py` và `dashboard/build_pbip.py`.
+Hướng dẫn thiết kế & quy trình mở/tạo lại: `docs/huong_dan_powerbi.md`. Script sinh độc lập: `dashboard/build_powerbi.py`.
 
 | Thành phần | Nội dung đã triển khai |
 |---|---|
 | Goal | Giảm chi phí điện cho 1.000 / 1 triệu truy vấn khi triển khai mô hình AI |
-| Metric (KPI) | Wh/truy vấn, VND/1 triệu truy vấn, kgCO2/1 triệu truy vấn, biên độ Đắt/Rẻ, hệ số giảm Batch 1 → 8 |
-| Key Result | Chuyển batch 1 → batch 8 giảm điện trung vị 6,14× ở task sinh nội dung; đo trước 1 cấu hình giảm sai số dự đoán từ 51,3% xuống 15,6% |
-| Sản phẩm | `dashboard/powerbi/DS111_AI_Energy.pbix` (file Power BI hoàn chỉnh 4 trang, 7 bảng Star Schema, 20 measures DAX, theme Corporate Navy), dự án mã nguồn `DS111_AI_Energy.pbip`, và `dashboard/index.html` (bản web ngoại tuyến kèm mô phỏng Poly2) |
+| Metric (KPI) | Wh/truy vấn, VND/1 triệu truy vấn, kgCO2/1 triệu truy vấn, hệ số giảm Batch 1 → 8 (cặp đối chứng), biên độ Đắt/Rẻ |
+| Key Result | Chuyển batch 1 → batch 8 giảm điện trung vị 6,14× ở task sinh nội dung (1,64× ở không sinh); output 20 → 100 tăng 4,75×; đo trước 1 cấu hình giảm sai số dự đoán từ 51,3% xuống 15,6% |
+| Sản phẩm | `dashboard/powerbi/DS111_AI_Energy.pbix` (5 trang chuyên nghiệp: Tổng quan, Batch & Độ dài, Đo lường & Bài 5, Chi tiết 12 MH / 93 cấu hình, và Mô phỏng Poly2 nguyên bản bằng DAX What-If), dự án `.pbip`, Star Schema CSV, theme Executive Navy và 30+ measures DAX |
 
 ---
 

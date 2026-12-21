@@ -1,0 +1,14 @@
+table Sim_Params
+	lineageTag: eede8854-4226-4a98-b557-da8f7ea01744
+
+	column params_m
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 5f61ec04-3c1c-480e-920a-2f5123272821
+		summarizeBy: none
+		sourceColumn: [params_m]
+
+	partition Sim_Params = calculated
+		mode: import
+		source = DATATABLE ( "params_m", DOUBLE, { {11.7}, {25.6}, {60.5}, {65.2}, {67.0}, {81.9}, {86.6}, {109.5}, {124.4}, {305.5}, {354.8}, {500.0} } )
+
