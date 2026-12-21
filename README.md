@@ -45,7 +45,8 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 ├── dashboard/                   dashboard Power BI Desktop 6 trang (DS111_AI_Energy.pbix, .pbip, Star Schema CSV, DAX, Python Visual)
 ├── reports/
 │   ├── figures/                 hình EDA (eda_01–07) và mô hình (model_01–07)
-│   └── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
+│   ├── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
+│   └── Template_DS111.docx      mẫu Word để viết báo cáo đồ án
 ├── docs/
 │   ├── mo_ta_du_lieu.md         data card: 17 cột, cách đo, kiểm tra chất lượng, hạn chế
 │   ├── ke_hoach_phan_tich.md    kế hoạch và kết quả từng bước Bài 2 → 4 → 5 → 3
