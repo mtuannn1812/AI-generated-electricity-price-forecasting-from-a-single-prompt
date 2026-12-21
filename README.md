@@ -17,7 +17,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 | 4. Dự đoán (Bài 5) | `notebooks/05_du_doan.ipynb` | `data/processed/X.csv`, `y.csv`, `groups.csv` | `models/poly2_log10_wh.joblib`, `reports/ket_qua_mo_hinh.csv` | Xong |
 | 5. Dashboard (Bài 3) | `dashboard/build_powerbi.py` | `data/processed/`, `data/reference/`, `models/`, `reports/` | `dashboard/powerbi/DS111_AI_Energy.pbix` & `.pbip` (6 trang) | Xong |
 | 6. Slide | `slides/main.typ` (Typst) | `slides/assets/` | `slides/Nhom20_Slide.pdf` (16 trang) | Xong |
-| 7. Báo cáo cuối | | | | Chưa làm |
+| 7. Báo cáo cuối | | `data/processed/`, `reports/figures/` | `reports/Nhom20_Bao_cao.docx` | Bản nháp |
 
 ## Cấu trúc thư mục
 
@@ -48,6 +48,7 @@ Nhóm **tự đo** điện năng trên Google Colab (GPU Tesla T4) bằng CodeCa
 │   ├── figures/                 hình EDA (eda_01–07), mô hình (model_01–07), hình cho báo cáo và slide (bc_01–06)
 │   ├── ve_hinh_bao_cao.py       vẽ các hình bc_* từ data/processed/
 │   ├── ket_qua_mo_hinh.csv      so sánh các mô hình theo 3 cách chia
+│   ├── Nhom20_Bao_cao.docx      bản nháp báo cáo, chỗ tô vàng là phần nhóm phải điền
 │   ├── Template_DS111.docx      mẫu Word để viết báo cáo đồ án
 │   └── Template_Slide_DS111.pptx  hướng dẫn làm slide của giảng viên
 ├── slides/                      slide thuyết trình bằng Typst: template, nội dung, PDF (xem slides/README.md)
