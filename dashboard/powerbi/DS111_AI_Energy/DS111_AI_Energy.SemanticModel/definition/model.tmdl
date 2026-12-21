@@ -6,12 +6,13 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["DimTask","DimModel","FactByConfig","FactRuns","DimConstants","ModelBenchmark"]
+annotation PBI_QueryOrder = ["DimTask","DimModel","DimBatch","FactByConfig","FactRuns","DimConstants","ModelBenchmark"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
 ref table DimTask
 ref table DimModel
+ref table DimBatch
 ref table FactByConfig
 ref table FactRuns
 ref table DimConstants

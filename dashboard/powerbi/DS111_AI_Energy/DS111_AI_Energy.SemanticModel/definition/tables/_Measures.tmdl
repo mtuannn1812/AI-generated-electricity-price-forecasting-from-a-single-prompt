@@ -1,68 +1,68 @@
 table _Measures
-	lineageTag: 405192d5-60e4-4da6-ac60-9540b07b37ae
+	lineageTag: a0d9580c-8932-4303-9a9d-fdc7567fb262
 
 	measure 'So cau hinh' = COUNTROWS ( FactByConfig )
 		formatString: #,0
 		displayFolder: 01. KPI Tong quan
-		lineageTag: 90cc9f1d-0daf-45b8-8620-1c2d597f0845
+		lineageTag: 55962cca-5783-41fa-8a48-3bb755a73f95
 
 	measure 'So lan do sach' = COUNTROWS ( FactRuns )
 		formatString: #,0
 		displayFolder: 01. KPI Tong quan
-		lineageTag: edb9d225-9b25-466d-84cd-d23ff8da5b63
+		lineageTag: 74531031-9193-4b4f-b83a-7fecfa9bd2ff
 
 	measure 'Wh Trung vi' = MEDIAN ( FactByConfig[wh_per_query_mean] )
 		formatString: 0.00000 "Wh"
 		displayFolder: 01. KPI Tong quan
-		lineageTag: e783454a-e807-4bef-9cb5-b8aae34a70e2
+		lineageTag: 4699f91e-227f-4f02-ae41-f51dd344594d
 
 	measure 'Wh Trung binh' = AVERAGE ( FactByConfig[wh_per_query_mean] )
 		formatString: 0.00000 "Wh"
 		displayFolder: 01. KPI Tong quan
-		lineageTag: 86b42cbc-1fa3-42c6-aab8-5496a3c7d0f0
+		lineageTag: 4a6bbd36-ba11-4638-b5b1-37aad1a8ab36
 
 	measure 'VND 1M Trung vi' = MEDIAN ( FactByConfig[vnd_per_1m] )
 		formatString: #,0 "VND"
 		displayFolder: 01. KPI Tong quan
-		lineageTag: 05f0d251-54ab-46e1-88bc-045b21bd144f
+		lineageTag: 63a2a398-1fb5-4104-9d14-c1bebb0b0c37
 
 	measure 'kgCO2 1M Trung vi' = MEDIAN ( FactByConfig[kgco2_per_1m] )
 		formatString: 0.00 "kg CO2"
 		displayFolder: 01. KPI Tong quan
-		lineageTag: d6571730-e3a1-41e4-bb51-775b2f62a6c9
+		lineageTag: e547835e-fc97-45cd-a703-f8507b2f9db4
 
 	measure 'Bien do Dat Re' = DIVIDE ( MAX ( FactByConfig[wh_per_query_mean] ), MIN ( FactByConfig[wh_per_query_mean] ) )
 		formatString: #,0"×"
 		displayFolder: 01. KPI Tong quan
-		lineageTag: 2cc6c71a-7223-4b38-941a-509348d27a71
+		lineageTag: 76c88a62-671f-48d3-a98e-2db3019bc9ae
 
 	measure 'ms per Query' = MEDIAN ( FactByConfig[ms_per_query_mean] )
 		formatString: #,0.0 "ms"
 		displayFolder: 01. KPI Tong quan
-		lineageTag: 85065587-1b9b-4f58-a7cb-165f99a134b7
+		lineageTag: b7c8504f-58e7-418f-8e8b-0b880ec9248b
 
 	measure 'Params M' = AVERAGE ( FactByConfig[params_million] )
 		formatString: #,0.00 "M"
 		displayFolder: 01. KPI Tong quan
-		lineageTag: 923e3f8b-38c9-4184-b4e3-3d979f7bc22d
+		lineageTag: 3eb1b539-e09f-40bc-b2ba-7815c50d17de
 
 	measure 'KR1 Batch' =
 			VAR _x = CALCULATE ( [He so giam Batch 1-8], REMOVEFILTERS (), DimTask[is_generative] = 1 )
 			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= 5.0, "✓ Đạt", "✗ Chưa đạt" ) )
 		displayFolder: 00. Muc tieu (Key Result)
-		lineageTag: 4fdc3713-8471-49c3-ba09-a9fc37ce5f4a
+		lineageTag: 8af29d1e-6c3e-4563-b45f-f921ce39e434
 
 	measure 'KR2 Output' =
 			VAR _x = CALCULATE ( [Tang Output 20-100], REMOVEFILTERS () )
 			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= 4.0, "✓ Đạt", "✗ Chưa đạt" ) )
 		displayFolder: 00. Muc tieu (Key Result)
-		lineageTag: e469ad41-cb31-490b-83d2-fdfa4255d941
+		lineageTag: 26f37c43-cb63-4e42-837d-8a8ad14bcbec
 
 	measure 'KR3 Sai so' =
 			VAR _x = CALCULATE ( [Poly2 B Sai TV], REMOVEFILTERS () )
 			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.0" ) & "% " & IF ( _x <= 20.0, "✓ Đạt", "✗ Chưa đạt" ) )
 		displayFolder: 00. Muc tieu (Key Result)
-		lineageTag: 83fa4031-60ed-4525-81b2-8152b7a78199
+		lineageTag: fd5143a4-c075-48e7-8b2e-01f689682c98
 
 	measure 'He so giam Batch 1-8' =
 			VAR _pairs =
@@ -70,23 +70,23 @@ table _Measures
 			RETURN
 			    MEDIANX (
 			        _pairs,
-			        VAR _b1 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 1 )
-			        VAR _b8 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 8 )
+			        VAR _b1 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), REMOVEFILTERS ( DimBatch ), FactByConfig[batch_size] = 1 )
+			        VAR _b8 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), REMOVEFILTERS ( DimBatch ), FactByConfig[batch_size] = 8 )
 			        RETURN IF ( NOT ISBLANK ( _b1 ) && NOT ISBLANK ( _b8 ), DIVIDE ( _b1, _b8 ) )
 			    )
 		formatString: 0.00"×"
 		displayFolder: 02. Toi uu Batch & Cau hinh
-		lineageTag: 3640eeab-2795-401b-a169-037686d09b31
+		lineageTag: 5303636c-f31f-4254-a507-6092836cae95
 
 	measure 'Giam Batch 1-8 Sinh' = CALCULATE ( [He so giam Batch 1-8], DimTask[is_generative] = 1 )
 		formatString: 0.00"×"
 		displayFolder: 02. Toi uu Batch & Cau hinh
-		lineageTag: e94b6beb-1969-4f14-800b-3d41632977e0
+		lineageTag: b50421b9-b38b-4360-92b3-c1889e235738
 
 	measure 'Giam Batch 1-8 Khong sinh' = CALCULATE ( [He so giam Batch 1-8], DimTask[is_generative] = 0 )
 		formatString: 0.00"×"
 		displayFolder: 02. Toi uu Batch & Cau hinh
-		lineageTag: 2b1d59da-6217-440d-9a87-710294af6704
+		lineageTag: 8bdc5760-df12-42df-97f2-eba940750543
 
 	measure 'Tang Output 20-100' =
 			MEDIANX (
@@ -108,62 +108,62 @@ table _Measures
 			)
 		formatString: 0.00"×"
 		displayFolder: 02. Toi uu Batch & Cau hinh
-		lineageTag: 6074fd11-9e1c-44c6-b196-f84ae8f36c73
+		lineageTag: bfbad203-3bc1-43af-a4c4-ba4cc21c7a86
 
 	measure 'GPU Share' = DIVIDE ( SUM ( FactRuns[gpu_kwh] ), SUM ( FactRuns[kwh] ) )
 		formatString: 0.0%
 		displayFolder: 03. Co cau & Do luong
-		lineageTag: 2d22ef69-e427-40b5-a731-160f309ddc4a
+		lineageTag: 08c73e68-896f-40a2-b5b3-e6dd07d15f9e
 
 	measure 'RAM Share' = DIVIDE ( SUM ( FactRuns[ram_kwh] ), SUM ( FactRuns[kwh] ) )
 		formatString: 0.0%
 		displayFolder: 03. Co cau & Do luong
-		lineageTag: b12ba91f-3269-4806-ae95-2c9c5da55188
+		lineageTag: 9f2d0b11-97cd-4511-946f-f249385811a5
 
 	measure 'CPU Share' = DIVIDE ( SUM ( FactRuns[cpu_kwh] ), SUM ( FactRuns[kwh] ) )
 		formatString: 0.0%
 		displayFolder: 03. Co cau & Do luong
-		lineageTag: 3909ca03-efd3-4a89-befa-92f468c9908a
+		lineageTag: 1a210cfd-c9ef-476b-a265-a177e0c89279
 
 	measure 'Wh NVML Trung vi' = MEDIAN ( FactByConfig[gpu_wh_nvml_mean] )
 		formatString: 0.00000 "Wh"
 		displayFolder: 03. Co cau & Do luong
-		lineageTag: f755d6ee-921f-4914-bfdf-c9d2c1b3c282
+		lineageTag: 8d97dc4b-aeb7-4f26-ad3a-b6180edadb3f
 
 	measure 'Ti so CC NVML' = MEDIAN ( FactByConfig[cc_nvml_ratio_med] )
 		formatString: 0.000
 		displayFolder: 03. Co cau & Do luong
-		lineageTag: ab754601-7833-40f2-80e2-e7018f622da7
+		lineageTag: 1a8b4ab0-f07a-4702-b604-d8ead06ae654
 
 	measure 'GPU NVML W' = MEDIAN ( FactByConfig[gpu_w_nvml_mean] )
 		formatString: 0.0 "W"
 		displayFolder: 03. Co cau & Do luong
-		lineageTag: d2d16164-a1cc-4e11-81a7-f39842578dc6
+		lineageTag: 6a5c566b-aa94-4805-8d29-770b945d65c5
 
 	measure 'CV Trung vi' = MEDIAN ( FactByConfig[cv_pct] )
 		formatString: 0.00"%"
 		displayFolder: 03. Co cau & Do luong
-		lineageTag: 42f9efcb-ed1c-4924-a1f7-6607e761b085
+		lineageTag: 1a4935d1-f3f1-49c4-a2cb-fb280a328a22
 
 	measure 'T4 kWh 1000q' = AVERAGE ( FactByConfig[wh_per_query_mean] )
 		formatString: 0.00000 "kWh"
 		displayFolder: 04. So sanh Luccioni
-		lineageTag: fa36d6cc-1c50-4b3d-8207-44a6ba18ff90
+		lineageTag: 0053d7bc-4789-41c5-b9ba-de28ebf0255d
 
 	measure 'Luccioni kWh 1000q' = AVERAGE ( DimTask[luccioni_kwh_per_1000q] )
 		formatString: 0.000 "kWh"
 		displayFolder: 04. So sanh Luccioni
-		lineageTag: f3961852-8178-484c-8ced-896ba61e48db
+		lineageTag: dcf5638d-c915-4207-b824-32111a720b94
 
 	measure 'Ti so Luccioni' = DIVIDE ( [Luccioni kWh 1000q], [T4 kWh 1000q] )
 		formatString: 0.0"×"
 		displayFolder: 04. So sanh Luccioni
-		lineageTag: 59920636-8196-4aa4-ae00-4fe73ee453cf
+		lineageTag: 9e4c5830-5def-4ce7-95c9-85540082c462
 
 	measure 'Poly2 B Sai TV' = CALCULATE ( AVERAGE ( ModelBenchmark[B_med_pct] ), ModelBenchmark[sort_order] = 4 )
 		formatString: 0.0"%"
 		displayFolder: 04. So sanh Luccioni
-		lineageTag: 269ec248-dc55-4ee5-bf64-c6484f6ac074
+		lineageTag: 27bf6ee6-16a9-4d0c-8392-e9686e9ebf25
 
 	measure 'Tom tat bo loc dong' =
 			"Đang hiển thị " & FORMAT ( [So cau hinh], "#,0" ) & "/93 cấu hình ("
@@ -171,7 +171,7 @@ table _Measures
 			& FORMAT ( [Wh Trung vi], "0.00000" ) & " Wh/truy vấn ≈ "
 			& FORMAT ( [VND 1M Trung vi], "#,0" ) & " VND / 1M truy vấn"
 		displayFolder: 06. Chu thich dong
-		lineageTag: 521ecc52-e70f-478d-a229-cb319bc73465
+		lineageTag: cc5aa8fb-8f6c-491b-8f23-19a309b004dc
 
 	measure 'Sim Wh Du doan' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
@@ -202,7 +202,7 @@ table _Measures
 			RETURN POWER ( 10, _log10_wh )
 		formatString: 0.00000 "Wh"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: c56fe661-21fd-418a-9181-e7b68119d423
+		lineageTag: cf5f796f-00c6-4861-9e2b-feb28d5e5c49
 
 	measure 'Sim Wh Batch 8' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
@@ -233,7 +233,7 @@ table _Measures
 			RETURN POWER ( 10, _log10_wh )
 		formatString: 0.00000 "Wh"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: 48cb9b1e-f57f-434e-8e22-c41034ae70a7
+		lineageTag: e492efd7-1a53-45f9-96b4-41d16b84e905
 
 	measure 'Sim Chi phi Thang VND' =
 			VAR _wh = [Sim Wh Du doan]
@@ -243,7 +243,7 @@ table _Measures
 			    _wh * _vol * 1000 * _pue * 2159.9037
 		formatString: #,0 "VND"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: 0e8266a1-8466-4434-bc6e-f62b94a28d80
+		lineageTag: 53e18e41-8521-4f89-898a-cb1160062d99
 
 	measure 'Sim CO2 Thang kg' =
 			VAR _wh = [Sim Wh Du doan]
@@ -253,7 +253,7 @@ table _Measures
 			    _wh * _vol * _pue * 659.2
 		formatString: #,0.0 "kg CO2"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: ca9355ef-844a-4a7b-9d48-e012528323bf
+		lineageTag: 6f2149e0-3918-449f-bd2f-4c9c6b0939e2
 
 	measure 'Sim Tiet kiem Batch 8 VND' =
 			VAR _wh_now = [Sim Wh Du doan]
@@ -264,7 +264,7 @@ table _Measures
 			    MAX ( 0, ( _wh_now - _wh_b8 ) * _vol * 1000 * _pue * 2159.9037 )
 		formatString: #,0 "VND"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: 7c07766c-6da9-4c3e-ba04-8c891dd55035
+		lineageTag: c761b672-0a4f-41e6-8cb1-5b4fdf34be30
 
 	measure 'Sim Wh Theo Batch Axis' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
@@ -295,7 +295,7 @@ table _Measures
 			RETURN POWER ( 10, _log10_wh )
 		formatString: 0.00000 "Wh"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: 80bbbf37-e059-4f4a-a937-10650a1436d3
+		lineageTag: 80ef62dc-33d8-4352-8854-182176fae58b
 
 	measure 'Sim Chi phi theo Batch' =
 			VAR _wh_b = [Sim Wh Theo Batch Axis]
@@ -305,7 +305,7 @@ table _Measures
 			    _wh_b * _vol * 1000 * _pue * 2159.9037
 		formatString: #,0 "VND"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: a512728c-27ad-4120-8807-e34d85bdcb22
+		lineageTag: 07b0ed13-601d-4de8-b21f-e98ca3c7d206
 
 	measure 'Sim Chi phi Nam theo PUE' =
 			VAR _wh = [Sim Wh Du doan]
@@ -315,7 +315,7 @@ table _Measures
 			    _wh * _vol * 1000 * _pue_ax * 2159.9037 * 12
 		formatString: #,0 "VND"
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: 26b51093-3d2a-4e06-9b7d-48278b6a7bc4
+		lineageTag: adf23664-dadb-4882-a20c-109d51a3beb8
 
 	measure 'Sim Canh bao mien' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
@@ -336,12 +336,12 @@ table _Measures
 					"Chọn tham số để mô phỏng"
 				)
 		displayFolder: 05. Mo phong Poly2 (DAX)
-		lineageTag: cbb57ac8-d9b1-4209-a02e-093bd675ee21
+		lineageTag: dd00bcc4-6e7b-46e9-815f-38ac33df9585
 
 	column _Placeholder
 		dataType: int64
 		isHidden
-		lineageTag: 5d242b20-03f2-4cc3-90c6-74ad572cf890
+		lineageTag: 561be4e0-da77-4073-9fa4-983169fb1926
 		summarizeBy: none
 		sourceColumn: [Value]
 

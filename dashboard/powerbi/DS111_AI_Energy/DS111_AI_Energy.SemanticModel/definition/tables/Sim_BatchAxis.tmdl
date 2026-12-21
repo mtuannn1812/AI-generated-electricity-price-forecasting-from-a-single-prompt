@@ -1,9 +1,9 @@
 table Sim_BatchAxis
-	lineageTag: 70e8ae32-f995-4200-904d-21eae354c34c
+	lineageTag: 06c769fb-7ff5-4876-bb81-5cd63ea17c85
 
 	column batch_label
 		dataType: string
-		lineageTag: afc0a516-5ba5-4269-9127-2f8628cf9415
+		lineageTag: e3e3d12a-87dc-4613-9d2b-797ec2637d59
 		summarizeBy: none
 		sourceColumn: [batch_label]
 		sortByColumn: batch_size
@@ -11,7 +11,7 @@ table Sim_BatchAxis
 	column batch_size
 		dataType: int64
 		formatString: 0
-		lineageTag: 2374c8ec-2aec-4b69-a87d-ef5872298649
+		lineageTag: 17d079b8-ee33-44c7-ae5c-a78d5196e142
 		summarizeBy: none
 		sourceColumn: [batch_size]
 

@@ -1,10 +1,10 @@
 table ModelBenchmark
-	lineageTag: 84e74f7b-a9cf-4a41-aee1-00b73bb7a820
+	lineageTag: c567801e-4c6c-42c0-affc-87ab28006228
 
 	column model_name
 		dataType: string
 		isKey
-		lineageTag: 683f19c3-7b1b-44d2-b7ac-b2890bb514bf
+		lineageTag: 9949b637-c8f6-4749-ab11-bd898689d55e
 		summarizeBy: none
 		sourceColumn: model_name
 		sortByColumn: sort_order
@@ -12,77 +12,77 @@ table ModelBenchmark
 	column sort_order
 		dataType: int64
 		formatString: 0
-		lineageTag: ea282682-dcf4-474f-aa67-2c0fd368b6cf
+		lineageTag: 321938e5-65b5-4ebb-993c-c00a6d533114
 		summarizeBy: none
 		sourceColumn: sort_order
 
 	column A_R2
 		dataType: double
 		formatString: 0.000
-		lineageTag: e101be7c-6331-4459-9d94-abf170e70c59
+		lineageTag: b4457ec2-0098-48f9-bf45-b4e008f112ba
 		summarizeBy: none
 		sourceColumn: A_R2
 
 	column A_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: a902e320-c276-44c7-88d3-79aeb3e29dc7
+		lineageTag: 921d0b33-24d8-4706-84c6-bb1f517d144b
 		summarizeBy: none
 		sourceColumn: A_med_pct
 
 	column B_R2
 		dataType: double
 		formatString: 0.000
-		lineageTag: 648b211f-0ce5-4ad5-a80a-faf6a7d31ef8
+		lineageTag: 93f7155a-3e75-4097-981e-75f96964ccf1
 		summarizeBy: none
 		sourceColumn: B_R2
 
 	column B_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 6887ffc4-c63c-4ce5-9ff3-3c3688994d67
+		lineageTag: 4089a392-6e3a-478d-a103-c24e4725776e
 		summarizeBy: none
 		sourceColumn: B_med_pct
 
 	column B_p90_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 52a3b5c7-5652-4ad1-aee2-b5ef8d19703a
+		lineageTag: b119a48f-bcf5-4c1d-9269-611bddda2577
 		summarizeBy: none
 		sourceColumn: B_p90_pct
 
 	column B_gop_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: d365f0e4-cd8c-4f1c-9504-ffa2502e0573
+		lineageTag: 4a6ff1e3-fdd7-4471-8f2d-e593c48484e2
 		summarizeBy: none
 		sourceColumn: B_gop_med_pct
 
 	column B_macro_model_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: d0d1198c-a0a2-45f2-bec1-b27a2cdeec68
+		lineageTag: 37e6288b-cdfe-4fcf-97a9-e943e71dc3c3
 		summarizeBy: none
 		sourceColumn: B_macro_model_pct
 
 	column B_macro_task_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 93ffb0b4-0a33-4e3d-a34b-0dec3ad6f3d7
+		lineageTag: 4f6f5499-bd2c-47ed-8d9d-615a9b24f808
 		summarizeBy: none
 		sourceColumn: B_macro_task_pct
 
 	column C_R2
 		dataType: double
 		formatString: 0.000
-		lineageTag: 38a13773-0cfe-42f2-b1b4-92219c874f7e
+		lineageTag: 7f1f24a8-b911-473f-b6fd-50dd777d784e
 		summarizeBy: none
 		sourceColumn: C_R2
 
 	column C_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 98534ac8-3dd2-4fd3-a119-c325ab9f891c
+		lineageTag: d1f4d3cd-f07a-481b-93bb-e8066410d3e5
 		summarizeBy: none
 		sourceColumn: C_med_pct
 

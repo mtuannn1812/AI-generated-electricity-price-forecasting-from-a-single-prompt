@@ -14,3 +14,11 @@ relationship FactRuns_to_DimModel
 	fromColumn: FactRuns.model
 	toColumn: DimModel.model
 
+relationship FactByConfig_to_DimBatch
+	fromColumn: FactByConfig.batch_size
+	toColumn: DimBatch.batch_size
+
+relationship FactRuns_to_DimBatch
+	fromColumn: FactRuns.batch_size
+	toColumn: DimBatch.batch_size
+

@@ -2,7 +2,7 @@
 
 Reads directly from data/processed/, data/reference/, models/, and reports/ (zero HTML dependency).
 Outputs under dashboard/powerbi/:
-  - Star Schema CSVs (DimTask, DimModel, FactByConfig, FactRuns, DimConstants, ModelBenchmark)
+  - Star Schema CSVs (DimTask, DimModel, DimBatch, FactByConfig, FactRuns, DimConstants, ModelBenchmark)
   - Corporate Navy custom theme (ds111_theme.json) & DAX catalog (measures.dax)
   - Complete Power BI Project (DS111_AI_Energy/DS111_AI_Energy.pbip):
       * SemanticModel (TMDL v4.2): 7 Star Schema tables + 9 native What-If parameter tables,
@@ -310,6 +310,10 @@ def export_star_schema_csvs() -> tuple[float, float]:
     mod_rows["task_group"] = mod_rows["task"].map(task_grp_map)
     mod_rows.to_csv(PBI_ROOT / "DimModel.csv", index=False, encoding="utf-8-sig")
 
+    # DimBatch: mức batch đã đo, lọc chung cho cả FactByConfig và FactRuns
+    pd.DataFrame({"batch_size": sorted(by_cfg["batch_size"].unique())}).to_csv(
+        PBI_ROOT / "DimBatch.csv", index=False, encoding="utf-8-sig")
+
     # Aggregate run-level NVML & power breakdown onto FactByConfig (93 rows)
     cfg_cols = ["task", "model", "batch_size", "input_len", "output_len"]
     c = clean.copy()
@@ -523,7 +527,7 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
     write_text(def_dir / "database.tmdl", f"database {PROJ_NAME}\n\tcompatibilityLevel: 1567\n")
 
     all_tables = [
-        "DimTask", "DimModel", "FactByConfig", "FactRuns", "DimConstants", "ModelBenchmark", "_Measures",
+        "DimTask", "DimModel", "DimBatch", "FactByConfig", "FactRuns", "DimConstants", "ModelBenchmark", "_Measures",
         "Sim_Task", "Sim_Params", "Sim_Batch", "Sim_InputLen", "Sim_OutputLen",
         "Sim_VolumeM", "Sim_PUE", "Sim_BatchAxis", "Sim_PUEAxis",
     ]
@@ -562,6 +566,11 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
             {"name": "architecture", "dataType": "string"},
             {"name": "task_group", "dataType": "string"},
         ],
+    ))
+
+    write_text(def_dir / "tables" / "DimBatch.tmdl", build_table_tmdl(
+        "DimBatch", PBI_ROOT / "DimBatch.csv",
+        [{"name": "batch_size", "dataType": "int64", "isKey": True, "formatString": "0"}],
     ))
 
     write_text(def_dir / "tables" / "FactByConfig.tmdl", build_table_tmdl(
@@ -802,8 +811,8 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
 \t\t\tRETURN
 \t\t\t    MEDIANX (
 \t\t\t        _pairs,
-\t\t\t        VAR _b1 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 1 )
-\t\t\t        VAR _b8 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 8 )
+\t\t\t        VAR _b1 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), REMOVEFILTERS ( DimBatch ), FactByConfig[batch_size] = 1 )
+\t\t\t        VAR _b8 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), REMOVEFILTERS ( DimBatch ), FactByConfig[batch_size] = 8 )
 \t\t\t        RETURN IF ( NOT ISBLANK ( _b1 ) && NOT ISBLANK ( _b8 ), DIVIDE ( _b1, _b8 ) )
 \t\t\t    )
 \t\tformatString: 0.00"×"
@@ -986,6 +995,14 @@ relationship 'FactRuns_to_DimTask'
 relationship 'FactRuns_to_DimModel'
 \tfromColumn: FactRuns.model
 \ttoColumn: DimModel.model
+
+relationship 'FactByConfig_to_DimBatch'
+\tfromColumn: FactByConfig.batch_size
+\ttoColumn: DimBatch.batch_size
+
+relationship 'FactRuns_to_DimBatch'
+\tfromColumn: FactRuns.batch_size
+\ttoColumn: DimBatch.batch_size
 """
     write_text(def_dir / "relationships.tmdl", rels_tmdl)
 
@@ -993,6 +1010,7 @@ relationship 'FactRuns_to_DimModel'
     nodes = [
         ("DimTask", 80, 30, 230, 220),
         ("DimModel", 420, 30, 230, 200),
+        ("DimBatch", 330, 245, 160, 60),
         ("FactByConfig", 80, 320, 250, 320),
         ("FactRuns", 420, 320, 250, 320),
         ("_Measures", 760, 30, 240, 280),
@@ -1272,7 +1290,7 @@ def make_sidebar_and_header(
         vis.extend([
             make_slicer(active_page_id, "grp", "DimTask", "task_group", "Nhóm task", 10, 310, 172, 74, pad=5, sync_group="DS111_TaskGroup", z=400),
             make_slicer(active_page_id, "tsk", "DimTask", "task", "Loại task", 10, 388, 172, 74, pad=5, sync_group="DS111_Task", z=401),
-            make_slicer(active_page_id, "bat", "FactByConfig", "batch_size", "Batch size", 10, 466, 172, 74, pad=5, sync_group="DS111_Batch", z=402),
+            make_slicer(active_page_id, "bat", "DimBatch", "batch_size", "Batch size", 10, 466, 172, 74, pad=5, sync_group="DS111_Batch", z=402),
             make_slicer(active_page_id, "arc", "DimModel", "architecture", "Kiến trúc mô hình", 10, 544, 172, 74, pad=5, sync_group="DS111_Arch", z=403),
             make_action_button(
                 active_page_id, "clear_slicers", "↺  Đặt lại bộ lọc",
@@ -2123,7 +2141,7 @@ def build_report() -> None:
             "page2_cau_hinh", "batch_line",
             "Batch 1 → 8 giảm mạnh ở task sinh (5,9–6,9×); 8 → 32 bão hoà (~1,1×)",
             208, 174, 522, 250,
-            "FactByConfig", "batch_size", "DimTask", "task",
+            "DimBatch", "batch_size", "DimTask", "task",
             wh_med, log_y=True, tab=200,
         ),
         # Visual-filtered to output_len > 0 AND broken down by 5 generative models so every slope is crystal clear!

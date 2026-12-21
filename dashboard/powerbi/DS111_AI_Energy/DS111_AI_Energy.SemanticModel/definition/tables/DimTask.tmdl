@@ -1,58 +1,58 @@
 table DimTask
-	lineageTag: 66500903-9409-48f7-8256-b622a97f4808
+	lineageTag: 270484a8-f2bc-4878-9240-626be9472220
 
 	column task
 		dataType: string
 		isKey
-		lineageTag: e717a586-e731-4f49-b2fc-057ac55cb986
+		lineageTag: 43d98008-5bee-4418-8d9d-83e1e0a2ff2a
 		summarizeBy: none
 		sourceColumn: task
 		sortByColumn: sort_order
 
 	column task_vi
 		dataType: string
-		lineageTag: 7ed78d2d-fd54-4e9d-abd6-75998c8068cb
+		lineageTag: 0625758a-ef4d-4fce-91cf-3f9fe8e49b43
 		summarizeBy: none
 		sourceColumn: task_vi
 		sortByColumn: sort_order
 
 	column task_group
 		dataType: string
-		lineageTag: 0b2dccc2-a307-4c14-b17d-b2fcd5daf7b6
+		lineageTag: d6ca246e-040c-4393-bf37-cfab9361b831
 		summarizeBy: none
 		sourceColumn: task_group
 
 	column is_generative
 		dataType: int64
 		formatString: 0
-		lineageTag: 0f98b09e-ccea-45ff-b91d-5af8f4b35d11
+		lineageTag: 6a77e769-cb17-4176-95d4-0e90c93289c8
 		summarizeBy: none
 		sourceColumn: is_generative
 
 	column sort_order
 		dataType: int64
 		formatString: 0
-		lineageTag: 8ead4f80-452f-4117-a3e0-40b9c43699ed
+		lineageTag: 6b245dbe-6ef9-4f82-b959-c67c67ee1884
 		summarizeBy: none
 		sourceColumn: sort_order
 
 	column color_hex
 		dataType: string
-		lineageTag: f0cfbfa6-afc2-43a2-b211-b170fd94c132
+		lineageTag: 27e2e67f-744e-48da-9062-8b7670be9c07
 		summarizeBy: none
 		sourceColumn: color_hex
 
 	column luccioni_kwh_per_1000q
 		dataType: double
 		formatString: 0.000
-		lineageTag: 814f29b1-94c6-4d50-8938-fae6c030c0ad
+		lineageTag: 0c515771-4f87-4635-8301-d369aea12ce5
 		summarizeBy: average
 		sourceColumn: luccioni_kwh_per_1000q
 
 	column luccioni_std
 		dataType: double
 		formatString: 0.000
-		lineageTag: 41e2b303-dd24-4dfd-998f-3fb886467d39
+		lineageTag: dfd3bccf-8e0d-4fe0-8ed2-c55663307be4
 		summarizeBy: average
 		sourceColumn: luccioni_std
 

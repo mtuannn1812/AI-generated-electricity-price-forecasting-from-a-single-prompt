@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "49848d3a0d0f28efe501",
   "position": {
     "x": 208,
     "y": 436,
-    "z": 24000,
+    "z": 200,
     "height": 252,
     "width": 522,
-    "tabOrder": 25000
+    "tabOrder": 202
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -32,24 +32,6 @@
             }
           ]
         },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DimTask"
-                    }
-                  },
-                  "Property": "task"
-                }
-              },
-              "queryRef": "DimTask.task",
-              "nativeQueryRef": "task"
-            }
-          ]
-        },
         "Y": {
           "projections": [
             {
@@ -66,6 +48,24 @@
               "queryRef": "_Measures.Wh Trung vi",
               "nativeQueryRef": "Wh Trung vi",
               "displayName": "Wh/truy vấn"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimTask"
+                    }
+                  },
+                  "Property": "task"
+                }
+              },
+              "queryRef": "DimTask.task",
+              "nativeQueryRef": "task"
             }
           ]
         }

@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "753957982882c275858e",
   "position": {
     "x": 742,
     "y": 236,
-    "z": 29000,
+    "z": 200,
     "height": 222,
     "width": 522,
-    "tabOrder": 29000
+    "tabOrder": 201
   },
   "visual": {
     "visualType": "hundredPercentStackedBarChart",

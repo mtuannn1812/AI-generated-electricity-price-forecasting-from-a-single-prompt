@@ -1,9 +1,9 @@
 table Sim_PUE
-	lineageTag: 0f59ec8e-3646-426e-a154-ebf1d1690c16
+	lineageTag: 216ee767-4c55-4be9-9ce0-3ae85101af1f
 
 	column pue_label
 		dataType: string
-		lineageTag: 231f54fb-42d1-42ac-b602-03b567bf3b64
+		lineageTag: 1bf34af4-5fad-42e8-bce1-5110b54023db
 		summarizeBy: none
 		sourceColumn: [pue_label]
 		sortByColumn: sort_order
@@ -11,7 +11,7 @@ table Sim_PUE
 	column pue_value
 		dataType: double
 		formatString: 0.00
-		lineageTag: c40f0952-fd93-45d1-88be-7efefb4e2e81
+		lineageTag: d5e23e66-074e-4e3b-b59a-4858f618fe7b
 		summarizeBy: none
 		sourceColumn: [pue_value]
 
@@ -19,7 +19,7 @@ table Sim_PUE
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: 63d6ef17-9e2d-4a43-8bfc-2676f5569510
+		lineageTag: f90d9910-7a79-4e15-a9c3-01978a5d7ca4
 		summarizeBy: none
 		sourceColumn: [sort_order]
 

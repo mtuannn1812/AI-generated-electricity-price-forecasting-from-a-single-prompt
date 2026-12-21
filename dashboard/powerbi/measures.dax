@@ -57,8 +57,8 @@ table _Measures
 			RETURN
 			    MEDIANX (
 			        _pairs,
-			        VAR _b1 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 1 )
-			        VAR _b8 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), FactByConfig[batch_size] = 8 )
+			        VAR _b1 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), REMOVEFILTERS ( DimBatch ), FactByConfig[batch_size] = 1 )
+			        VAR _b8 = CALCULATE ( AVERAGE ( FactByConfig[wh_per_query_mean] ), REMOVEFILTERS ( DimBatch ), FactByConfig[batch_size] = 8 )
 			        RETURN IF ( NOT ISBLANK ( _b1 ) && NOT ISBLANK ( _b8 ), DIVIDE ( _b1, _b8 ) )
 			    )
 		formatString: 0.00"×"

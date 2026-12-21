@@ -2,7 +2,7 @@
 
 Dashboard Bài 3 của đồ án DS111 được thiết kế và triển khai hoàn toàn nguyên bản trên **Microsoft Power BI Desktop** (độc lập từ `data/processed/`, `data/reference/`, `models/` và `reports/` thông qua script `dashboard/build_powerbi.py`).
 
-- **File đóng gói sẵn dữ liệu (mở ngay 1 cú nhấp):** `dashboard/powerbi/DS111_AI_Energy.pbix` (`613 KB`) — mở trực tiếp trên Power BI Desktop, không cần cấu hình lại đường dẫn CSV.
+- **File đóng gói sẵn dữ liệu (mở ngay 1 cú nhấp):** `dashboard/powerbi/DS111_AI_Energy.pbix` (`617 KB`) — mở trực tiếp trên Power BI Desktop, không cần cấu hình lại đường dẫn CSV.
 - **Dự án mã nguồn Power BI Project (`.pbip`):** `dashboard/powerbi/DS111_AI_Energy/DS111_AI_Energy.pbip` (định dạng TMDL v4.2 + PBIR v4.0, dữ liệu CSV nhúng Base64 với chuẩn số `"en-US"`).
 
 ---
@@ -27,21 +27,22 @@ Trạng thái `✓ Đạt / ✗ Chưa đạt` ở Trang 1 do 3 measure `KR1 Batc
 Tất cả bảng và quan hệ được sắp xếp sẵn trong **Model View (`DS111 Star Schema`)**:
 
 ```
-                  ┌──────────────┐
-                  │   DimTask    │  (5 task, nhóm sinh/không sinh, màu cố định, mốc Luccioni)
-                  └──────┬───────┘
-                         │ 1 : *
-┌──────────────┐  ┌──────┴───────┐  ┌────────────────┐
-│   DimModel   ├──┤ FactByConfig │  │ ModelBenchmark │  (so sánh 5 mô hình Bài 5)
-│  (12 mô hình)│1 │ (93 cấu hình)│  └────────────────┘
-└──────┬───────┘  └──────────────┘  ┌────────────────┐
-       │ 1 : *                      │  DimConstants  │  (giá EVN, hệ số phát thải VN)
-┌──────┴───────┐                    └────────────────┘
-│   FactRuns   │  (1.019 lần đo sạch, dùng tính cơ cấu GPU/RAM/CPU)
-└──────────────┘
+┌───────────────────────────────┐  ┌──────────────────────────────┐  ┌──────────────────────┐
+│ DimTask                       │  │ DimModel                     │  │ DimBatch             │
+│ 5 task, nhóm sinh / không sinh│  │ 12 mô hình, kiến trúc        │  │ batch size 1, 8, 32  │
+└───────────────┬───────────────┘  └──────────────┬───────────────┘  └──────────┬───────────┘
+                │ 1 : *                           │ 1 : *                       │ 1 : *
+                └───────────────┬─────────────────┴──────────────┬──────────────┘
+                                │                                │
+                 ┌──────────────┴─────────────┐   ┌──────────────┴─────────────┐
+                 │ FactByConfig               │   │ FactRuns                   │
+                 │ 93 cấu hình, mọi KPI       │   │ 1.019 lần đo, GPU/RAM/CPU  │
+                 └────────────────────────────┘   └────────────────────────────┘
+
+Bảng độc lập: ModelBenchmark (so sánh 5 mô hình Bài 5), DimConstants (giá EVN, hệ số phát thải VN)
 ```
 
-- **Quy tắc quan hệ:** `1 : *` một chiều (`Single direction`) từ `DimTask[task]` và `DimModel[model]` sang `FactByConfig` và `FactRuns`.
+- **Quy tắc quan hệ:** `1 : *` một chiều (`Single direction`) từ `DimTask[task]`, `DimModel[model]` và `DimBatch[batch_size]` sang **cả hai** bảng `FactByConfig` và `FactRuns`. Slicer Batch lấy từ `DimBatch`, nên số lần đo ở đầu trang và biểu đồ GPU/RAM/CPU đổi theo (kiểm tra nhanh: chọn Batch 8 phải ra `41/93 cấu hình (450 lần đo sạch)`).
 - **Đơn vị phân tích chính:** mọi KPI và biểu đồ tổng hợp đều tính trên **`FactByConfig` (93 cấu hình)** để tránh giả lặp 11 lần đo; `FactRuns` chỉ dùng cho cơ cấu GPU/RAM/CPU.
 - **Bảng tham số What-If (Trang 5):** `Sim_Task`, `Sim_Params`, `Sim_Batch`, `Sim_InputLen`, `Sim_OutputLen`, `Sim_VolumeM`, `Sim_PUE`, `Sim_BatchAxis`, `Sim_PUEAxis` (các bảng DAX độc lập phục vụ mô phỏng kịch bản theo thời gian thực). `Sim_Params` lấy đúng số tham số của 12 mô hình từ `dataset_by_config.csv` (2 chữ số thập phân, không làm tròn) để khớp với vùng đo trong `models/poly2_log10_wh.json`; mốc `500` cố ý nằm ngoài vùng đo để minh hoạ cảnh báo ngoại suy.
 
@@ -76,7 +77,7 @@ Toàn bộ measures được tổ chức trong 6 Display Folders (xem chi tiết
 
 ## 5. Cấu trúc 6 trang Dashboard trong Power BI (`1280 × 720`)
 
-Cả 6 trang dùng chung **Left Navigation Rail** bên trái (chuyển trang bằng `Ctrl + Click` trong Power BI Desktop, hoặc click trực tiếp khi publish) cùng **4 Slicer đồng bộ (`syncGroup`)** ở Trang 1–4 và Trang 6, cùng nút **`↺ Đặt lại bộ lọc`** (`ClearAllSlicers`):
+Cả 6 trang dùng chung **Left Navigation Rail** bên trái (trong Power BI Desktop phải giữ `Ctrl` rồi bấm, vì bấm thường ở chế độ chỉnh sửa chỉ chọn nút; sau khi publish lên Power BI Service thì bấm thường là chuyển trang. Nút đặt lại bộ lọc cũng vậy) cùng **4 Slicer đồng bộ (`syncGroup`)** ở Trang 1–4 và Trang 6, cùng nút **`↺ Đặt lại bộ lọc`** (`ClearAllSlicers`):
 
 1. **`1. Tổng quan`:** dải **Goal + 3 Key Result** (`✓ Đạt / ✗ Chưa đạt`), 4 KPI accent-bar, biểu đồ thanh ngang thang log Wh/truy vấn, cơ cấu GPU/RAM/CPU (đủ 5 task), **Combo Chart** `VND/1M + thời gian GPU mỗi truy vấn (ms)`, và bảng tổng hợp 5 task có **Data Bars** (`Wh/Q`) + **Gradient** (`VND/1M`).
 2. **`2. Batch & Độ dài`:** 4 KPI đối chứng cặp (`6,14×`, `1,64×`, `4,75×`, `1.474×`), đường log `Batch 1 → 8 → 32`, đường `Output 20 → 50 → 100` đã lọc `Output > 0` tách riêng 5 mô hình sinh, cột phân loại `Input 0 / 32 / 128`, và scatter log-log `Tham số (M) vs Wh` (ngoại lệ `T5-small`).

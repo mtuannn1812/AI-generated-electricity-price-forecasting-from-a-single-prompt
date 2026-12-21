@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "01d7c5617e464dfdab26",
   "position": {
     "x": 208,
     "y": 174,
-    "z": 23000,
+    "z": 200,
     "height": 250,
     "width": 522,
-    "tabOrder": 23000
+    "tabOrder": 200
   },
   "visual": {
     "visualType": "lineChart",
@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "FactByConfig"
+                      "Entity": "DimBatch"
                     }
                   },
                   "Property": "batch_size"
                 }
               },
-              "queryRef": "FactByConfig.batch_size",
+              "queryRef": "DimBatch.batch_size",
               "nativeQueryRef": "batch_size",
               "active": true
             }

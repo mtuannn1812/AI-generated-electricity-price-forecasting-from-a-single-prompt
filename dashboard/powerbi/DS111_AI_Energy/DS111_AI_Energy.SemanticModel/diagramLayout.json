@@ -34,6 +34,18 @@
         },
         {
           "location": {
+            "x": 330,
+            "y": 245
+          },
+          "nodeIndex": "DimBatch",
+          "nodeLineageTag": "a9f9322c29984c4c1395",
+          "size": {
+            "height": 60,
+            "width": 160
+          }
+        },
+        {
+          "location": {
             "x": 80,
             "y": 320
           },

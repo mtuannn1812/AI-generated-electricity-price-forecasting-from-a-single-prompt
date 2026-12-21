@@ -1,9 +1,9 @@
 table Sim_Task
-	lineageTag: 5586a10d-9dbd-49ce-ae15-add3beed244a
+	lineageTag: 8848a47e-6c49-4f44-8d6d-9ffdd3dd69ae
 
 	column task
 		dataType: string
-		lineageTag: 48fcba87-2ffe-40a5-808f-da7c791fed20
+		lineageTag: ccfbda20-799f-47a0-9c0c-f7f392a0d085
 		summarizeBy: none
 		sourceColumn: [task]
 		sortByColumn: sort_order
@@ -12,7 +12,7 @@ table Sim_Task
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: e9a15fb6-1782-4846-af6f-509ad9c9ee23
+		lineageTag: 20318a52-c579-4537-9f5d-d0cd6a9e6eee
 		summarizeBy: none
 		sourceColumn: [sort_order]
 

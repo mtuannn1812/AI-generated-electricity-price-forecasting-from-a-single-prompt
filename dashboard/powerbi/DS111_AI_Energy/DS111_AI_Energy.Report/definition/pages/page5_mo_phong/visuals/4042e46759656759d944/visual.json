@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "4042e46759656759d944",
   "position": {
     "x": 208,
     "y": 8,
-    "z": 7000,
+    "z": 20,
     "height": 28,
     "width": 790,
-    "tabOrder": 7000
+    "tabOrder": 20
   },
   "visual": {
     "visualType": "textbox",
