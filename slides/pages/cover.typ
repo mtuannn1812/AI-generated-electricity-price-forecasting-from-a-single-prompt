@@ -8,10 +8,10 @@
     #grid(rows: (1fr, 29pt), columns: (1fr,),
       align(center + horizon)[
         #block(width: 88%)[
-          #text(size: 15pt, fill: dark-red, weight: "bold")[#course-id: #course-name]
+          #text(size: 15pt, fill: primary, weight: "bold")[#course-id: #course-name]
           #v(16pt)
-          #rect(width: 100%, fill: light-gray, stroke: 0.6pt + rgb("#d3d7dc"), radius: 8pt, inset: 18pt)[
-            #text(size: 25pt, weight: "bold", fill: dark-red)[#title]
+          #rect(width: 100%, fill: light-gray, stroke: 0.6pt + rgb("#CBD5E1"), radius: 8pt, inset: 18pt)[
+            #text(size: 25pt, weight: "bold", fill: primary)[#title]
           ]
           #v(13pt)
           #text(size: 17pt, weight: "bold")[#author]

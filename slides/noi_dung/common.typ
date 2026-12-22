@@ -10,13 +10,13 @@
 
 // Số lớn kèm chú thích
 #let so-lon(so, chu, size: 30pt) = block(width: 100%, fill: light-gray, radius: 5pt, inset: (x: 8pt, y: 11pt), align(center)[
-  #text(size: size, weight: "bold", fill: dark-red)[#so] \ #v(-4pt) #text(size: 14pt, fill: muted)[#chu]
+  #text(size: size, weight: "bold", fill: primary)[#so] \ #v(-4pt) #text(size: 14pt, fill: muted)[#chu]
 ])
 
 // Lưới minh hoạ cách chia: mỗi hàng một mô hình AI, mỗi cột một cấu hình
-#let c-train = rgb("#c3ccd5")
-#let c-test = dark-red
-#let c-ref = rgb("#f2a600")
+#let c-train = rgb("#C5D0DE")
+#let c-test = primary
+#let c-ref = rgb("#F18F01")
 #let luoi(mau, rows: 5, cols: 7, w: 24pt, h: 17pt) = grid(
   columns: cols, gutter: 3pt,
   ..range(rows * cols).map(k => box(width: w, height: h, radius: 2pt, fill: mau(calc.quo(k, cols), calc.rem(k, cols)))),

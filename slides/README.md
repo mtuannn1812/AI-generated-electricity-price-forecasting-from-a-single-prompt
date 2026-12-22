@@ -27,7 +27,7 @@ slides/
 │   └── 04_ket_qua.typ
 ├── assets/                    hình, do reports/ve_hinh_bao_cao.py tạo (bc_05 là ảnh chụp dashboard)
 ├── lib.typ                    TEMPLATE: gom các file bên dưới
-├── core/theme.typ             màu
+├── core/theme.typ             màu: xanh thẫm trùng dashboard Power BI, sửa `primary` để đổi cả bộ
 ├── templates/presentation.typ khung slide, chân trang, bảng, hai cột, ô, luồng, khung nhấn mạnh
 ├── pages/cover.typ            trang bìa
 └── pages/front.typ            trang nội dung
@@ -55,4 +55,4 @@ Chỗ tô vàng ở slide 3 (hàm `can-xac-nhan`) là câu nhóm phải tự xá
 
 ## Nguồn template
 
-Template lấy từ project Typst của Lê Gia Bảo và Ngô Minh Tuấn (môn CS431), dựa trên kiểu dáng `tbaouit` của Nguyễn Thái Bảo. So với bản gốc, bản này đổi tên môn ở chân trang thành tham số `footer`, căn giữa tiêu đề theo chiều dọc, hiện lại dòng nguồn, thêm `valign` cho `two-col` và `height` cho `flow`. Nội dung của đồ án CS431 không được sao chép vào đây.
+Template lấy từ project Typst của Lê Gia Bảo và Ngô Minh Tuấn (môn CS431), dựa trên kiểu dáng `tbaouit` của Nguyễn Thái Bảo. So với bản gốc, bản này chuyển tông đỏ sang xanh thẫm, đổi tên môn ở chân trang thành tham số `footer`, căn giữa tiêu đề theo chiều dọc, hiện lại dòng nguồn, thêm `valign` cho `two-col` và `height` cho `flow`. Nội dung của đồ án CS431 không được sao chép vào đây.

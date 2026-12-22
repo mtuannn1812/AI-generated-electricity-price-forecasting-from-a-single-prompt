@@ -2,11 +2,11 @@
 
 #slide-content(bt("Kết quả", "Ba phát hiện và ba việc nên làm"), [
   #let the(so, phat-hien, viec) = block(width: 100%, height: 205pt, fill: light-gray, radius: 5pt, inset: 13pt)[
-    #text(size: 31pt, weight: "bold", fill: dark-red)[#so]
+    #text(size: 31pt, weight: "bold", fill: primary)[#so]
     #v(-4pt)
     #phat-hien
     #v(1fr)
-    #line(length: 100%, stroke: 0.6pt + rgb("#cfd6dc"))
+    #line(length: 100%, stroke: 0.6pt + rgb("#CBD5E1"))
     #text(weight: "bold")[#viec]
   ]
   #grid(columns: (1fr,) * 3, gutter: 14pt,
@@ -39,7 +39,7 @@
 
 #slide-content([Q&A], [
   #align(center)[
-    #text(size: 32pt, weight: "bold", fill: dark-red)[Cảm ơn thầy và các bạn đã lắng nghe]
+    #text(size: 32pt, weight: "bold", fill: primary)[Cảm ơn thầy và các bạn đã lắng nghe]
     #v(16pt)
     #text(size: 15pt, fill: muted)[Code, dữ liệu, dashboard và báo cáo: \ github.com/mtuannn1812/AI-generated-electricity-price-forecasting-from-a-single-prompt]
   ]

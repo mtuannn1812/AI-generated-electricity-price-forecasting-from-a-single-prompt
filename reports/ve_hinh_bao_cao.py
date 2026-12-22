@@ -26,7 +26,7 @@ CM = 1 / 2.54
 TASKS = ["text generation", "summarization", "text classification", "question answering", "image classification"]
 GEN = TASKS[:2]
 COLOR = dict(zip(TASKS, ["#f2a600", "#ee7fac", "#257de0", "#f47230", "#00b894"]))
-INK, INK2, GRID, RED = "#17212b", "#53616e", "#e3e7eb", "#a00000"
+INK, INK2, GRID, NAVY = "#17212b", "#53616e", "#e3e7eb", "#1F3A5F"
 mpl.rcParams.update({
     "font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 9, "axes.titlesize": 9.5, "axes.titleweight": "bold",
     "axes.titlelocation": "left", "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": INK2,
@@ -64,7 +64,7 @@ def hinh_quy_trinh() -> None:
     for i, (t, s) in enumerate(steps):
         x = 0.8 + i * (w + gap)
         ax.add_patch(FancyBboxPatch((x, 13), w, 32, boxstyle="round,pad=0,rounding_size=1.6", fc="#f6f7f9", ec="#cfd6dc", lw=0.8))
-        ax.add_patch(FancyBboxPatch((x, 35.5), w, 9.5, boxstyle="round,pad=0,rounding_size=1.6", fc=RED, ec=RED, lw=0.8))
+        ax.add_patch(FancyBboxPatch((x, 35.5), w, 9.5, boxstyle="round,pad=0,rounding_size=1.6", fc=NAVY, ec=NAVY, lw=0.8))
         ax.text(x + w / 2, 40, t, ha="center", va="center", color="white", weight="bold", fontsize=8)
         ax.text(x + w / 2, 24.2, s, ha="center", va="center", fontsize=6.6, linespacing=1.35)
         if i < len(steps) - 1:
@@ -118,7 +118,7 @@ def hinh_yeu_to(cfg: pd.DataFrame) -> None:
 def hinh_phan_phoi(run: pd.DataFrame) -> None:
     w = run["wh_per_query"]
     fig, (a, b) = plt.subplots(2, 1, figsize=(9.5 * CM, 8.6 * CM), layout="constrained")
-    a.hist(w, bins=40, color="#7f8b96"); b.hist(np.log10(w), bins=40, color=RED)
+    a.hist(w, bins=40, color="#7f8b96"); b.hist(np.log10(w), bins=40, color=NAVY)
     a.set(title=f"Wh / truy vấn: độ lệch {vn(w.skew(), 2)}", ylabel="số lần đo")
     b.set(title=f"log₁₀(Wh / truy vấn): độ lệch {vn(np.log10(w).skew(), 2).replace('-', '−')}", ylabel="số lần đo")
     a.xaxis.set_major_formatter(lambda x, _: vn(x, 2)); b.xaxis.set_major_formatter(lambda x, _: vn(x, 1).replace("-", "−"))
@@ -166,7 +166,7 @@ def hinh_mo_hinh(run: pd.DataFrame) -> None:
             print("Cách B, bậc 2: sai trung vị %.1f%%, p90 %.1f%%" % tuple(med))
     # Sai số trung vị của 3 mô hình ở 3 cách chia lấy từ ket_qua_mo_hinh.csv
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(16 * CM, 7 * CM), layout="constrained", width_ratios=[1.12, 1])
-    names = [("Hồi quy tuyến tính bội", 2, "#b8c0c8"), ("Random forest", 4, "#7f8b96"), ("Đa thức bậc 2", 3, RED)]
+    names = [("Hồi quy tuyến tính bội", 2, "#b8c0c8"), ("Random forest", 4, "#7f8b96"), ("Đa thức bậc 2", 3, NAVY)]
     ways = [("A R2", "A sai_trung_vi_%", "A. Cấu hình mới"), ("B R2", "B sai_trung_vi_%", "B. Mô hình mới,\nđo trước 1 cấu hình"), ("C R2", "C sai_trung_vi_%", "C. Mô hình mới,\nkhông đo")]
     for j, (nm, idx, col) in enumerate(names):
         v = [float(kq.iloc[idx][w[1]]) for w in ways]

@@ -1,7 +1,7 @@
 #import "common.typ": *
 
 #slide-content(bt("Phương pháp", "Sáu bước, có một lần quay lại"), [
-  #let buoc(n, ten, mo-ta) = [#text(size: 14pt, weight: "bold", fill: dark-red)[#n. #ten] \ #v(1pt) #text(size: 12.5pt)[#mo-ta]]
+  #let buoc(n, ten, mo-ta) = [#text(size: 14pt, weight: "bold", fill: primary)[#n. #ten] \ #v(1pt) #text(size: 12.5pt)[#mo-ta]]
   #flow(height: 92pt,
     buoc(1, [Bài toán], [Wh mỗi truy vấn và yếu tố quyết định]),
     buoc(2, [Thu thập], [Colab T4, 1.023 lần đo]),
@@ -44,7 +44,7 @@
 
 #slide-content(bt("Dự đoán", "Chia dữ liệu giống tình huống dùng thật"), [
   #let cach(ten, mo-ta, mau) = align(center)[
-    #text(weight: "bold", fill: dark-red)[#ten]
+    #text(weight: "bold", fill: primary)[#ten]
     #v(2pt)
     #luoi(mau)
     #v(3pt)
@@ -63,7 +63,7 @@
 ])
 
 #slide-content(bt("Dự đoán", "Chọn đa thức bậc 2 vì ổn định"), [
-  #let d(..x) = x.pos().map(c => text(weight: "bold", fill: dark-red)[#c])
+  #let d(..x) = x.pos().map(c => text(weight: "bold", fill: primary)[#c])
   #data-table(columns: (2.2fr, 1fr, 1fr, 1fr, 1fr, 1.15fr, 1.15fr), size: 16pt,
     [*Mô hình*], [*Số biến*], [*R² A*], [*R² B*], [*R² C*], [*Sai số B*], [*Sai số C*],
     [Tuyến tính bội (cơ sở)], [9], [0,913], [0,836], [0,795], [84,3%], [95,9%],
@@ -87,7 +87,7 @@
 
 #slide-content(bt("Dashboard", "Sáu trang Power BI, có trang mô phỏng chi phí"), [
   #two-col(widths: (1.75fr, 1fr), valign: horizon, [
-    #box(stroke: 0.6pt + rgb("#cfd6dc"), image("../assets/bc_05_dashboard.png", width: 100%, alt: "Trang tổng quan của dashboard Power BI"))
+    #box(stroke: 0.6pt + rgb("#CBD5E1"), image("../assets/bc_05_dashboard.png", width: 100%, alt: "Trang tổng quan của dashboard Power BI"))
   ], [
     - *Mục tiêu:* giảm ít nhất 80% điện của nhóm sinh nội dung
     - *Ba kết quả then chốt:* điện giảm 6,14 lần nhờ batch, 4,75 lần nhờ rút output; dự đoán sai 15,6%
