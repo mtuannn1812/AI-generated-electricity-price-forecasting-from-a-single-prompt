@@ -12,7 +12,7 @@
   [Phân tích và dự đoán điện năng suy luận \ của mô hình AI bằng hồi quy đa thức],
   [Nhóm 20 \ #v(2pt) #text(size: 15pt, weight: "regular")[Ngô Minh Tuấn - 24521930 \ Đặng Quang Vinh - 24522007 \ Lê Anh Tiến - 24521764]],
   [Trường Đại học Công nghệ Thông tin - ĐHQG TP. HCM],
-  "Khoa Khoa học Máy tính",
+  "Khoa Khoa học và Kỹ thuật thông tin",
   "2026",
   footer: "DS111 — Nhóm 20",
 )

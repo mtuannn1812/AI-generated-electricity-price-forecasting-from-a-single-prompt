@@ -20,7 +20,7 @@ Không cần cài package hay font: font New Computer Modern có sẵn trong Typ
 slides/
 ├── main.typ                   bìa và thứ tự các phần
 ├── noi_dung/                  NỘI DUNG ĐỒ ÁN, sửa ở đây
-│   ├── common.typ             tên các phần, thẻ số lớn, lưới minh hoạ cách chia
+│   ├── common.typ             tên các phần, lưới minh hoạ cách chia
 │   ├── 01_gioi_thieu.typ
 │   ├── 02_du_lieu.typ
 │   ├── 03_noi_dung.typ
@@ -48,10 +48,6 @@ slides/
 ```
 
 Các khối có sẵn: `data-table`, `two-col`, `tile`, `callout`, `flow`, `slide-outline`.
-
-## Trước khi nộp
-
-Chỗ tô vàng ở slide 3 (hàm `can-xac-nhan`) là câu nhóm phải tự xác nhận. Sửa lại câu đó rồi bỏ hàm đi.
 
 ## Nguồn template
 

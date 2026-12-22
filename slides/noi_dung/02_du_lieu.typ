@@ -1,21 +1,31 @@
 #import "common.typ": *
 
-#slide-content(bt("Dữ liệu", "Nhóm tự đo 1.023 lần chạy trên Tesla T4"), [
-  #grid(columns: (1fr,) * 4, gutter: 12pt,
-    so-lon[12][mô hình AI], so-lon[5][tác vụ], so-lon[93][cấu hình], so-lon[11][lần lặp mỗi cấu hình])
-  #v(8pt)
-  #data-table(columns: (2.5fr, 1fr, 1fr, 1.2fr, 1fr), size: 15pt,
-    [*Nhóm tác vụ*], [*Batch size*], [*Token input*], [*Token output*], [*Cấu hình*],
-    [Sinh nội dung (5 mô hình)], [1, 8], [32, 128], [20, 50, 100], [60],
-    [Phân loại văn bản, hỏi đáp (4 mô hình)], [1, 8, 32], [32, 128], [–], [24],
-    [Phân loại ảnh (3 mô hình)], [1, 8, 32], [–], [–], [9],
-  )
-  #v(6pt)
-  - Đo bằng *CodeCarbon*, đối chiếu bằng bộ đếm *NVML* của card: tương quan 0,9997
-  - Chạy nháp một batch trước mỗi lần đo; xáo thứ tự cấu hình để tránh lệch do máy nóng dần
-])
+// Thanh ngang tỉ lệ với số lần chạy, số ghi ngay cạnh thanh.
+#let thanh(n, max: 660, dai: 112pt) = grid(columns: 2, column-gutter: 7pt, align: horizon,
+  rect(width: dai * n / max, height: 17pt, fill: primary, radius: (right: 2pt)), [#n])
 
-#slide-content(bt("Dữ liệu", "17 cột, sạch, nhưng các lần lặp không độc lập"), [
+#slide-content(bt("Dữ liệu", "Cách thu thập"), {
+  let nhom(ten, tac-vu) = [*#ten* \ #v(-6pt) #text(size: 12.5pt, fill: muted)[#tac-vu]]
+  let dau(body) = text(size: 14pt, fill: muted, body)
+  let ke = 0.6pt + rgb("#CBD5E1")
+  set text(size: 16pt)
+  table(columns: (1fr, 58pt, 84pt, 88pt, 91pt, 72pt, 160pt), align: (x, y) => (if x in (1, 5) { right } else { left }) + horizon,
+    inset: (x, y) => (left: if x in (2, 6) { 16pt } else if x in (0, 1, 5) { 0pt } else { 5pt }, right: if x in (1, 5) { 3pt } else { 0pt }, y: 12pt), fill: none,
+    stroke: (x, y) => if y == 4 { (top: 1.2pt + primary) } else if y > 0 { (top: ke) },
+    dau[Nhóm tác vụ], dau[Mô hình], dau[Batch size], dau[Token input], dau[Token output], dau[Cấu hình], dau[Số lần chạy],
+    nhom[Sinh nội dung][text generation, summarization], [5], [1, 8], [32, 128], [20, 50, 100], [60], thanh(660),
+    nhom[Phân loại văn bản, hỏi đáp][text classification, question answering], [4], [1, 8, 32], [32, 128], [–], [24], thanh(264),
+    nhom[Phân loại ảnh][image classification], [3], [1, 8, 32], [–], [–], [9], thanh(99),
+    [*Cộng*], [*12*], [], [], [], [*93*], [*1.023* #text(size: 13pt, fill: muted)[\= 93 × 11 lần]],
+  )
+  v(6pt)
+  [
+    - Đo bằng *CodeCarbon*, đối chiếu bằng bộ đếm *NVML* của card: tương quan 0,9997
+    - Chạy nháp một batch trước mỗi lần đo; xáo thứ tự cấu hình để tránh lệch do máy nóng dần
+  ]
+})
+
+#slide-content(bt("Dữ liệu", "Mô tả cột và kiểm tra chất lượng"), [
   #two-col(widths: (1.25fr, 1fr), [
     #data-table(columns: (0.9fr, 2fr), size: 14.5pt,
       [*Nhóm cột*], [*Tên cột*],
