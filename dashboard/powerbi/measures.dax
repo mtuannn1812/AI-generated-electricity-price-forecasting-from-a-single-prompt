@@ -28,6 +28,18 @@ table _Measures
 		formatString: #,0"×"
 		displayFolder: 01. KPI Tong quan
 
+	measure 'Truc VND' = 3.2 * MAXX ( ALLSELECTED ( DimTask[task] ), [VND 1M Trung vi] )
+		isHidden
+		displayFolder: 01. KPI Tong quan
+
+	measure 'Truc ms tren' = 2.2 * MAXX ( ALLSELECTED ( DimTask[task] ), [ms per Query] )
+		isHidden
+		displayFolder: 01. KPI Tong quan
+
+	measure 'Truc ms duoi' = -2.6 * MAXX ( ALLSELECTED ( DimTask[task] ), [ms per Query] )
+		isHidden
+		displayFolder: 01. KPI Tong quan
+
 	measure 'ms per Query' = MEDIAN ( FactByConfig[ms_per_query_mean] )
 		formatString: #,0.0 "ms"
 		displayFolder: 01. KPI Tong quan
@@ -36,19 +48,52 @@ table _Measures
 		formatString: #,0.00 "M"
 		displayFolder: 01. KPI Tong quan
 
-	measure 'KR1 Batch' =
-			VAR _x = CALCULATE ( [He so giam Batch 1-8], REMOVEFILTERS (), DimTask[is_generative] = 1 )
-			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= 5.0, "✓ Đạt", "✗ Chưa đạt" ) )
+	measure 'KR1 Batch' = CALCULATE ( [He so giam Batch 1-8], REMOVEFILTERS (), DimTask[is_generative] = 1 )
+		formatString: """Giảm ""0.00"" lần"""
 		displayFolder: 00. Muc tieu (Key Result)
 
-	measure 'KR2 Output' =
-			VAR _x = CALCULATE ( [Tang Output 20-100], REMOVEFILTERS () )
-			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= 4.0, "✓ Đạt", "✗ Chưa đạt" ) )
+	measure 'KR2 Output' = CALCULATE ( [Tang Output 20-100], REMOVEFILTERS () )
+		formatString: """Giảm ""0.00"" lần"""
 		displayFolder: 00. Muc tieu (Key Result)
 
-	measure 'KR3 Sai so' =
-			VAR _x = CALCULATE ( [Poly2 B Sai TV], REMOVEFILTERS () )
-			RETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.0" ) & "% " & IF ( _x <= 20.0, "✓ Đạt", "✗ Chưa đạt" ) )
+	measure 'KR3 Sai so' = CALCULATE ( [Poly2 B Sai TV], REMOVEFILTERS () )
+		formatString: """Sai ""0.0""%"""
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'Goal Da giam' = IF ( NOT ISBLANK ( [KR1 Batch] ), 1 - DIVIDE ( 1, [KR1 Batch] ) )
+		formatString: """Giảm ""0%"
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'Goal Da giam Nen' = MAX ( 0, 1 - [Goal Da giam] )
+		isHidden
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'Goal Da giam Mau' = IF ( [Goal Da giam] >= 0.8, "#5FB87A", "#C2410C" )
+		isHidden
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR1 Batch Nen' = MAX ( 0, 8 - [KR1 Batch] )
+		isHidden
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR1 Batch Mau' = IF ( [KR1 Batch] >= 5, "#2E7D32", "#C2410C" )
+		isHidden
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR2 Output Nen' = MAX ( 0, 8 - [KR2 Output] )
+		isHidden
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR2 Output Mau' = IF ( [KR2 Output] >= 4, "#2E7D32", "#C2410C" )
+		isHidden
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR3 Sai so Nen' = MAX ( 0, 40 - [KR3 Sai so] )
+		isHidden
+		displayFolder: 00. Muc tieu (Key Result)
+
+	measure 'KR3 Sai so Mau' = IF ( [KR3 Sai so] <= 20, "#2E7D32", "#C2410C" )
+		isHidden
 		displayFolder: 00. Muc tieu (Key Result)
 
 	measure 'He so giam Batch 1-8' =
@@ -138,13 +183,6 @@ table _Measures
 	measure 'Poly2 B Sai TV' = CALCULATE ( AVERAGE ( ModelBenchmark[B_med_pct] ), ModelBenchmark[sort_order] = 4 )
 		formatString: 0.0"%"
 		displayFolder: 04. So sanh Luccioni
-
-	measure 'Tom tat bo loc dong' =
-			"Đang hiển thị " & FORMAT ( [So cau hinh], "#,0" ) & "/93 cấu hình ("
-			& FORMAT ( [So lan do sach], "#,0" ) & " lần đo sạch) · Trung vị "
-			& FORMAT ( [Wh Trung vi], "0.00000" ) & " Wh/truy vấn ≈ "
-			& FORMAT ( [VND 1M Trung vi], "#,0" ) & " VND / 1M truy vấn"
-		displayFolder: 06. Chu thich dong
 
 	measure 'Sim Wh Du doan' =
 			VAR _task = SELECTEDVALUE ( Sim_Task[task], "text generation" )
@@ -293,12 +331,12 @@ table _Measures
 			VAR _out_eff = IF ( _is_gen, _out_raw, 0 )
 			RETURN
 				SWITCH ( _task,
-					"image classification", IF ( _params >= 11.69 && _params <= 86.57 && _batch >= 1 && _batch <= 32 && _in_eff >= 0 && _in_eff <= 0 && _out_eff >= 0 && _out_eff <= 0, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (11.69–86.57M, Batch 1–32, In 0–0, Out 0–0)" ),
-				"question answering", IF ( _params >= 65.19 && _params <= 124.06 && _batch >= 1 && _batch <= 32 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 0 && _out_eff <= 0, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (65.19–124.06M, Batch 1–32, In 32–128, Out 0–0)" ),
-				"summarization", IF ( _params >= 60.51 && _params <= 305.51 && _batch >= 1 && _batch <= 8 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 20 && _out_eff <= 100, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (60.51–305.51M, Batch 1–8, In 32–128, Out 20–100)" ),
-				"text classification", IF ( _params >= 66.96 && _params <= 109.48 && _batch >= 1 && _batch <= 32 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 0 && _out_eff <= 0, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (66.96–109.48M, Batch 1–32, In 32–128, Out 0–0)" ),
-				"text generation", IF ( _params >= 81.91 && _params <= 354.82 && _batch >= 1 && _batch <= 8 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 20 && _out_eff <= 100, "✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", "⚠ Ngoại suy ngoài vùng đo T4 (81.91–354.82M, Batch 1–8, In 32–128, Out 20–100)" ),
-					"Chọn tham số để mô phỏng"
+					"image classification", IF ( _params >= 11.69 && _params <= 86.57 && _batch >= 1 && _batch <= 32 && _in_eff >= 0 && _in_eff <= 0 && _out_eff >= 0 && _out_eff <= 0, "", "Ngoài vùng đã đo, kết quả chỉ để tham khảo" ),
+				"question answering", IF ( _params >= 65.19 && _params <= 124.06 && _batch >= 1 && _batch <= 32 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 0 && _out_eff <= 0, "", "Ngoài vùng đã đo, kết quả chỉ để tham khảo" ),
+				"summarization", IF ( _params >= 60.51 && _params <= 305.51 && _batch >= 1 && _batch <= 8 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 20 && _out_eff <= 100, "", "Ngoài vùng đã đo, kết quả chỉ để tham khảo" ),
+				"text classification", IF ( _params >= 66.96 && _params <= 109.48 && _batch >= 1 && _batch <= 32 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 0 && _out_eff <= 0, "", "Ngoài vùng đã đo, kết quả chỉ để tham khảo" ),
+				"text generation", IF ( _params >= 81.91 && _params <= 354.82 && _batch >= 1 && _batch <= 8 && _in_eff >= 32 && _in_eff <= 128 && _out_eff >= 20 && _out_eff <= 100, "", "Ngoài vùng đã đo, kết quả chỉ để tham khảo" ),
+					""
 				)
 		displayFolder: 05. Mo phong Poly2 (DAX)
 

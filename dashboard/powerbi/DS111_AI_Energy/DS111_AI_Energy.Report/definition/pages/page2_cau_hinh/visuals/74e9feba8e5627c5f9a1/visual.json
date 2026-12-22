@@ -1,11 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "74e9feba8e5627c5f9a1",
   "position": {
     "x": 742,
-    "y": 436,
+    "y": 434,
     "z": 200,
-    "height": 252,
+    "height": 274,
     "width": 522,
     "tabOrder": 203
   },
@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "DimModel.model_short",
-              "nativeQueryRef": "model_short",
-              "active": true
+              "nativeQueryRef": "model_short"
             }
           ]
         },
@@ -65,7 +64,6 @@
               },
               "queryRef": "_Measures.Params M",
               "nativeQueryRef": "Params M",
-              "active": true,
               "displayName": "Tham số (M)"
             }
           ]
@@ -332,7 +330,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Số tham số (M) vs Wh/truy vấn theo 12 mô hình (ngoại lệ: T5-small)'"
+                  "Value": "'Tác động của số lượng tham số mô hình lên điện năng tiêu thụ'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

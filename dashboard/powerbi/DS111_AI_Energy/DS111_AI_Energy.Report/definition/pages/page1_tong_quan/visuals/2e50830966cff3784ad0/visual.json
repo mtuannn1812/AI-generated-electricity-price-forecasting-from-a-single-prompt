@@ -1,11 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "2e50830966cff3784ad0",
   "position": {
     "x": 10,
-    "y": 184,
+    "y": 128,
     "z": 63,
-    "height": 32,
+    "height": 34,
     "width": 172,
     "tabOrder": 63
   },
@@ -64,6 +64,13 @@
                   "Value": "'left'"
                 }
               }
+            },
+            "leftPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "12L"
+                }
+              }
             }
           },
           "selector": {
@@ -108,6 +115,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            },
+            "leftPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "12L"
                 }
               }
             }
@@ -216,7 +230,7 @@
                 }
               }
             },
-            "roundEdge": {
+            "rectangleRoundedCurve": {
               "expr": {
                 "Literal": {
                   "Value": "6L"

@@ -1,9 +1,7 @@
 table Sim_Task
-	lineageTag: 8848a47e-6c49-4f44-8d6d-9ffdd3dd69ae
 
 	column task
 		dataType: string
-		lineageTag: ccfbda20-799f-47a0-9c0c-f7f392a0d085
 		summarizeBy: none
 		sourceColumn: [task]
 		sortByColumn: sort_order
@@ -12,11 +10,9 @@ table Sim_Task
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: 20318a52-c579-4537-9f5d-d0cd6a9e6eee
 		summarizeBy: none
 		sourceColumn: [sort_order]
 
 	partition Sim_Task = calculated
 		mode: import
 		source = DATATABLE ( "task", STRING, "sort_order", INTEGER, { {"text generation", 1}, {"summarization", 2}, {"image classification", 3}, {"question answering", 4}, {"text classification", 5} } )
-

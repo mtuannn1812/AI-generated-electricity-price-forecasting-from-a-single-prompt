@@ -1,22 +1,19 @@
 table DimBatch
-	lineageTag: d34a96ba-3450-480a-8ab5-23df30b39c2c
 
 	column batch_size
 		dataType: int64
 		isKey
 		formatString: 0
-		lineageTag: f0d0e73d-4cdd-4175-b3b2-a3af02170d4c
 		summarizeBy: none
 		sourceColumn: batch_size
 
 	partition DimBatch = m
 		mode: import
 		source =
-				let
-					Encoded = "YmF0Y2hfc2l6ZQ0KMQ0KOA0KMzINCg==",
-					Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-					Typed = Table.TransformColumnTypes(Promoted, {{"batch_size", Int64.Type}}, "en-US")
-				in
-					Typed
-
+			let
+				Encoded = "YmF0Y2hfc2l6ZQ0KMQ0KOA0KMzINCg==",
+				Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"batch_size", Int64.Type}}, "en-US")
+			in
+				Typed

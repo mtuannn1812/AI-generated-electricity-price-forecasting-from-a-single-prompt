@@ -1,69 +1,59 @@
 table DimTask
-	lineageTag: 270484a8-f2bc-4878-9240-626be9472220
 
 	column task
 		dataType: string
 		isKey
-		lineageTag: 43d98008-5bee-4418-8d9d-83e1e0a2ff2a
 		summarizeBy: none
 		sourceColumn: task
 		sortByColumn: sort_order
 
 	column task_vi
 		dataType: string
-		lineageTag: 0625758a-ef4d-4fce-91cf-3f9fe8e49b43
 		summarizeBy: none
 		sourceColumn: task_vi
 		sortByColumn: sort_order
 
 	column task_group
 		dataType: string
-		lineageTag: d6ca246e-040c-4393-bf37-cfab9361b831
 		summarizeBy: none
 		sourceColumn: task_group
 
 	column is_generative
 		dataType: int64
 		formatString: 0
-		lineageTag: 6a77e769-cb17-4176-95d4-0e90c93289c8
 		summarizeBy: none
 		sourceColumn: is_generative
 
 	column sort_order
 		dataType: int64
 		formatString: 0
-		lineageTag: 6b245dbe-6ef9-4f82-b959-c67c67ee1884
 		summarizeBy: none
 		sourceColumn: sort_order
 
 	column color_hex
 		dataType: string
-		lineageTag: 27e2e67f-744e-48da-9062-8b7670be9c07
 		summarizeBy: none
 		sourceColumn: color_hex
 
 	column luccioni_kwh_per_1000q
 		dataType: double
 		formatString: 0.000
-		lineageTag: 0c515771-4f87-4635-8301-d369aea12ce5
 		summarizeBy: average
 		sourceColumn: luccioni_kwh_per_1000q
 
 	column luccioni_std
 		dataType: double
 		formatString: 0.000
-		lineageTag: dfd3bccf-8e0d-4fe0-8ed2-c55663307be4
 		summarizeBy: average
 		sourceColumn: luccioni_std
 
 	partition DimTask = m
 		mode: import
 		source =
-				let
-					Encoded = "dGFzayx0YXNrX3ZpLHRhc2tfZ3JvdXAsaXNfZ2VuZXJhdGl2ZSxzb3J0X29yZGVyLGNvbG9yX2hleCxsdWNjaW9uaV9rd2hfcGVyXzEwMDBxLGx1Y2Npb25pX3N0ZA0KdGV4dCBjbGFzc2lmaWNhdGlvbixQaMOibiBsb+G6oWkgdsSDbiBi4bqjbixLaMO0bmcgc2luaCwwLDEsIzI1N2RlMCwwLjAwMiwwLjAwMQ0KcXVlc3Rpb24gYW5zd2VyaW5nLEjhu49pIMSRw6FwIHRyw61jaCB4deG6pXQsS2jDtG5nIHNpbmgsMCwyLCNmNDcyMzAsMC4wMDMsMC4wMDENCmltYWdlIGNsYXNzaWZpY2F0aW9uLFBow6JuIGxv4bqhaSDhuqNuaCxLaMO0bmcgc2luaCwwLDMsIzAwYjg5NCwwLjAwNywwLjAwMQ0KdGV4dCBnZW5lcmF0aW9uLFNpbmggdsSDbiBi4bqjbixTaW5oIG7hu5lpIGR1bmcsMSw0LCNmMmE2MDAsMC4wNDcsMC4wMw0Kc3VtbWFyaXphdGlvbixUw7NtIHThuq90IHbEg24gYuG6o24sU2luaCBu4buZaSBkdW5nLDEsNSwjZWU3ZmFjLDAuMDQ5LDAuMDENCg==",
-					Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-					Typed = Table.TransformColumnTypes(Promoted, {{"task", type text}, {"task_vi", type text}, {"task_group", type text}, {"is_generative", Int64.Type}, {"sort_order", Int64.Type}, {"color_hex", type text}, {"luccioni_kwh_per_1000q", type number}, {"luccioni_std", type number}}, "en-US")
-				in
-					Typed
-
+			let
+				Encoded = "dGFzayx0YXNrX3ZpLHRhc2tfZ3JvdXAsaXNfZ2VuZXJhdGl2ZSxzb3J0X29yZGVyLGNvbG9yX2hleCxsdWNjaW9uaV9rd2hfcGVyXzEwMDBxLGx1Y2Npb25pX3N0ZA0KdGV4dCBjbGFzc2lmaWNhdGlvbixQaMOibiBsb+G6oWkgdsSDbiBi4bqjbixLaMO0bmcgc2luaCwwLDEsIzI1N2RlMCwwLjAwMiwwLjAwMQ0KcXVlc3Rpb24gYW5zd2VyaW5nLEjhu49pIMSRw6FwIHRyw61jaCB4deG6pXQsS2jDtG5nIHNpbmgsMCwyLCNmNDcyMzAsMC4wMDMsMC4wMDENCmltYWdlIGNsYXNzaWZpY2F0aW9uLFBow6JuIGxv4bqhaSDhuqNuaCxLaMO0bmcgc2luaCwwLDMsIzAwYjg5NCwwLjAwNywwLjAwMQ0KdGV4dCBnZW5lcmF0aW9uLFNpbmggdsSDbiBi4bqjbixTaW5oIG7hu5lpIGR1bmcsMSw0LCNmMmE2MDAsMC4wNDcsMC4wMw0Kc3VtbWFyaXphdGlvbixUw7NtIHThuq90IHbEg24gYuG6o24sU2luaCBu4buZaSBkdW5nLDEsNSwjZWU3ZmFjLDAuMDQ5LDAuMDENCg==",
+				Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"task", type text}, {"task_vi", type text}, {"task_group", type text}, {"is_generative", Int64.Type}, {"sort_order", Int64.Type}, {"color_hex", type text}, {"luccioni_kwh_per_1000q", type number}, {"luccioni_std", type number}}, "en-US")
+			in
+				Typed

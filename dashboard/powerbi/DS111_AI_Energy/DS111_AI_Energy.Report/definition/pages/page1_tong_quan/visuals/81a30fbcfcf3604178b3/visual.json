@@ -1,9 +1,9 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "81a30fbcfcf3604178b3",
   "position": {
     "x": 10,
-    "y": 466,
+    "y": 432,
     "z": 402,
     "height": 74,
     "width": 172,
@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "DimBatch.batch_size",
-              "nativeQueryRef": "batch_size",
-              "active": true
+              "nativeQueryRef": "batch_size"
             }
           ]
         }

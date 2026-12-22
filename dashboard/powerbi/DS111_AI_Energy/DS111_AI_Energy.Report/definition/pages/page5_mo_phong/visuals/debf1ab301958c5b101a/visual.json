@@ -3,9 +3,9 @@
   "name": "debf1ab301958c5b101a",
   "position": {
     "x": 208,
-    "y": 266,
+    "y": 238,
     "z": 200,
-    "height": 422,
+    "height": 452,
     "width": 522,
     "tabOrder": 200
   },
@@ -91,7 +91,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -313,7 +313,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Chi phí điện / tháng theo Batch (VND) · task sinh: Batch > 8 là ngoại suy'"
+                  "Value": "'Chi phí điện / tháng theo Batch (VND)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

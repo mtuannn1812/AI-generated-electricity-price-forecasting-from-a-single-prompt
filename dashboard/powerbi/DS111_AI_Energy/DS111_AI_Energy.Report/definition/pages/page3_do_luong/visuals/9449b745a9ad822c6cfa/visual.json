@@ -1,11 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "9449b745a9ad822c6cfa",
   "position": {
     "x": 742,
-    "y": 174,
+    "y": 150,
     "z": 200,
-    "height": 254,
+    "height": 362,
     "width": 522,
     "tabOrder": 201
   },
@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "FactByConfig.config_key",
-              "nativeQueryRef": "config_key",
-              "active": true
+              "nativeQueryRef": "config_key"
             }
           ]
         },
@@ -65,7 +64,6 @@
               },
               "queryRef": "_Measures.GPU NVML W",
               "nativeQueryRef": "GPU NVML W",
-              "active": true,
               "displayName": "GPU NVML (W)"
             }
           ]
@@ -319,6 +317,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Lệch cộng CodeCarbon (+10,1 W) giảm dần khi GPU NVML tăng tải (93 cấu hình)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

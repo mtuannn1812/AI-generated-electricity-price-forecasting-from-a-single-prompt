@@ -3,7 +3,7 @@
   "name": "b5aaf65c1fa56809a8a0",
   "position": {
     "x": 14,
-    "y": 302,
+    "y": 254,
     "z": 15,
     "height": 1,
     "width": 164,
@@ -62,9 +62,6 @@
                 }
               }
             }
-          },
-          "selector": {
-            "id": "default"
           }
         }
       ]

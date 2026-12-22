@@ -3,9 +3,9 @@
   "name": "00e8b7c92ca0b6fefc96",
   "position": {
     "x": 475,
-    "y": 76,
+    "y": 64,
     "z": 101,
-    "height": 86,
+    "height": 76,
     "width": 255,
     "tabOrder": 101
   },
@@ -57,32 +57,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Left'"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#257DE0'"
-                    }
-                  }
+                  "Value": "false"
                 }
               }
             }
@@ -105,7 +80,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "19D"
+                  "Value": "18D"
                 }
               }
             },
@@ -167,7 +142,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "10D"
                 }
               }
             },

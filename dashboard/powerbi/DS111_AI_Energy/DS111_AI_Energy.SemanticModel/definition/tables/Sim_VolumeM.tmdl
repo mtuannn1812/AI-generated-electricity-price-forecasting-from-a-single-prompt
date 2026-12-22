@@ -1,14 +1,11 @@
 table Sim_VolumeM
-	lineageTag: 6352b18b-07f7-4f06-b353-338d9955e9cb
 
 	column queries_m
 		dataType: int64
 		formatString: #,0
-		lineageTag: 04c21067-9b4e-42dc-b0fe-9b6a0a29e01a
 		summarizeBy: none
 		sourceColumn: [queries_m]
 
 	partition Sim_VolumeM = calculated
 		mode: import
 		source = DATATABLE ( "queries_m", INTEGER, { {1}, {5}, {10}, {25}, {50}, {100} } )
-

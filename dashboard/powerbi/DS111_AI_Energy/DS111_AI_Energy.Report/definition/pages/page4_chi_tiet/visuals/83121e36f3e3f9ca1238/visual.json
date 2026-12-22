@@ -5,8 +5,8 @@
     "x": 208,
     "y": 8,
     "z": 20,
-    "height": 28,
-    "width": 790,
+    "height": 38,
+    "width": 900,
     "tabOrder": 20
   },
   "visual": {
@@ -22,7 +22,7 @@
                     "value": "Xếp hạng 12 Mô hình AI & Bảng tra cứu 93 Cấu hình đo",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "16px",
+                      "fontSize": "18pt",
                       "color": "#0F243E"
                     }
                   }

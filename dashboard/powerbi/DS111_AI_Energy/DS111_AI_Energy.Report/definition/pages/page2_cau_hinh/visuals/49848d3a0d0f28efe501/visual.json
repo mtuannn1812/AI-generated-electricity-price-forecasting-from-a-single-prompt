@@ -3,9 +3,9 @@
   "name": "49848d3a0d0f28efe501",
   "position": {
     "x": 208,
-    "y": 436,
+    "y": 434,
     "z": 200,
-    "height": 252,
+    "height": 274,
     "width": 522,
     "tabOrder": 202
   },
@@ -362,7 +362,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Input 32 → 128 token: TC/QA tăng 3,6×, task sinh chỉ 1,0–1,1×'"
+                  "Value": "'Tác động của độ dài input lên điện năng tiêu thụ'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

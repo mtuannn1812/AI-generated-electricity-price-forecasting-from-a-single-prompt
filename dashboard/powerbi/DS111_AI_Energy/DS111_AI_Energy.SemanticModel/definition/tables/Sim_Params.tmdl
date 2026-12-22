@@ -1,14 +1,11 @@
 table Sim_Params
-	lineageTag: d4f9f727-4abd-441e-96a8-7671f5480375
 
 	column params_m
 		dataType: double
 		formatString: #,0.00
-		lineageTag: dde4fa7d-b9f5-450b-bc02-684ec20130de
 		summarizeBy: none
 		sourceColumn: [params_m]
 
 	partition Sim_Params = calculated
 		mode: import
 		source = DATATABLE ( "params_m", DOUBLE, { {11.69}, {25.56}, {60.51}, {65.19}, {66.96}, {81.91}, {86.57}, {109.48}, {124.06}, {124.44}, {305.51}, {354.82}, {500.0} } )
-

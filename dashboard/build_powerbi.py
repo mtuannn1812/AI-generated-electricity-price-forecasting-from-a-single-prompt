@@ -9,9 +9,9 @@ Outputs under dashboard/powerbi/:
         clean Model View diagramLayout.json, embedded Base64 CSVs (en-US parsing), and 30+ DAX measures
         including exact native DAX inference of the Bài 5 Poly2 model (diff < 1e-14 vs scikit-learn).
       * Report (PBIR v4.0): 6 executive pages with persistent Corporate Navy Left Navigation Rail
-        (native PageNavigation + ClearAllSlicers buttons, synced slicers), live dynamic DAX subtitles,
-        per-KPI accent bars, combo chart, visual-filtered scaling charts, in-cell data bars,
-        gradient & traffic-light icon conditional formatting, Page 1 Goal / Key Result strip, Page 5 native
+        (native PageNavigation + ClearAllSlicers buttons, synced slicers), Page 1 Goal panel and Key Result
+        cards with target markers, combo chart, visual-filtered scaling charts, in-cell data bars,
+        gradient & traffic-light icon conditional formatting, Page 5 native
         What-If Poly2 Simulator, and Page 6 distribution charts (Python Visuals: histogram + KDE, violin + box).
 """
 
@@ -70,15 +70,16 @@ MODEL_META = {
 NAV_PAGES = [
     ("page1_tong_quan", "1. Tổng quan", "1. Tổng quan"),
     ("page2_cau_hinh", "2. Batch & Độ dài", "2. Batch & Độ dài"),
-    ("page3_do_luong", "3. Đo lường & Bài 5", "3. Đo lường & Bài 5"),
+    ("page3_do_luong", "3. Đo lường & Kiểm chứng", "3. Đo lường & Kiểm chứng"),
     ("page4_chi_tiet", "4. Chi tiết mô hình", "4. Chi tiết mô hình"),
     ("page5_mo_phong", "5. Mô phỏng Poly2", "5. Mô phỏng Poly2"),
-    ("page6_phan_bo", "6. Phân bố (Python)", "6. Phân bố (Python)"),
+    ("page6_phan_bo", "6. Phân bố Điện năng", "6. Phân bố Điện năng"),
 ]
 
 # Ngưỡng Key Result hiển thị ở Trang 1. Đổi ngưỡng ở đây rồi chạy lại script.
 KR_BATCH_MIN = 5.0      # KR1: batch 1 → 8 giảm điện nhóm sinh nội dung ít nhất 5 lần (tức ≥ 80%)
 KR_OUTPUT_MIN = 4.0     # KR2: output 100 → 20 token giảm điện ít nhất 4 lần
+GOAL_CUT_MIN = 1 - 1 / KR_BATCH_MIN  # Goal: giảm ít nhất 80% điện, cùng ngưỡng với KR1 viết theo phần trăm
 KR_PRED_ERR_MAX = 20.0  # KR3: sai số trung vị khi dự đoán mô hình mới đã đo trước 1 cấu hình (%)
 
 # Trang 5: mốc tham số lấy đúng từ 12 mô hình đã đo (không làm tròn), cộng 1 mốc cố ý nằm ngoài vùng đo.
@@ -103,11 +104,22 @@ C_CARD = "#FFFFFF"
 C_BORDER = "#E2E8F0"
 C_TEXT = "#1E293B"
 C_MUTED = "#64748B"
+C_TRACK = "#E5EAF1"      # nền thanh tiến độ
+C_MISS = "#C2410C"       # kết quả chưa tới mục tiêu
 
 
 # =============================================================================
 # LOW-LEVEL PBIR / TMDL HELPERS
 # =============================================================================
+
+# Thanh tiến độ ở Trang 1: measure -> (điểm cuối thanh, mục tiêu, càng cao càng tốt?, màu khi tới mục tiêu)
+BULLETS = {
+    "Goal Da giam": (1.0, GOAL_CUT_MIN, True, "#5FB87A"),
+    "KR1 Batch": (8.0, KR_BATCH_MIN, True, C_GREEN),
+    "KR2 Output": (8.0, KR_OUTPUT_MIN, True, C_GREEN),
+    "KR3 Sai so": (40.0, KR_PRED_ERR_MAX, False, C_GREEN),
+}
+
 
 def vid(seed: str) -> str:
     return hashlib.sha1(seed.encode("utf-8")).hexdigest()[:20]
@@ -491,8 +503,7 @@ def generate_domain_check_dax() -> str:
             f'"{task}", '
             f'IF ( _params >= {pmin} && _params <= {pmax} && _batch >= {bmin} && _batch <= {bmax} '
             f'&& _in_eff >= {imin} && _in_eff <= {imax} && _out_eff >= {omin} && _out_eff <= {omax}, '
-            f'"✓ Hợp lệ trong vùng đo T4 (Sai số TV 15,6% · p90 39,5%)", '
-            f'"⚠ Ngoại suy ngoài vùng đo T4 ({pmin}–{pmax}M, Batch {bmin}–{bmax}, In {imin}–{imax}, Out {omin}–{omax})" )'
+            f'"", "Ngoài vùng đã đo, kết quả chỉ để tham khảo" )'
         )
     switch_body = ",\n\t\t\t\t".join(checks)
     return "\n\t\t\t".join([
@@ -507,7 +518,7 @@ def generate_domain_check_dax() -> str:
         "RETURN",
         "\tSWITCH ( _task,",
         f"\t\t{switch_body},",
-        '\t\t"Chọn tham số để mô phỏng"',
+        '\t\t""',
         "\t)",
     ])
 
@@ -515,6 +526,18 @@ def generate_domain_check_dax() -> str:
 # =============================================================================
 # 3. SEMANTIC MODEL BUILDER (TMDL v4.2 + CLEAN MODEL VIEW DIAGRAM LAYOUT)
 # =============================================================================
+
+def bullet_measures_tmdl() -> str:
+    """Mỗi thanh tiến độ cần phần nền còn lại và màu (xanh khi tới mục tiêu, cam khi chưa)."""
+    out = []
+    for name, (end, target, higher_better, ok_hex) in BULLETS.items():
+        op = ">=" if higher_better else "<="
+        out.append(
+            f"\tmeasure '{name} Nen' = MAX ( 0, {end:g} - [{name}] )\n\t\tisHidden\n\t\tdisplayFolder: 00. Muc tieu (Key Result)\n\n"
+            f"\tmeasure '{name} Mau' = IF ( [{name}] {op} {target:g}, \"{ok_hex}\", \"{C_MISS}\" )\n\t\tisHidden\n\t\tdisplayFolder: 00. Muc tieu (Key Result)\n"
+        )
+    return "\n".join(out)
+
 
 def build_semantic_model(evn_price: float, grid_co2: float) -> None:
     write_json(MODEL_DIR / "definition.pbism", {
@@ -748,6 +771,10 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
 
     # Dedicated _Measures table with 30+ Executive & Native Poly2 DAX Measures
     poly2_current = generate_poly2_dax()
+    bullet_measures = bullet_measures_tmdl()
+    # TMDL: chuỗi mở đầu bằng dấu nháy phải bọc thêm nháy và nhân đôi nháy bên trong
+    quote = lambda f: '"' + f.replace('"', '""') + '"'
+    fmt_times, fmt_error, fmt_cut = quote('"Giảm "0.00" lần"'), quote('"Sai "0.0"%"'), quote('"Giảm "0%')
     poly2_b8 = generate_poly2_dax("8")
     poly2_axis = generate_poly2_dax("SELECTEDVALUE ( Sim_BatchAxis[batch_size], 1 )")
     domain_check = generate_domain_check_dax()
@@ -782,6 +809,18 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
 \t\tformatString: #,0"×"
 \t\tdisplayFolder: 01. KPI Tong quan
 
+\tmeasure 'Truc VND' = 3.2 * MAXX ( ALLSELECTED ( DimTask[task] ), [VND 1M Trung vi] )
+\t\tisHidden
+\t\tdisplayFolder: 01. KPI Tong quan
+
+\tmeasure 'Truc ms tren' = 2.2 * MAXX ( ALLSELECTED ( DimTask[task] ), [ms per Query] )
+\t\tisHidden
+\t\tdisplayFolder: 01. KPI Tong quan
+
+\tmeasure 'Truc ms duoi' = -2.6 * MAXX ( ALLSELECTED ( DimTask[task] ), [ms per Query] )
+\t\tisHidden
+\t\tdisplayFolder: 01. KPI Tong quan
+
 \tmeasure 'ms per Query' = MEDIAN ( FactByConfig[ms_per_query_mean] )
 \t\tformatString: #,0.0 "ms"
 \t\tdisplayFolder: 01. KPI Tong quan
@@ -790,21 +829,23 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
 \t\tformatString: #,0.00 "M"
 \t\tdisplayFolder: 01. KPI Tong quan
 
-\tmeasure 'KR1 Batch' =
-\t\t\tVAR _x = CALCULATE ( [He so giam Batch 1-8], REMOVEFILTERS (), DimTask[is_generative] = 1 )
-\t\t\tRETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= {KR_BATCH_MIN}, "✓ Đạt", "✗ Chưa đạt" ) )
+\tmeasure 'KR1 Batch' = CALCULATE ( [He so giam Batch 1-8], REMOVEFILTERS (), DimTask[is_generative] = 1 )
+\t\tformatString: {fmt_times}
 \t\tdisplayFolder: 00. Muc tieu (Key Result)
 
-\tmeasure 'KR2 Output' =
-\t\t\tVAR _x = CALCULATE ( [Tang Output 20-100], REMOVEFILTERS () )
-\t\t\tRETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.00" ) & "× " & IF ( _x >= {KR_OUTPUT_MIN}, "✓ Đạt", "✗ Chưa đạt" ) )
+\tmeasure 'KR2 Output' = CALCULATE ( [Tang Output 20-100], REMOVEFILTERS () )
+\t\tformatString: {fmt_times}
 \t\tdisplayFolder: 00. Muc tieu (Key Result)
 
-\tmeasure 'KR3 Sai so' =
-\t\t\tVAR _x = CALCULATE ( [Poly2 B Sai TV], REMOVEFILTERS () )
-\t\t\tRETURN IF ( ISBLANK ( _x ), "—", FORMAT ( _x, "0.0" ) & "% " & IF ( _x <= {KR_PRED_ERR_MAX}, "✓ Đạt", "✗ Chưa đạt" ) )
+\tmeasure 'KR3 Sai so' = CALCULATE ( [Poly2 B Sai TV], REMOVEFILTERS () )
+\t\tformatString: {fmt_error}
 \t\tdisplayFolder: 00. Muc tieu (Key Result)
 
+\tmeasure 'Goal Da giam' = IF ( NOT ISBLANK ( [KR1 Batch] ), 1 - DIVIDE ( 1, [KR1 Batch] ) )
+\t\tformatString: {fmt_cut}
+\t\tdisplayFolder: 00. Muc tieu (Key Result)
+
+{bullet_measures}
 \tmeasure 'He so giam Batch 1-8' =
 \t\t\tVAR _pairs =
 \t\t\t    SUMMARIZE ( FactByConfig, FactByConfig[model], FactByConfig[input_len], FactByConfig[output_len] )
@@ -892,13 +933,6 @@ def build_semantic_model(evn_price: float, grid_co2: float) -> None:
 \tmeasure 'Poly2 B Sai TV' = CALCULATE ( AVERAGE ( ModelBenchmark[B_med_pct] ), ModelBenchmark[sort_order] = 4 )
 \t\tformatString: 0.0"%"
 \t\tdisplayFolder: 04. So sanh Luccioni
-
-\tmeasure 'Tom tat bo loc dong' =
-\t\t\t"Đang hiển thị " & FORMAT ( [So cau hinh], "#,0" ) & "/93 cấu hình ("
-\t\t\t& FORMAT ( [So lan do sach], "#,0" ) & " lần đo sạch) · Trung vị "
-\t\t\t& FORMAT ( [Wh Trung vi], "0.00000" ) & " Wh/truy vấn ≈ "
-\t\t\t& FORMAT ( [VND 1M Trung vi], "#,0" ) & " VND / 1M truy vấn"
-\t\tdisplayFolder: 06. Chu thich dong
 
 \tmeasure 'Sim Wh Du doan' =
 \t\t\t{poly2_current}
@@ -1068,6 +1102,7 @@ def vco_card(title: str | None = None, pad: int = 8, radius: int = 8) -> dict:
             "properties": {
                 "show": lit_bool(True),
                 "text": lit_str(title),
+                "titleWrap": lit_bool(True),
                 "fontFamily": lit_str("Segoe UI Semibold"),
                 "fontSize": lit_num(10.5),
                 "fontColor": solid_color(C_NAVY_DARK),
@@ -1076,10 +1111,10 @@ def vco_card(title: str | None = None, pad: int = 8, radius: int = 8) -> dict:
     return vco
 
 
-def make_rect(page_id: str, key: str, x: int, y: int, w: int, h: int, fill_hex: str, z: int = 0, radius: int = 0) -> dict:
+def make_rect(page_id: str, key: str, x: int, y: int, w: int, h: int, fill_hex: str, z: int = 0, radius: int = 0, line_hex: str | None = None) -> dict:
     shape_props = {"tileShape": lit_str("rectangleRounded" if radius > 0 else "rectangle")}
     if radius > 0:
-        shape_props["roundEdge"] = lit_num(radius, "L")
+        shape_props["rectangleRoundedCurve"] = lit_num(radius, "L")
     return {
         "$schema": VISUAL_SCHEMA,
         "name": vid(f"{page_id}_rect_{key}"),
@@ -1089,7 +1124,11 @@ def make_rect(page_id: str, key: str, x: int, y: int, w: int, h: int, fill_hex: 
             "objects": {
                 "shape": [{"properties": shape_props}],
                 "fill": [{"properties": {"fillColor": solid_color(fill_hex), "transparency": lit_num(0)}, "selector": {"id": "default"}}],
-                "outline": [{"properties": {"show": lit_bool(False)}, "selector": {"id": "default"}}],
+                "outline": (
+                    [{"properties": {"show": lit_bool(True)}}, {"properties": {"lineColor": solid_color(line_hex), "weight": lit_num(1)}, "selector": {"id": "default"}}]
+                    if line_hex
+                    else [{"properties": {"show": lit_bool(False)}}]
+                ),
             },
             "visualContainerObjects": {
                 "background": [{"properties": {"show": lit_bool(False)}}],
@@ -1181,7 +1220,7 @@ def make_action_button(
             else [{"properties": {"show": lit_bool(False)}}]
         ),
         "shape": [
-            {"properties": {"tileShape": lit_str("rectangleRounded"), "roundEdge": lit_num(6, "L")}},
+            {"properties": {"tileShape": lit_str("rectangleRounded"), "rectangleRoundedCurve": lit_num(6, "L")}},
             {"properties": {"tileShape": lit_str("rectangleRounded")}, "selector": {"id": "default"}},
         ],
     }
@@ -1217,6 +1256,7 @@ def make_slicer(
     pad: int = 6,
     sync_group: str | None = None,
     z: int = 400,
+    default: str | None = None,
 ) -> dict:
     vis: dict = {
         "visualType": "slicer",
@@ -1237,6 +1277,15 @@ def make_slicer(
         },
         "visualContainerObjects": vco_card(title=None, pad=pad, radius=6),
     }
+    if default is not None:  # giá trị chọn sẵn, viết theo kiểu literal của Power BI: 'chữ', 8L, 1.5D
+        vis["objects"]["general"] = [{"properties": {"filter": {"filter": {
+            "Version": 2,
+            "From": [{"Name": "s", "Entity": entity, "Type": 0}],
+            "Where": [{"Condition": {"In": {
+                "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": col}}],
+                "Values": [[{"Literal": {"Value": default}}]],
+            }}}],
+        }}}}]
     if sync_group:
         vis["syncGroup"] = {
             "groupName": sync_group,
@@ -1251,139 +1300,163 @@ def make_slicer(
     }
 
 
-def make_sidebar_and_header(
-    active_page_id: str,
-    page_title: str,
-    badge_text: str,
-    subtitle_measure: str = "Tom tat bo loc dong",
-    include_global_slicers: bool = True,
-) -> list[dict]:
-    """Build the persistent Corporate Navy Left Navigation Rail + Top White Executive Header + Footer."""
-    vis: list[dict] = [
-        # Full-height Left Navigation Rail (x=0..192)
-        make_rect(active_page_id, "rail_bg", 0, 0, 192, 720, C_RAIL, z=0),
-        make_rect(active_page_id, "rail_accent_top", 14, 62, 44, 3, C_AMBER, z=10),
-        make_textbox(active_page_id, "brand", 14, 14, 168, 46, [
-            {"textRuns": [{"value": "DS111 · AI Energy", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "15px", "color": "#FFFFFF"}}], "horizontalTextAlignment": "left"},
-            {"textRuns": [{"value": "Power BI · GPU Tesla T4", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "10px", "color": "#94A3B8"}}], "horizontalTextAlignment": "left"},
-        ], z=20),
+NO_CHROME = {
+    "title": [{"properties": {"show": lit_bool(False)}}],
+    "dropShadow": [{"properties": {"show": lit_bool(False)}}],
+    "background": [{"properties": {"show": lit_bool(False)}}],
+    "border": [{"properties": {"show": lit_bool(False)}}],
+    "padding": [{"properties": {"top": lit_num(0), "bottom": lit_num(0), "left": lit_num(0), "right": lit_num(0)}}],
+    "visualHeader": [{"properties": {"show": lit_bool(False)}}],
+    "visualTooltip": [{"properties": {"show": lit_bool(False)}}],
+}
+
+
+def run(text: str, size: float, color: str, bold: bool = False) -> dict:
+    font = "Segoe UI Semibold" if bold else "Segoe UI"
+    return {"value": text, "textStyle": {"fontFamily": font, "fontSize": f"{size:g}pt", "color": color}}
+
+
+def para(*runs: dict, align: str = "left") -> dict:
+    return {"textRuns": list(runs), "horizontalTextAlignment": align}
+
+
+def make_value(page_id: str, key: str, measure: str, x: int, y: int, w: int, h: int, size: float, color: str, align: str = "left", bold: bool = True, z: int = 100) -> dict:
+    """Một con số không có khung, đặt trên nền có sẵn."""
+    zero = {f"{side}OuterMargin": lit_num(0, "L") for side in ("top", "bottom", "left", "right")}
+    return {
+        "$schema": VISUAL_SCHEMA,
+        "name": vid(f"{page_id}_val_{key}"),
+        "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
+        "visual": {
+            "visualType": "cardVisual",
+            "query": {"queryState": {"Data": {"projections": [meas_proj("_Measures", measure)]}}},
+            "objects": {
+                "outline": [{"properties": {"show": lit_bool(False)}}],
+                "fillCustom": [{"properties": {"show": lit_bool(False)}}],
+                "cardCalloutArea": [{"properties": {"show": lit_bool(False)}}, {"properties": {"paddingUniform": lit_num(0, "L")}, "selector": {"id": "default"}}],
+                "accentBar": [{"properties": {"show": lit_bool(False)}, "selector": {"id": "default"}}],
+                "label": [{"properties": {"show": lit_bool(False)}, "selector": {"id": "default"}}],
+                "value": [{"properties": {
+                    "fontFamily": lit_str("Segoe UI Semibold" if bold else "Segoe UI"),
+                    "fontSize": lit_num(size), "bold": lit_bool(bold), "fontColor": solid_color(color),
+                    "horizontalAlignment": lit_str(align), "labelDisplayUnits": lit_num(1),
+                }, "selector": {"id": "default"}}],
+                "layout": [{"properties": {**zero, "paddingUniform": lit_num(0, "L"), "backgroundShow": lit_bool(False)}, "selector": {"id": "default"}}],
+                "padding": [{"properties": {f"{side}Margin": lit_num(0, "L") for side in ("top", "bottom", "left", "right")}, "selector": {"id": "default"}}],
+            },
+            "visualContainerObjects": NO_CHROME,
+        },
+    }
+
+
+def make_bullet(page_id: str, key: str, measure: str, x: int, y: int, w: int, h: int, track_hex: str, z: int = 110) -> dict:
+    """Thanh so với mục tiêu: phần kết quả và phần nền còn lại. Vạch mục tiêu đặt chồng lên bằng make_rect."""
+    end = BULLETS[measure][0]
+    color_expr = {"solid": {"color": {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": f"{measure} Mau"}}}}}
+    return {
+        "$schema": VISUAL_SCHEMA,
+        "name": vid(f"{page_id}_bullet_{key}"),
+        "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
+        "visual": {
+            "visualType": "barChart",
+            "query": {"queryState": {"Y": {"projections": [meas_proj("_Measures", measure), meas_proj("_Measures", f"{measure} Nen")]}}},
+            "objects": {
+                "categoryAxis": [{"properties": {"show": lit_bool(False), "innerPadding": lit_num(35, "L")}}],
+                "valueAxis": [{"properties": {"show": lit_bool(False), "start": lit_num(0), "end": lit_num(end), "gridlineShow": lit_bool(False)}}],
+                "labels": [{"properties": {"show": lit_bool(False)}}],
+                "legend": [{"properties": {"show": lit_bool(False)}}],
+                "dataPoint": [
+                    {"properties": {"fill": color_expr}, "selector": {"metadata": f"_Measures.{measure}"}},
+                    {"properties": {"fill": solid_color(track_hex)}, "selector": {"metadata": f"_Measures.{measure} Nen"}},
+                ],
+            },
+            "visualContainerObjects": NO_CHROME,
+        },
+    }
+
+
+def goal_panel(pid: str, x: int, y: int, w: int, h: int) -> list[dict]:
+    """Dải mục tiêu: câu mục tiêu bên trái, kết quả đo và vạch mục tiêu bên phải."""
+    bx, bw = x + w - 440, 420
+    mark = bx + round(bw * GOAL_CUT_MIN)
+    return [
+        make_rect(pid, "goal_bg", x, y, w, h, C_NAVY, z=90, radius=8),
+        make_textbox(pid, "goal_txt", x + 20, y + 6, w - 480, h - 8, [
+            para(run("Mục tiêu (Goal)", 11, "#FDBA5C", bold=True)),
+            para(run(f"Giảm ít nhất {GOAL_CUT_MIN:.0%} điện, chi phí và CO₂", 16, "#FFFFFF", bold=True)),
+            para(run("trên mỗi truy vấn của nhóm sinh nội dung", 16, "#FFFFFF", bold=True)),
+        ], z=95),
+        make_value(pid, "goal", "Goal Da giam", bx - 9, y + 3, 220, 42, 26, "#FFFFFF", z=96),
+        make_textbox(pid, "goal_how", bx + 220, y + 19, bw - 220, 20, [para(run("khi tăng batch từ 1 lên 8", 9.5, "#CBD5E1"), align="right")], z=97),
+        make_bullet(pid, "goal", "Goal Da giam", bx, y + 32, bw, 44, "#3A5680", z=98),
+        make_rect(pid, "goal_line", mark - 1, y + 46, 3, 18, "#FFFFFF", z=99),
+        make_textbox(pid, "goal_mark", mark - 80, y + 65, 160, 18, [para(run(f"Mục tiêu {GOAL_CUT_MIN:.0%}", 9.5, "#FFFFFF"), align="center")], z=100),
     ]
 
-    # 6 Navigation Buttons (y=76..288)
+
+def kr_card(pid: str, key: str, measure: str, title: str, unit_text: str, target_text: str, value_w: int, x: int, y: int, w: int, h: int, z: int) -> list[dict]:
+    """Một Key Result: việc cần làm, kết quả đo, thanh so với mục tiêu."""
+    end, target, _, _ = BULLETS[measure]
+    bx, bw = x + 14, w - 28
+    mark = bx + round(bw * target / end)
+    return [
+        make_rect(pid, f"{key}_bg", x, y, w, h, C_CARD, z=z, radius=8, line_hex=C_BORDER),
+        make_textbox(pid, f"{key}_title", bx, y + 8, bw, 20, [para(run(title, 10.5, C_NAVY_DARK, bold=True))], z=z + 1),
+        make_value(pid, key, measure, bx - 9, y + 26, value_w, 34, 20, C_NAVY_DARK, z=z + 2),
+        make_textbox(pid, f"{key}_unit", bx + value_w - 12, y + 37, bw - value_w + 12, 20, [para(run(unit_text, 9.5, C_MUTED))], z=z + 3),
+        make_bullet(pid, key, measure, bx, y + 48, bw, 44, C_TRACK, z=z + 4),
+        make_rect(pid, f"{key}_line", mark - 1, y + 62, 3, 18, C_NAVY_DARK, z=z + 5),
+        make_textbox(pid, f"{key}_mark", mark - 100, y + 81, 200, 18, [para(run(target_text, 9.5, C_TEXT), align="center")], z=z + 6),
+    ]
+
+
+def metric_strip(pid: str, x: int, y: int, w: int, h: int, metrics: list[tuple[str, str, str]]) -> list[dict]:
+    """Một dải nhiều chỉ số: nhãn bên trái, số bên phải, ngăn bằng vạch mảnh."""
+    cell = (w + 12) // len(metrics)
+    vis = [make_rect(pid, "metric_bg", x, y, w, h, C_CARD, z=124, radius=8, line_hex=C_BORDER)]
+    for i, (key, measure, label) in enumerate(metrics):
+        cx = x + i * cell
+        if i:
+            vis.append(make_rect(pid, f"metric_div_{i}", cx - 6, y + 10, 1, h - 20, C_BORDER, z=125))
+        vis.append(make_textbox(pid, f"metric_{key}", cx + 14, y + 12, 176, 20, [para(run(label, 9.5, C_MUTED))], z=126 + i))
+        vis.append(make_value(pid, key, measure, cx + 186, y + 3, cell - 12 - 200, h - 10, 14, C_NAVY_DARK, align="right", z=130 + i))
+    return vis
+
+
+SOURCE_NOTE = "Nguồn: Nhóm DS111 tự đo trên Google Colab GPU Tesla T4 (CodeCarbon + NVML) · Đối chiếu Luccioni et al. (2024) · Giá điện EVN 2.159,9 VND/kWh · Lưới VN 659,2 gCO₂/kWh"
+
+
+def make_frame(active_page_id: str, page_title: str, slicers: list[dict] | None = None, source_note: bool = False) -> list[dict]:
+    """Khung chung của 6 trang: cột trái (chuyển trang, bộ lọc) và tiêu đề trang."""
+    pid0 = active_page_id
+    vis: list[dict] = [
+        make_rect(pid0, "rail_bg", 0, 0, 192, 720, C_RAIL, z=0),
+        make_rect(pid0, "hdr_white", 192, 0, 1088, 52, "#FFFFFF", z=0),
+        make_rect(pid0, "hdr_rule", 192, 52, 1088, 1, C_BORDER, z=5),
+        make_textbox(pid0, "hdr_title", 208, 8, 900, 38, [para(run(page_title, 18, C_NAVY_DARK, bold=True))], z=20),
+    ]
     for idx, (pid, _, btn_lbl) in enumerate(NAV_PAGES):
-        by = 76 + idx * 36
-        is_act = (pid == active_page_id)
-        vis.append(make_action_button(
-            active_page_id, f"nav_{idx}", btn_lbl,
-            10, by, 172, 32,
-            action_type="PageNavigation", nav_target=pid,
-            is_active=is_act, z=60 + idx,
-        ))
+        by = 14 + idx * 38
+        is_act = pid == pid0
+        vis.append(make_action_button(pid0, f"nav_{idx}", btn_lbl, 10, by, 172, 34, action_type="PageNavigation", nav_target=pid, is_active=is_act, z=60 + idx))
         if is_act:
-            vis.append(make_rect(active_page_id, f"nav_pill_{idx}", 10, by + 5, 4, 22, C_AMBER, z=80, radius=2))
-
-    # Divider under nav buttons
-    vis.append(make_rect(active_page_id, "rail_div", 14, 302, 164, 1, C_RAIL_DIV, z=15))
-
-    if include_global_slicers:
-        # 4 Synced Global Slicers stacked cleanly inside sidebar (y=310..626)
-        vis.extend([
-            make_slicer(active_page_id, "grp", "DimTask", "task_group", "Nhóm task", 10, 310, 172, 74, pad=5, sync_group="DS111_TaskGroup", z=400),
-            make_slicer(active_page_id, "tsk", "DimTask", "task", "Loại task", 10, 388, 172, 74, pad=5, sync_group="DS111_Task", z=401),
-            make_slicer(active_page_id, "bat", "DimBatch", "batch_size", "Batch size", 10, 466, 172, 74, pad=5, sync_group="DS111_Batch", z=402),
-            make_slicer(active_page_id, "arc", "DimModel", "architecture", "Kiến trúc mô hình", 10, 544, 172, 74, pad=5, sync_group="DS111_Arch", z=403),
+            vis.append(make_rect(pid0, f"nav_pill_{idx}", 10, by + 6, 4, 22, C_AMBER, z=80, radius=2))
+    if slicers is None:
+        vis += [
+            make_rect(pid0, "rail_div", 14, 254, 164, 1, C_RAIL_DIV, z=15),
+            make_slicer(pid0, "grp", "DimTask", "task_group", "Nhóm task", 10, 268, 172, 74, pad=5, sync_group="DS111_TaskGroup", z=400),
+            make_slicer(pid0, "tsk", "DimTask", "task", "Loại task", 10, 350, 172, 74, pad=5, sync_group="DS111_Task", z=401),
+            make_slicer(pid0, "bat", "DimBatch", "batch_size", "Batch size", 10, 432, 172, 74, pad=5, sync_group="DS111_Batch", z=402),
+            make_slicer(pid0, "arc", "DimModel", "architecture", "Kiến trúc mô hình", 10, 514, 172, 74, pad=5, sync_group="DS111_Arch", z=403),
             make_action_button(
-                active_page_id, "clear_slicers", "↺  Đặt lại bộ lọc",
-                10, 628, 172, 40,
-                action_type="ClearAllSlicers",
-                fill_default=C_RAIL_BTN, fill_hover=C_AMBER,
-                text_color="#E2E8F0", font_size=9.5, h_align="center",
-                outline_color="#3B5B84", z=410,
+                pid0, "clear_slicers", "↺  Đặt lại bộ lọc", 10, 602, 172, 38, action_type="ClearAllSlicers",
+                fill_default=C_RAIL_BTN, fill_hover=C_AMBER, text_color="#E2E8F0", h_align="center", outline_color="#3B5B84", z=410,
             ),
-        ])
+        ]
     else:
-        # Page 5 Simulator Notes inside Sidebar
-        vis.append(make_rect(active_page_id, "sim_info_bg", 10, 314, 172, 354, C_RAIL_BTN, z=15, radius=8))
-        vis.append(make_textbox(active_page_id, "sim_info_txt", 20, 326, 152, 330, [
-            {"textRuns": [{"value": "MÔ HÌNH DỰ ĐOÁN", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "10px", "color": "#F18F01"}}]},
-            {"textRuns": [{"value": "Đa thức bậc 2 (Poly2) chạy trực tiếp bằng công thức DAX trong Power BI (khớp scikit-learn < 10⁻¹⁴).", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "10px", "color": "#E2E8F0"}}]},
-            {"textRuns": [{"value": " ", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "6px", "color": "#E2E8F0"}}]},
-            {"textRuns": [{"value": "ĐỘ TIN CẬY (BÀI 5)", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "10px", "color": "#F18F01"}}]},
-            {"textRuns": [{"value": "• Cách B cân bằng 12 MH: R² = 0,988 · Sai TV = 15,6%", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "10px", "color": "#CBD5E1"}}]},
-            {"textRuns": [{"value": "• Cách C (chưa đo): Sai TV = 51,3%", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "10px", "color": "#CBD5E1"}}]},
-            {"textRuns": [{"value": " ", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "6px", "color": "#E2E8F0"}}]},
-            {"textRuns": [{"value": "ĐƠN GIÁ QUY ĐỔI VN", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "10px", "color": "#F18F01"}}]},
-            {"textRuns": [{"value": "• EVN: 2.159,9 VND/kWh", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "10px", "color": "#CBD5E1"}}]},
-            {"textRuns": [{"value": "• Lưới VN: 659,2 gCO₂/kWh", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "10px", "color": "#CBD5E1"}}]},
-            {"textRuns": [{"value": "• Mặc định: GPT-2 · Batch 1 · 10M Q/tháng · PUE 1.2", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "10px", "color": "#94A3B8"}}]},
-        ], z=30))
-
-    # Sidebar Footer
-    vis.append(make_textbox(active_page_id, "rail_foot", 14, 686, 164, 24, [
-        {"textRuns": [{"value": "UIT · DS111 · HK1 2026–2027", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "9.5px", "color": "#64748B"}}], "horizontalTextAlignment": "center"},
-    ], z=20))
-
-    # Top White Executive Header Strip (x=192..1280, y=0..64)
-    vis.extend([
-        make_rect(active_page_id, "hdr_white", 192, 0, 1088, 64, "#FFFFFF", z=0),
-        make_rect(active_page_id, "hdr_rule", 192, 64, 1088, 1, C_BORDER, z=5),
-        make_textbox(active_page_id, "hdr_title", 208, 8, 790, 28, [
-            {"textRuns": [{"value": page_title, "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "16px", "color": C_NAVY_DARK}}], "horizontalTextAlignment": "left"},
-        ], z=20),
-        # Live Dynamic DAX Subtitle Card (updates automatically on any slicer filter!)
-        {
-            "$schema": VISUAL_SCHEMA,
-            "name": vid(f"{active_page_id}_dyn_sub"),
-            "position": {"x": 208, "y": 35, "z": 25, "height": 26, "width": 800, "tabOrder": 25},
-            "visual": {
-                "visualType": "cardVisual",
-                "query": {"queryState": {"Data": {"projections": [meas_proj("_Measures", subtitle_measure)]}}},
-                "objects": {
-                    "outline": [{"properties": {"show": lit_bool(False)}, "selector": {"id": "default"}}],
-                    "label": [{"properties": {"show": lit_bool(False)}, "selector": {"id": "default"}}],
-                    "value": [{
-                        "properties": {
-                            "fontFamily": lit_str("Segoe UI"),
-                            "fontSize": lit_num(9.5),
-                            "bold": lit_bool(False),
-                            "fontColor": solid_color(C_MUTED),
-                            "horizontalAlignment": lit_str("left"),
-                        },
-                        "selector": {"id": "default"},
-                    }],
-                    "layout": [{
-                        "properties": {
-                            "topOuterMargin": lit_num(0, "L"), "bottomOuterMargin": lit_num(0, "L"),
-                            "leftOuterMargin": lit_num(0, "L"), "rightOuterMargin": lit_num(0, "L"),
-                            "paddingUniform": lit_num(0, "L"),
-                        },
-                        "selector": {"id": "default"},
-                    }],
-                    "padding": [{
-                        "properties": {
-                            "topMargin": lit_num(0, "L"), "bottomMargin": lit_num(0, "L"),
-                            "leftMargin": lit_num(0, "L"), "rightMargin": lit_num(0, "L"),
-                        },
-                        "selector": {"id": "default"},
-                    }],
-                },
-                "visualContainerObjects": {
-                    "background": [{"properties": {"show": lit_bool(False)}}],
-                    "border": [{"properties": {"show": lit_bool(False)}}],
-                    "padding": [{"properties": {"top": lit_num(0), "bottom": lit_num(0), "left": lit_num(0), "right": lit_num(0)}}],
-                },
-            },
-        },
-        # Right Pill Badge
-        make_rect(active_page_id, "hdr_badge_bg", 1012, 16, 252, 32, "#EFF6FF", z=10, radius=6),
-        make_textbox(active_page_id, "hdr_badge_txt", 1016, 23, 244, 20, [
-            {"textRuns": [{"value": badge_text, "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "9.5px", "color": C_NAVY}}], "horizontalTextAlignment": "center"},
-        ], z=20),
-        # Bottom Subtle Attribution Footer (y=696..716)
-        make_textbox(active_page_id, "foot_attr", 208, 696, 1056, 20, [
-            {"textRuns": [{"value": "Nguồn: Nhóm DS111 tự đo trên Google Colab GPU Tesla T4 (CodeCarbon + NVML) · Đối chiếu Luccioni et al. (2024) · Giá điện EVN 2.159,9 VND/kWh · Lưới VN 659,2 gCO₂/kWh", "textStyle": {"fontFamily": "Segoe UI", "fontSize": "9.5px", "color": C_MUTED}}], "horizontalTextAlignment": "left"},
-        ], z=20),
-    ])
+        vis += slicers
+    if source_note:
+        vis.append(make_textbox(pid0, "foot_attr", 208, 697, 1056, 18, [para(run(SOURCE_NOTE, 7.5, C_MUTED))], z=20))
     return vis
 
 
@@ -1392,15 +1465,14 @@ def make_kpi_card(
     key: str,
     measure_name: str,
     label_text: str,
-    accent_hex: str,
     x: int,
     y: int,
     w: int,
-    h: int = 88,
+    h: int = 76,
     font_size: float = 19,
     z: int = 100,
 ) -> dict:
-    """Single-value modern cardVisual with full-height left accent bar, no inner border, and exact display units."""
+    """Thẻ một con số: nhãn ở trên, giá trị ở dưới, nền trắng."""
     return {
         "$schema": VISUAL_SCHEMA,
         "name": vid(f"{page_id}_kpi_{key}"),
@@ -1410,15 +1482,7 @@ def make_kpi_card(
             "query": {"queryState": {"Data": {"projections": [meas_proj("_Measures", measure_name, display_name=label_text)]}}},
             "objects": {
                 "outline": [{"properties": {"show": lit_bool(False)}, "selector": {"id": "default"}}],
-                "accentBar": [{
-                    "properties": {
-                        "show": lit_bool(True),
-                        "position": lit_str("Left"),
-                        "width": lit_num(4),
-                        "color": solid_color(accent_hex),
-                    },
-                    "selector": {"id": "default"},
-                }],
+                "accentBar": [{"properties": {"show": lit_bool(False)}, "selector": {"id": "default"}}],
                 "value": [{
                     "properties": {
                         "fontFamily": lit_str("Segoe UI Semibold"),
@@ -1434,7 +1498,7 @@ def make_kpi_card(
                         "show": lit_bool(True),
                         "text": lit_str(label_text),
                         "fontFamily": lit_str("Segoe UI"),
-                        "fontSize": lit_num(9.5),
+                        "fontSize": lit_num(10),
                         "fontColor": solid_color(C_MUTED),
                     },
                     "selector": {"id": "default"},
@@ -1488,6 +1552,7 @@ def make_bar_chart(
     single_color: str | None = None,
     series_colors: list[tuple[str, str]] | None = None,
     show_labels: bool = True,
+    show_val_axis: bool = True,
     label_display_units: int | None = None,
     tab: int = 100,
 ) -> dict:
@@ -1511,7 +1576,7 @@ def make_bar_chart(
     if max_margin_factor is not None:
         cat_props["maxMarginFactor"] = lit_num(max_margin_factor, "L")
     val_props: dict = {
-        "show": lit_bool(True),
+        "show": lit_bool(show_val_axis),
         "fontSize": lit_num(8.5),
         "labelColor": solid_color(C_MUTED),
         "gridlineStyle": lit_str("dotted"),
@@ -1554,6 +1619,10 @@ def make_bar_chart(
     }
 
 
+def axis_end(measure: str) -> dict:
+    return {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": measure}}}
+
+
 def make_combo_chart(
     page_id: str,
     key: str,
@@ -1588,9 +1657,12 @@ def make_combo_chart(
                 },
             },
             "objects": {
-                "categoryAxis": [{"properties": {"show": lit_bool(True), "fontSize": lit_num(8.5), "labelColor": solid_color(C_TEXT)}}],
-                "valueAxis": [{"properties": {"show": lit_bool(True), "fontSize": lit_num(8.5), "gridlineStyle": lit_str("dotted"), "gridlineColor": solid_color("#E2E8F0")}}],
-                "y2Axis": [{"properties": {"show": lit_bool(True)}}],
+                "categoryAxis": [{"properties": {"show": lit_bool(True), "fontSize": lit_num(8), "maxMarginFactor": lit_num(45, "L"), "labelColor": solid_color(C_TEXT)}}],
+                # Cột nằm nửa dưới, đường nằm nửa trên để nhãn không đè nhau; đọc bằng nhãn nên ẩn hai trục
+                "valueAxis": [{"properties": {
+                    "show": lit_bool(False), "gridlineShow": lit_bool(False), "start": lit_num(0), "end": axis_end("Truc VND"),
+                    "secShow": lit_bool(False), "secStart": axis_end("Truc ms duoi"), "secEnd": axis_end("Truc ms tren"),
+                }}],
                 "dataPoint": [
                     {"properties": {"defaultColor": solid_color(col_color)}},
                     {"properties": {"fill": solid_color(col_color)}, "selector": {"metadata": col_proj_y["queryRef"]}},
@@ -1600,7 +1672,10 @@ def make_combo_chart(
                     {"properties": {"strokeWidth": lit_num(2.5), "showMarker": lit_bool(True), "markerSize": lit_num(5)}},
                     {"properties": {"strokeColor": solid_color(line_color), "markerColor": solid_color(line_color)}, "selector": {"metadata": line_proj_y2["queryRef"]}},
                 ],
-                "labels": [{"properties": {"show": lit_bool(True), "fontSize": lit_num(8.0), "labelDisplayUnits": lit_num(1)}}],
+                "labels": [
+                    {"properties": {"show": lit_bool(True), "fontSize": lit_num(8.0), "labelDisplayUnits": lit_num(1)}},
+                    {"properties": {"labelPosition": lit_str("Above")}, "selector": {"metadata": line_proj_y2["queryRef"]}},
+                ],
                 "legend": [{"properties": {"show": lit_bool(True), "position": lit_str("Top"), "fontSize": lit_num(8.5), "showTitle": lit_bool(False)}}],
             },
             "visualContainerObjects": vco_card(title, pad=8),
@@ -1882,22 +1957,6 @@ def make_table(
     }
 
 
-def distribution_note() -> str:
-    """Nhận xét cố định ở Trang 6, tính từ 93 cấu hình lúc chạy script."""
-    cfg = pd.read_csv(DATA_PROC / "dataset_by_config.csv")
-    wh = cfg["wh_per_query_mean"]
-    gen = cfg["task"].isin([t[0] for t in TASK_META if t[3] == 1])
-    top_non = wh[~gen].max()
-    spread = wh.groupby(cfg["task"]).agg(lambda v: v.max() / v.min())
-    vn = lambda v, nd: f"{v:.{nd}f}".replace(".", ",").replace("-", "−")
-    return (
-        f"Trên cả {len(cfg)} cấu hình, hai nhóm gần như không chồng nhau: chỉ {int((wh[gen] <= top_non).sum())}/{int(gen.sum())} "
-        f"cấu hình sinh nội dung tốn ít điện hơn mức cao nhất của nhóm không sinh ({vn(top_non, 5)} Wh). "
-        f"Trong cùng một task, cấu hình đắt nhất gấp {spread.min():.0f}–{spread.max():.0f} lần cấu hình rẻ nhất. "
-        f"Dữ liệu gốc lệch phải (skew {vn(wh.skew(), 2)}); sau log10 gần đối xứng ({vn(np.log10(wh).skew(), 2)})."
-    )
-
-
 def make_python_visual(page_id: str, key: str, title: str, x: int, y: int, w: int, h: int, cols: list[tuple[str, str]], script: str, tab: int = 200) -> dict:
     """Python Visual: Power BI truyền các cột vào DataFrame `dataset`, script vẽ bằng matplotlib/seaborn."""
     return {
@@ -2017,35 +2076,24 @@ def build_report() -> None:
     ms_med = meas_proj("_Measures", "ms per Query", "GPU ms / truy vấn")
 
     # -------------------------------------------------------------------------
-    # PAGE 1: 1. Tổng quan (Executive Summary — 4 Accent KPIs + Combo + Data Bars)
+    # PAGE 1: Mục tiêu -> 3 Key Result -> chỉ số -> biểu đồ
     # -------------------------------------------------------------------------
+    pid = "page1_tong_quan"
     p1 = [
-        *make_sidebar_and_header(
-            "page1_tong_quan",
-            "Tổng quan Điện năng & Chi phí Suy luận Mô hình AI",
-            "Tesla T4 · 12 Mô hình · 93 Cấu hình",
-        ),
-        # Goal + 3 Key Result (y=76..142): ngưỡng nằm ở KR_* đầu file, trạng thái tính bằng DAX, không đổi theo bộ lọc
-        make_rect("page1_tong_quan", "goal_bg", 208, 76, 330, 66, C_NAVY, z=90, radius=8),
-        make_textbox("page1_tong_quan", "goal_txt", 222, 83, 304, 54, [
-            {"textRuns": [{"value": "MỤC TIÊU (GOAL)", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "10px", "color": C_AMBER}}], "horizontalTextAlignment": "left"},
-            {"textRuns": [{"value": "Giảm ít nhất 80% điện, chi phí và CO₂ trên mỗi truy vấn của nhóm sinh nội dung", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "12px", "color": "#FFFFFF"}}], "horizontalTextAlignment": "left"},
-        ], z=95),
-        make_kpi_card("page1_tong_quan", "kr1", "KR1 Batch", f"KR1 · Batch 1 → 8 giảm điện ≥ {KR_BATCH_MIN:g}×", C_GREEN, 550, 76, 230, 66, 14, 96),
-        make_kpi_card("page1_tong_quan", "kr2", "KR2 Output", f"KR2 · Output 100 → 20 giảm ≥ {KR_OUTPUT_MIN:g}×", C_GREEN, 792, 76, 230, 66, 14, 97),
-        make_kpi_card("page1_tong_quan", "kr3", "KR3 Sai so", f"KR3 · Sai số dự đoán ≤ {KR_PRED_ERR_MAX:g}%", C_GREEN, 1034, 76, 230, 66, 14, 98),
-
-        # 4 Accent-Bar Hero KPI Cards (x=208..1264, 4 x 255 + 3 x 12 = 1056)
-        make_kpi_card("page1_tong_quan", "wh", "Wh Trung vi", "Trung vị Wh / truy vấn", C_NAVY, 208, 152, 255, 74, 17, 100),
-        make_kpi_card("page1_tong_quan", "vnd", "VND 1M Trung vi", "Chi phí / 1 triệu truy vấn", C_AMBER, 475, 152, 255, 74, 17, 101),
-        make_kpi_card("page1_tong_quan", "co2", "kgCO2 1M Trung vi", "Phát thải / 1 triệu truy vấn", C_TEAL, 742, 152, 255, 74, 17, 102),
-        make_kpi_card("page1_tong_quan", "bat", "He so giam Batch 1-8", "Hệ số giảm Batch 1 → 8", C_BLUE, 1009, 152, 255, 74, 17, 103),
-
-        # Row 1 (y=236, h=222): Left Wh by Task (Log) + Right GPU/RAM/CPU Stacked
+        *make_frame(pid, "Tổng quan Điện năng & Chi phí Suy luận Mô hình AI"),
+        # Goal và Key Result không đổi theo bộ lọc; mức mục tiêu nằm ở GOAL_/KR_ đầu file
+        *goal_panel(pid, 208, 64, 1056, 88),
+        *kr_card(pid, "kr1", "KR1 Batch", "KR1 · Tăng batch từ 1 lên 8", "điện mỗi truy vấn", f"Mục tiêu: ít nhất {KR_BATCH_MIN:g} lần", 200, 208, 160, 344, 104, 102),
+        *kr_card(pid, "kr2", "KR2 Output", "KR2 · Rút output từ 100 xuống 20 token", "điện mỗi truy vấn", f"Mục tiêu: ít nhất {KR_OUTPUT_MIN:g} lần", 200, 564, 160, 344, 104, 109),
+        *kr_card(pid, "kr3", "KR3 Sai so", "KR3 · Dự đoán điện bằng hồi quy đa thức", "so với số đo (trung vị)", f"Mục tiêu: không quá {KR_PRED_ERR_MAX:g}%", 140, 920, 160, 344, 104, 116),
+        *metric_strip(pid, 208, 272, 1056, 44, [
+            ("wh", "Wh Trung vi", "Trung vị Wh / truy vấn"),
+            ("vnd", "VND 1M Trung vi", "Chi phí / 1 triệu truy vấn"),
+            ("co2", "kgCO2 1M Trung vi", "Phát thải / 1 triệu truy vấn"),
+        ]),
         make_bar_chart(
-            "page1_tong_quan", "wh_task",
-            "Hai task sinh tốn điện gấp 27–32× ba task không sinh (trung vị, log)",
-            208, 236, 522, 222,
+            pid, "wh_task", "Điện năng tiêu thụ theo từng tác vụ",
+            208, 324, 522, 200,
             "DimTask", "task", [wh_med],
             visual_type="clusteredBarChart",
             log_y=True, val_start=0.00001,
@@ -2053,17 +2101,16 @@ def build_report() -> None:
             sort_desc_proj=wh_med, single_color=C_NAVY, tab=200,
         ),
         make_bar_chart(
-            "page1_tong_quan", "power_share",
-            "Cơ cấu điện CodeCarbon theo task: GPU ~77%, RAM ~21%, CPU ~2%",
-            742, 236, 522, 222,
+            pid, "power_share", "Cơ cấu điện CodeCarbon theo task",
+            742, 324, 522, 200,
             "DimTask", "task",
             [
                 meas_proj("_Measures", "GPU Share", "GPU %"),
                 meas_proj("_Measures", "RAM Share", "RAM %"),
                 meas_proj("_Measures", "CPU Share", "CPU %"),
             ],
-            visual_type="hundredPercentStackedBarChart",
-            cat_font_size=8.5, inner_padding=10, max_margin_factor=32,
+            visual_type="hundredPercentStackedBarChart", show_val_axis=False,
+            cat_font_size=8.5, max_margin_factor=32,
             series_colors=[
                 ("_Measures.GPU Share", C_NAVY),
                 ("_Measures.RAM Share", "#2E86AB"),
@@ -2071,20 +2118,16 @@ def build_report() -> None:
             ],
             tab=201,
         ),
-
-        # Row 2 (y=468, h=220): Left Combo (VND/1M + Latency ms) + Right Executive Task Summary Table (Data Bars + Gradient!)
         make_combo_chart(
-            "page1_tong_quan", "vnd_latency_combo",
-            "Chi phí / 1M truy vấn (cột, VND) & thời gian GPU / truy vấn (đường)",
-            208, 468, 522, 220,
+            pid, "vnd_latency_combo", "Chi phí / 1M truy vấn (cột, VND) & thời gian GPU / truy vấn (đường)",
+            208, 532, 522, 180,
             "DimTask", "task",
             vnd_med, ms_med,
             col_color=C_AMBER, line_color=C_NAVY, tab=202,
         ),
         make_table(
-            "page1_tong_quan", "task_summary_tbl",
-            "Bảng tổng hợp 5 Task: Điện năng, Chi phí 1M & Hiệu quả Batch 1 → 8",
-            742, 468, 522, 220,
+            pid, "task_summary_tbl", "Bảng tổng hợp 5 Task: Điện năng, Chi phí 1M & Hiệu quả tăng batch",
+            742, 532, 522, 180,
             [
                 col_proj("DimTask", "task", display_name="Task"),
                 col_proj("DimTask", "task_group", display_name="Nhóm"),
@@ -2092,14 +2135,14 @@ def build_report() -> None:
                 meas_proj("_Measures", "VND 1M Trung vi", "VND / 1M"),
                 meas_proj("_Measures", "He so giam Batch 1-8", "Batch 1→8"),
             ],
-            sort_desc_proj=wh_med,
+            sort_desc_proj=meas_proj("_Measures", "He so giam Batch 1-8", "Batch 1→8"),
             show_totals=True,
             data_bars=[("_Measures.Wh Trung vi", "#93C5FD")],
             gradients=[("_Measures.VND 1M Trung vi", "#FFF7ED", "#FDBA74")],
             tab=203,
         ),
     ]
-    write_page(pages_dir, "page1_tong_quan", "1. Tổng quan", p1)
+    write_page(pages_dir, pid, "1. Tổng quan", p1)
 
     # -------------------------------------------------------------------------
     # PAGE 2: 2. Batch & Độ dài (Configuration Drivers + Visual-Filtered Output Scaling!)
@@ -2127,35 +2170,31 @@ def build_report() -> None:
     }
 
     p2 = [
-        *make_sidebar_and_header(
-            "page2_cau_hinh",
-            "Tác động của Batch size, Độ dài Input/Output & Kích thước Mô hình",
-            "Tương tác Yếu tố × Nhóm Task (p = 1,3e-6)",
-        ),
-        make_kpi_card("page2_cau_hinh", "b_gen", "Giam Batch 1-8 Sinh", "Giảm Batch 1 → 8 (Task sinh)", C_NAVY, 208, 76, 255, 86, 19, 100),
-        make_kpi_card("page2_cau_hinh", "b_non", "Giam Batch 1-8 Khong sinh", "Giảm Batch 1 → 8 (Không sinh)", C_BLUE, 475, 76, 255, 86, 19, 101),
-        make_kpi_card("page2_cau_hinh", "out", "Tang Output 20-100", "Tăng điện khi Output 20 → 100", C_AMBER, 742, 76, 255, 86, 19, 102),
-        make_kpi_card("page2_cau_hinh", "ratio", "Bien do Dat Re", "Biên độ Đắt nhất / Rẻ nhất", C_RED, 1009, 76, 255, 86, 19, 103),
+        *make_frame("page2_cau_hinh", "Tác động của Batch size, Độ dài Input/Output & Kích thước Mô hình"),
+        make_kpi_card("page2_cau_hinh", "b_gen", "Giam Batch 1-8 Sinh", "Giảm Batch 1 → 8 (Task sinh)", 208, 64, 255, 76, 18, 100),
+        make_kpi_card("page2_cau_hinh", "b_non", "Giam Batch 1-8 Khong sinh", "Giảm Batch 1 → 8 (Không sinh)", 475, 64, 255, 76, 18, 101),
+        make_kpi_card("page2_cau_hinh", "out", "Tang Output 20-100", "Tăng điện khi Output 20 → 100", 742, 64, 255, 76, 18, 102),
+        make_kpi_card("page2_cau_hinh", "ratio", "Bien do Dat Re", "Biên độ Đắt nhất / Rẻ nhất", 1009, 64, 255, 76, 18, 103),
 
         make_line_chart(
             "page2_cau_hinh", "batch_line",
-            "Batch 1 → 8 giảm mạnh ở task sinh (5,9–6,9×); 8 → 32 bão hoà (~1,1×)",
-            208, 174, 522, 250,
+            "Tác động của giảm batch lên điện năng tiêu thụ",
+            208, 150, 522, 274,
             "DimBatch", "batch_size", "DimTask", "task",
             wh_med, log_y=True, tab=200,
         ),
         # Visual-filtered to output_len > 0 AND broken down by 5 generative models so every slope is crystal clear!
         make_line_chart(
             "page2_cau_hinh", "output_model_line",
-            "Tỉ lệ thuận số token Output (20 → 50 → 100) theo 5 mô hình sinh (lọc Output > 0)",
-            742, 174, 522, 250,
+            "Tác động của tăng token output lên điện năng tiêu thụ",
+            742, 150, 522, 274,
             "FactByConfig", "output_len", "DimModel", "model_short",
             wh_med, log_y=True, filter_config=output_gt_zero_filter, tab=201,
         ),
         make_bar_chart(
             "page2_cau_hinh", "input_bar",
-            "Input 32 → 128 token: TC/QA tăng 3,6×, task sinh chỉ 1,0–1,1×",
-            208, 436, 522, 252,
+            "Tác động của độ dài input lên điện năng tiêu thụ",
+            208, 434, 522, 274,
             "FactByConfig", "input_len", [wh_med],
             visual_type="clusteredColumnChart",
             series_proj=col_proj("DimTask", "task"),
@@ -2163,8 +2202,8 @@ def build_report() -> None:
         ),
         make_scatter_chart(
             "page2_cau_hinh", "params_scatter",
-            "Số tham số (M) vs Wh/truy vấn theo 12 mô hình (ngoại lệ: T5-small)",
-            742, 436, 522, 252,
+            "Tác động của số lượng tham số mô hình lên điện năng tiêu thụ",
+            742, 434, 522, 274,
             "DimModel", "model_short", "DimTask", "task",
             meas_proj("_Measures", "Params M", "Tham số (M)"),
             wh_med, log_x=True, log_y=True,
@@ -2177,20 +2216,16 @@ def build_report() -> None:
     # PAGE 3: 3. Đo lường & Bài 5 (Luccioni, Telemetry Quality & ML Benchmark Gradients)
     # -------------------------------------------------------------------------
     p3 = [
-        *make_sidebar_and_header(
-            "page3_do_luong",
-            "Đối chiếu Luccioni (2024), Chất lượng Phép đo & Kết quả Bài 5",
-            "Spearman 0,80 · CodeCarbon vs NVML r = 0,9997",
-        ),
-        make_kpi_card("page3_do_luong", "cv", "CV Trung vi", "CV % lặp lại (Trung vị)", C_GREEN, 208, 76, 255, 86, 19, 100),
-        make_kpi_card("page3_do_luong", "cc", "Ti so CC NVML", "Tỉ số CodeCarbon / NVML", C_NAVY, 475, 76, 255, 86, 19, 101),
-        make_kpi_card("page3_do_luong", "watt", "GPU NVML W", "Công suất GPU NVML", C_BLUE, 742, 76, 255, 86, 19, 102),
-        make_kpi_card("page3_do_luong", "poly", "Poly2 B Sai TV", "Poly2 Cách B (Sai TV cân bằng)", C_AMBER, 1009, 76, 255, 86, 19, 103),
+        *make_frame("page3_do_luong", "Đối chiếu Luccioni (2024), Chất lượng Phép đo & Kết quả Bài 5", source_note=True),
+        make_kpi_card("page3_do_luong", "cv", "CV Trung vi", "CV % lặp lại (Trung vị)", 208, 64, 255, 76, 18, 100),
+        make_kpi_card("page3_do_luong", "cc", "Ti so CC NVML", "Tỉ số CodeCarbon / NVML", 475, 64, 255, 76, 18, 101),
+        make_kpi_card("page3_do_luong", "watt", "GPU NVML W", "Công suất GPU NVML", 742, 64, 255, 76, 18, 102),
+        make_kpi_card("page3_do_luong", "poly", "Poly2 B Sai TV", "Poly2 Cách B (Sai TV cân bằng)", 1009, 64, 255, 76, 18, 103),
 
         make_bar_chart(
             "page3_do_luong", "luccioni_cmp",
             "Nhóm đo T4 (xanh) thấp hơn Luccioni A100 (cam) 6–36× (kWh/1.000q, log)",
-            208, 174, 522, 254,
+            208, 150, 522, 362,
             "DimTask", "task",
             [
                 meas_proj("_Measures", "T4 kWh 1000q", "Nhóm đo T4"),
@@ -2208,7 +2243,7 @@ def build_report() -> None:
         make_scatter_chart(
             "page3_do_luong", "cc_nvml_scatter",
             "Lệch cộng CodeCarbon (+10,1 W) giảm dần khi GPU NVML tăng tải (93 cấu hình)",
-            742, 174, 522, 254,
+            742, 150, 522, 362,
             "FactByConfig", "config_key", "DimTask", "task",
             meas_proj("_Measures", "GPU NVML W", "GPU NVML (W)"),
             meas_proj("_Measures", "Ti so CC NVML", "CC / NVML"),
@@ -2217,8 +2252,8 @@ def build_report() -> None:
         ),
         make_table(
             "page3_do_luong", "model_bench_tbl",
-            "Bảng so sánh 5 mô hình dự đoán Bài 5 (Cách A, Cách B cân bằng 12 MH, Macro 12 MH/5 Task & Cách C)",
-            208, 440, 1056, 248,
+            "Bảng so sánh 5 mô hình dự đoán",
+            208, 522, 1056, 168,
             [
                 col_proj("ModelBenchmark", "model_name", display_name="Mô hình"),
                 agg_proj("ModelBenchmark", "A_R2", 1, "Average of", "A R²"),
@@ -2231,6 +2266,7 @@ def build_report() -> None:
                 agg_proj("ModelBenchmark", "C_R2", 1, "Average of", "C R²"),
                 agg_proj("ModelBenchmark", "C_med_pct", 1, "Average of", "C Sai TV (%)"),
             ],
+            sort_desc_proj=agg_proj("ModelBenchmark", "B_med_pct", 1, "Average of", "B Sai TV (%)"),
             show_totals=False,
             gradients=[
                 ("Avg(ModelBenchmark.B_R2)", "#FEE2E2", "#BBF7D0"),
@@ -2239,21 +2275,17 @@ def build_report() -> None:
             tab=202,
         ),
     ]
-    write_page(pages_dir, "page3_do_luong", "3. Đo lường & Bài 5", p3)
+    write_page(pages_dir, "page3_do_luong", "3. Đo lường & Kiểm chứng", p3)
 
     # -------------------------------------------------------------------------
     # PAGE 4: 4. Chi tiết mô hình (Full 12-Model Bar + 93-Config Audit Table with Data Bars & Traffic Lights!)
     # -------------------------------------------------------------------------
     p4 = [
-        *make_sidebar_and_header(
-            "page4_chi_tiet",
-            "Xếp hạng 12 Mô hình AI & Bảng tra cứu 93 Cấu hình đo",
-            "Data Bars + Cảnh báo CV % (< 2% · 2–5% · > 5%)",
-        ),
+        *make_frame("page4_chi_tiet", "Xếp hạng 12 Mô hình AI & Bảng tra cứu 93 Cấu hình đo", source_note=True),
         make_bar_chart(
             "page4_chi_tiet", "rank_models",
             "Xếp hạng đầy đủ 12 mô hình AI theo trung vị Wh / truy vấn (thang log)",
-            208, 76, 1056, 344,
+            208, 64, 1056, 340,
             "DimModel", "model_short", [wh_med],
             visual_type="clusteredBarChart",
             log_y=True, val_start=0.00001,
@@ -2262,8 +2294,8 @@ def build_report() -> None:
         ),
         make_table(
             "page4_chi_tiet", "cfg_detail_tbl",
-            "Bảng tra cứu chi tiết 93 cấu hình đo (FactByConfig — Data Bar & Traffic-Light CV %)",
-            208, 430, 1056, 258,
+            "Bảng tra cứu chi tiết 93 cấu hình đo",
+            208, 414, 1056, 276,
             [
                 col_proj("FactByConfig", "model_short", display_name="Mô hình"),
                 col_proj("FactByConfig", "task", display_name="Task"),
@@ -2293,52 +2325,49 @@ def build_report() -> None:
     # -------------------------------------------------------------------------
     # PAGE 5: 5. Mô phỏng Poly2 (100% NATIVE POWER BI WHAT-IF ML PREDICTOR!)
     # -------------------------------------------------------------------------
-    # 7 What-If Dropdown Slicers across x=208..1264 (7 x 144 + 6 x 8 = 1056)
+    # 7 ô chọn, mở sẵn đúng giá trị mặc định trong các measure Sim_*
     p5_slicers = [
-        ("sim_task", "Sim_Task", "task", "1. Loại task"),
-        ("sim_params", "Sim_Params", "params_m", "2. Tham số (M)"),
-        ("sim_batch", "Sim_Batch", "batch_size", "3. Batch size"),
-        ("sim_in", "Sim_InputLen", "input_len", "4. Input token"),
-        ("sim_out", "Sim_OutputLen", "output_len", "5. Output token"),
-        ("sim_vol", "Sim_VolumeM", "queries_m", "6. Triệu Q/tháng"),
-        ("sim_pue", "Sim_PUE", "pue_label", "7. Hệ số PUE"),
+        ("sim_task", "Sim_Task", "task", "1. Loại task", "'text generation'"),
+        ("sim_params", "Sim_Params", "params_m", "2. Tham số (M)", f"{sim_default_params()}D"),
+        ("sim_batch", "Sim_Batch", "batch_size", "3. Batch size", "1L"),
+        ("sim_in", "Sim_InputLen", "input_len", "4. Input token", "128L"),
+        ("sim_out", "Sim_OutputLen", "output_len", "5. Output token", "100L"),
+        ("sim_vol", "Sim_VolumeM", "queries_m", "6. Triệu Q/tháng", "10L"),
+        ("sim_pue", "Sim_PUE", "pue_label", "7. Hệ số PUE", "'1.20 (Cloud tối ưu)'"),
     ]
     p5 = [
-        *make_sidebar_and_header(
-            "page5_mo_phong",
-            "Mô phỏng Dự đoán Điện năng & Chi phí (Poly2 Native DAX)",
-            "What-If Calculator · Không cần HTML",
-            subtitle_measure="Sim Canh bao mien",
-            include_global_slicers=False,
+        *make_frame(
+            "page5_mo_phong", "Mô phỏng Dự đoán Điện năng & Chi phí",
+            slicers=[
+                make_slicer("page5_mo_phong", k, ent, col, lbl, 208 + i * 152, 64, 144, 78, pad=6, z=400 + i, default=dflt)
+                for i, (k, ent, col, lbl, dflt) in enumerate(p5_slicers)
+            ],
+            source_note=True,
         ),
-        *[
-            make_slicer("page5_mo_phong", k, ent, col, lbl, 208 + i * 152, 76, 144, 78, pad=6, z=400 + i)
-            for i, (k, ent, col, lbl) in enumerate(p5_slicers)
-        ],
-        # 4 Prediction Accent-Bar KPI Cards (y=166..254)
-        make_kpi_card("page5_mo_phong", "sim_wh", "Sim Wh Du doan", "Dự đoán Wh / truy vấn (Poly2)", C_NAVY, 208, 166, 255, 88, 18, 100),
-        make_kpi_card("page5_mo_phong", "sim_vnd", "Sim Chi phi Thang VND", "Chi phí điện / tháng (có PUE)", C_AMBER, 475, 166, 255, 88, 17, 101),
-        make_kpi_card("page5_mo_phong", "sim_co2", "Sim CO2 Thang kg", "Phát thải CO₂ / tháng", C_TEAL, 742, 166, 255, 88, 18, 102),
-        make_kpi_card("page5_mo_phong", "sim_sav", "Sim Tiet kiem Batch 8 VND", "Tiết kiệm / tháng nếu Batch = 8", C_GREEN, 1009, 166, 255, 88, 17, 103),
+        # Chỉ hiện chữ khi tham số đang chọn nằm ngoài vùng đã đo
+        make_value("page5_mo_phong", "sim_dom", "Sim Canh bao mien", 844, 14, 420, 26, 10.5, C_MISS, align="right", z=30),
+        make_kpi_card("page5_mo_phong", "sim_wh", "Sim Wh Du doan", "Dự đoán Wh / truy vấn (Poly2)", 208, 152, 255, 76, 17, 100),
+        make_kpi_card("page5_mo_phong", "sim_vnd", "Sim Chi phi Thang VND", "Chi phí điện / tháng (có PUE)", 475, 152, 255, 76, 17, 101),
+        make_kpi_card("page5_mo_phong", "sim_co2", "Sim CO2 Thang kg", "Phát thải CO₂ / tháng", 742, 152, 255, 76, 17, 102),
+        make_kpi_card("page5_mo_phong", "sim_sav", "Sim Tiet kiem Batch 8 VND", "Tiết kiệm / tháng nếu Batch = 8", 1009, 152, 255, 76, 17, 103),
 
-        # Bottom 2 Live Scenario Charts (y=266..688, h=422)
         make_bar_chart(
             "page5_mo_phong", "sim_batch_chart",
-            "Chi phí điện / tháng theo Batch (VND) · task sinh: Batch > 8 là ngoại suy",
-            208, 266, 522, 422,
+            "Chi phí điện / tháng theo Batch (VND)",
+            208, 238, 522, 452,
             "Sim_BatchAxis", "batch_label",
             [meas_proj("_Measures", "Sim Chi phi theo Batch", "Chi phí / tháng (VND)")],
             visual_type="clusteredColumnChart",
-            cat_font_size=9.5, single_color=C_NAVY, label_display_units=1, tab=200,
+            cat_font_size=9.5, single_color=C_NAVY, show_val_axis=False, label_display_units=1, tab=200,
         ),
         make_bar_chart(
             "page5_mo_phong", "sim_pue_chart",
             "Tác động hạ tầng triển khai (PUE): Chi phí điện 1 năm (VND, Poly2 DAX)",
-            742, 266, 522, 422,
+            742, 238, 522, 452,
             "Sim_PUEAxis", "pue_label",
             [meas_proj("_Measures", "Sim Chi phi Nam theo PUE", "Chi phí / năm (VND)")],
             visual_type="clusteredColumnChart",
-            cat_font_size=9.0, single_color=C_AMBER, label_display_units=1, tab=201,
+            cat_font_size=9.0, single_color=C_AMBER, show_val_axis=False, label_display_units=1, tab=201,
         ),
     ]
     write_page(pages_dir, "page5_mo_phong", "5. Mô phỏng Poly2", p5)
@@ -2348,29 +2377,21 @@ def build_report() -> None:
     # -------------------------------------------------------------------------
     py_cols = [("FactByConfig", c) for c in ("config_key", "task", "task_group", "wh_per_query_mean")]
     read = lambda name: (Path(__file__).resolve().parent / "python_visuals" / name).read_text(encoding="utf-8")
+    # Hai hình xếp dọc, dùng chung thang ngang nên so được theo cột
     p6 = [
-        *make_sidebar_and_header(
-            "page6_phan_bo",
-            "Phân bố Điện năng của 93 Cấu hình (Python Visual)",
-            "Python · pandas · matplotlib · seaborn",
-        ),
+        *make_frame("page6_phan_bo", "Phân bố Điện năng của 93 Cấu hình"),
         make_python_visual(
             "page6_phan_bo", "hist_kde",
             "Histogram + KDE: hai nhóm task tách thành hai cụm (trục log)",
-            208, 76, 522, 520, py_cols, read("histogram_kde.py"), tab=200,
+            208, 64, 1056, 306, py_cols, read("histogram_kde.py"), tab=200,
         ),
         make_python_visual(
             "page6_phan_bo", "violin_box",
             "Violin + Box plot theo task: task sinh cao hơn và trải rộng hơn (trục log)",
-            742, 76, 522, 520, py_cols, read("violin_box.py"), tab=201,
+            208, 380, 1056, 328, py_cols, read("violin_box.py"), tab=201,
         ),
-        make_rect("page6_phan_bo", "note_bg", 208, 608, 1056, 80, C_CARD, z=90, radius=8),
-        make_textbox("page6_phan_bo", "note_txt", 224, 618, 1024, 62, [
-            {"textRuns": [{"value": "Cách đọc", "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "12px", "color": C_NAVY_DARK}}], "horizontalTextAlignment": "left"},
-            {"textRuns": [{"value": distribution_note(), "textStyle": {"fontFamily": "Segoe UI", "fontSize": "12px", "color": C_TEXT}}], "horizontalTextAlignment": "left"},
-        ], z=95),
     ]
-    write_page(pages_dir, "page6_phan_bo", "6. Phân bố (Python)", p6)
+    write_page(pages_dir, "page6_phan_bo", "6. Phân bố Điện năng", p6)
 
 
 def main() -> None:

@@ -1,9 +1,7 @@
 table Sim_BatchAxis
-	lineageTag: 06c769fb-7ff5-4876-bb81-5cd63ea17c85
 
 	column batch_label
 		dataType: string
-		lineageTag: e3e3d12a-87dc-4613-9d2b-797ec2637d59
 		summarizeBy: none
 		sourceColumn: [batch_label]
 		sortByColumn: batch_size
@@ -11,11 +9,9 @@ table Sim_BatchAxis
 	column batch_size
 		dataType: int64
 		formatString: 0
-		lineageTag: 17d079b8-ee33-44c7-ae5c-a78d5196e142
 		summarizeBy: none
 		sourceColumn: [batch_size]
 
 	partition Sim_BatchAxis = calculated
 		mode: import
 		source = DATATABLE ( "batch_label", STRING, "batch_size", INTEGER, { {"Batch 1", 1}, {"Batch 4", 4}, {"Batch 8", 8}, {"Batch 16", 16}, {"Batch 32", 32} } )
-

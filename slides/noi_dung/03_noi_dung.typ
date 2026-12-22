@@ -90,7 +90,7 @@
     #box(stroke: 0.6pt + rgb("#cfd6dc"), image("../assets/bc_05_dashboard.png", width: 100%, alt: "Trang tổng quan của dashboard Power BI"))
   ], [
     - *Mục tiêu:* giảm ít nhất 80% điện của nhóm sinh nội dung
-    - *Ba kết quả then chốt* đều đạt: 6,14 lần, 4,75 lần, 15,6%
+    - *Ba kết quả then chốt:* điện giảm 6,14 lần nhờ batch, 4,75 lần nhờ rút output; dự đoán sai 15,6%
     - *Mô phỏng:* chọn tác vụ, số tham số, batch, độ dài, số truy vấn; xem ngay Wh, VND, CO#sub[2]
     #v(8pt)
     #callout[*Demo 5 phút*: lọc theo batch, rồi mở trang mô phỏng.]

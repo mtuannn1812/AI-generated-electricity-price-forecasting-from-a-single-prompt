@@ -1,14 +1,11 @@
 table Sim_OutputLen
-	lineageTag: 0da79996-4cbd-4efb-a4c4-87c26b5670cb
 
 	column output_len
 		dataType: int64
 		formatString: 0
-		lineageTag: a3d0f894-34fb-46da-bc66-11a9c0363592
 		summarizeBy: none
 		sourceColumn: [output_len]
 
 	partition Sim_OutputLen = calculated
 		mode: import
 		source = DATATABLE ( "output_len", INTEGER, { {0}, {20}, {50}, {100}, {150} } )
-

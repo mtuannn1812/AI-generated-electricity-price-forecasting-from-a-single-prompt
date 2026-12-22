@@ -3,9 +3,9 @@
   "name": "05f05d0e471d3176acf2",
   "position": {
     "x": 208,
-    "y": 76,
+    "y": 64,
     "z": 200,
-    "height": 344,
+    "height": 340,
     "width": 1056,
     "tabOrder": 200
   },
@@ -353,6 +353,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Xếp hạng đầy đủ 12 mô hình AI theo trung vị Wh / truy vấn (thang log)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

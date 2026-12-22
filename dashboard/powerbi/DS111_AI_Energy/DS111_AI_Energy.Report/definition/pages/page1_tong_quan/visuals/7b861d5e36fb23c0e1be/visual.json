@@ -1,9 +1,9 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "7b861d5e36fb23c0e1be",
   "position": {
     "x": 10,
-    "y": 310,
+    "y": 268,
     "z": 400,
     "height": 74,
     "width": 172,
@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "DimTask.task_group",
-              "nativeQueryRef": "task_group",
-              "active": true
+              "nativeQueryRef": "task_group"
             }
           ]
         }

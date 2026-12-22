@@ -3,9 +3,9 @@
   "name": "ae55dc0f2d75e95635c7",
   "position": {
     "x": 742,
-    "y": 174,
+    "y": 150,
     "z": 200,
-    "height": 250,
+    "height": 274,
     "width": 522,
     "tabOrder": 201
   },
@@ -329,7 +329,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tỉ lệ thuận số token Output (20 → 50 → 100) theo 5 mô hình sinh (lọc Output > 0)'"
+                  "Value": "'Tác động của tăng token output lên điện năng tiêu thụ'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

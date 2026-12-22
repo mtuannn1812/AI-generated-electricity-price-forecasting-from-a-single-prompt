@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
   "name": "page6_phan_bo",
-  "displayName": "6. Phân bố (Python)",
+  "displayName": "6. Phân bố Điện năng",
   "displayOption": "FitToPage",
   "height": 720,
   "width": 1280,

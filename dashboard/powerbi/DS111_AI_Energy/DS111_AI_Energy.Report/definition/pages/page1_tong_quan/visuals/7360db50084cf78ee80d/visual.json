@@ -3,9 +3,9 @@
   "name": "7360db50084cf78ee80d",
   "position": {
     "x": 208,
-    "y": 236,
+    "y": 324,
     "z": 200,
-    "height": 222,
+    "height": 200,
     "width": 522,
     "tabOrder": 200
   },
@@ -345,7 +345,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Hai task sinh tốn điện gấp 27–32× ba task không sinh (trung vị, log)'"
+                  "Value": "'Điện năng tiêu thụ theo từng tác vụ'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

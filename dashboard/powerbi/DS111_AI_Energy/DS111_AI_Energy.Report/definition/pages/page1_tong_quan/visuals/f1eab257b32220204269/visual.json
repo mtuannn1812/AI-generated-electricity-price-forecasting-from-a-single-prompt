@@ -3,9 +3,9 @@
   "name": "f1eab257b32220204269",
   "position": {
     "x": 742,
-    "y": 468,
+    "y": 532,
     "z": 200,
-    "height": 220,
+    "height": 180,
     "width": 522,
     "tabOrder": 203
   },
@@ -103,7 +103,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Wh Trung vi"
+                "Property": "He so giam Batch 1-8"
               }
             },
             "direction": "Descending"
@@ -504,7 +504,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bảng tổng hợp 5 Task: Điện năng, Chi phí 1M & Hiệu quả Batch 1 → 8'"
+                  "Value": "'Bảng tổng hợp 5 Task: Điện năng, Chi phí 1M & Hiệu quả tăng batch'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

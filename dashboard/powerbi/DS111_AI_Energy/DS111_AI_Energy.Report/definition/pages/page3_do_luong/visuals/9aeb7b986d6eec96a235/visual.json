@@ -3,9 +3,9 @@
   "name": "9aeb7b986d6eec96a235",
   "position": {
     "x": 208,
-    "y": 440,
+    "y": 522,
     "z": 200,
-    "height": 248,
+    "height": 168,
     "width": 1056,
     "tabOrder": 202
   },
@@ -212,6 +212,29 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "ModelBenchmark"
+                      }
+                    },
+                    "Property": "B_med_pct"
+                  }
+                },
+                "Function": 1
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "objects": {
@@ -602,7 +625,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bảng so sánh 5 mô hình dự đoán Bài 5 (Cách A, Cách B cân bằng 12 MH, Macro 12 MH/5 Task & Cách C)'"
+                  "Value": "'Bảng so sánh 5 mô hình dự đoán'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

@@ -3,9 +3,9 @@
   "name": "8ef74cdd82ac9db9d17f",
   "position": {
     "x": 742,
-    "y": 266,
+    "y": 238,
     "z": 200,
-    "height": 422,
+    "height": 452,
     "width": 522,
     "tabOrder": 201
   },
@@ -91,7 +91,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -314,6 +314,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Tác động hạ tầng triển khai (PUE): Chi phí điện 1 năm (VND, Poly2 DAX)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

@@ -1,9 +1,9 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "b90e260086612b7d2a6b",
   "position": {
     "x": 10,
-    "y": 544,
+    "y": 514,
     "z": 403,
     "height": 74,
     "width": 172,
@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "DimModel.architecture",
-              "nativeQueryRef": "architecture",
-              "active": true
+              "nativeQueryRef": "architecture"
             }
           ]
         }

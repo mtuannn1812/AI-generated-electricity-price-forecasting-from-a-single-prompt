@@ -1,11 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "65e2751146697c6c89d6",
   "position": {
     "x": 10,
-    "y": 256,
+    "y": 204,
     "z": 65,
-    "height": 32,
+    "height": 34,
     "width": 172,
     "tabOrder": 65
   },
@@ -29,7 +29,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'6. Phân bố (Python)'"
+                  "Value": "'6. Phân bố Điện năng'"
                 }
               }
             },
@@ -64,6 +64,13 @@
                   "Value": "'left'"
                 }
               }
+            },
+            "leftPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "12L"
+                }
+              }
             }
           },
           "selector": {
@@ -75,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'6. Phân bố (Python)'"
+                  "Value": "'6. Phân bố Điện năng'"
                 }
               }
             },
@@ -108,6 +115,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            },
+            "leftPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "12L"
                 }
               }
             }
@@ -216,7 +230,7 @@
                 }
               }
             },
-            "roundEdge": {
+            "rectangleRoundedCurve": {
               "expr": {
                 "Literal": {
                   "Value": "6L"

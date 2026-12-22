@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "d1034b37326642e23c6d",
   "position": {
-    "x": 222,
-    "y": 83,
+    "x": 228,
+    "y": 70,
     "z": 95,
-    "height": 54,
-    "width": 304,
+    "height": 80,
+    "width": 576,
     "tabOrder": 95
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "MỤC TIÊU (GOAL)",
+                    "value": "Mục tiêu (Goal)",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "10px",
-                      "color": "#F18F01"
+                      "fontSize": "11pt",
+                      "color": "#FDBA5C"
                     }
                   }
                 ],
@@ -32,10 +32,23 @@
               {
                 "textRuns": [
                   {
-                    "value": "Giảm ít nhất 80% điện, chi phí và CO₂ trên mỗi truy vấn của nhóm sinh nội dung",
+                    "value": "Giảm ít nhất 80% điện, chi phí và CO₂",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "12px",
+                      "fontSize": "16pt",
+                      "color": "#FFFFFF"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "trên mỗi truy vấn của nhóm sinh nội dung",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "16pt",
                       "color": "#FFFFFF"
                     }
                   }

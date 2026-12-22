@@ -1,10 +1,8 @@
 table ModelBenchmark
-	lineageTag: c567801e-4c6c-42c0-affc-87ab28006228
 
 	column model_name
 		dataType: string
 		isKey
-		lineageTag: 9949b637-c8f6-4749-ab11-bd898689d55e
 		summarizeBy: none
 		sourceColumn: model_name
 		sortByColumn: sort_order
@@ -12,88 +10,76 @@ table ModelBenchmark
 	column sort_order
 		dataType: int64
 		formatString: 0
-		lineageTag: 321938e5-65b5-4ebb-993c-c00a6d533114
 		summarizeBy: none
 		sourceColumn: sort_order
 
 	column A_R2
 		dataType: double
 		formatString: 0.000
-		lineageTag: b4457ec2-0098-48f9-bf45-b4e008f112ba
 		summarizeBy: none
 		sourceColumn: A_R2
 
 	column A_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 921d0b33-24d8-4706-84c6-bb1f517d144b
 		summarizeBy: none
 		sourceColumn: A_med_pct
 
 	column B_R2
 		dataType: double
 		formatString: 0.000
-		lineageTag: 93f7155a-3e75-4097-981e-75f96964ccf1
 		summarizeBy: none
 		sourceColumn: B_R2
 
 	column B_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 4089a392-6e3a-478d-a103-c24e4725776e
 		summarizeBy: none
 		sourceColumn: B_med_pct
 
 	column B_p90_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: b119a48f-bcf5-4c1d-9269-611bddda2577
 		summarizeBy: none
 		sourceColumn: B_p90_pct
 
 	column B_gop_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 4a6ff1e3-fdd7-4471-8f2d-e593c48484e2
 		summarizeBy: none
 		sourceColumn: B_gop_med_pct
 
 	column B_macro_model_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 37e6288b-cdfe-4fcf-97a9-e943e71dc3c3
 		summarizeBy: none
 		sourceColumn: B_macro_model_pct
 
 	column B_macro_task_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: 4f6f5499-bd2c-47ed-8d9d-615a9b24f808
 		summarizeBy: none
 		sourceColumn: B_macro_task_pct
 
 	column C_R2
 		dataType: double
 		formatString: 0.000
-		lineageTag: 7f1f24a8-b911-473f-b6fd-50dd777d784e
 		summarizeBy: none
 		sourceColumn: C_R2
 
 	column C_med_pct
 		dataType: double
 		formatString: 0.0
-		lineageTag: d1f4d3cd-f07a-481b-93bb-e8066410d3e5
 		summarizeBy: none
 		sourceColumn: C_med_pct
 
 	partition ModelBenchmark = m
 		mode: import
 		source =
-				let
-					Encoded = "bW9kZWxfbmFtZSxzb3J0X29yZGVyLEFfUjIsQV9tZWRfcGN0LEJfUjIsQl9tZWRfcGN0LEJfcDkwX3BjdCxCX2dvcF9tZWRfcGN0LEJfbWFjcm9fbW9kZWxfcGN0LEJfbWFjcm9fdGFza19wY3QsQ19SMixDX21lZF9wY3QNCkR1bW15ICh0cnVuZyBiw6xuaCBjaHVuZyksMSwtMC4wMDk5Mjk1NjU2MDI3NDgsNDE5Ljc2NTI5NDY2Mzc5NDgsLTAuMjc5NDg1NDkxNjA0NjE3NCw3MjAuOTE2MDUyNDc0NzU5MiwyNTEyLjczMTEwNTEyOTAyMSwzNDguMTY4MTkzMTg4MjYwOTQsNjk0LjA2NjQyMjE0NDY3MzUsNjg0LjE0NjE5Mjk0NTgwOSwtMC4xNDk1MDI0Nzk4MjYxLDUxNC4zMzg4MjYwMjk1NjU2DQpDaOG7iSB0YXNrLDIsMC42ODg0ODAyMjQ1OTM2NTk0LDEyNi4wMzI2NzI3NDU3MTc2LDAuNjc5MzM3OTczNDAxMDU0MSwxNDguNDQ1MTIzMDY2MjQ1MDMsNDY4LjA2NTU3MjcyNzkxOTUsMTUxLjY2NTk4Mzk0NjI4MTk4LDE0My45ODYyNjkwODYzMTAyMiwxNDMuODA1ODg0NDkzMDQwMzQsMC42Mzk1MDg0Njg1MzM4NzYyLDE1MC4yNjA3OTM1ODk4NjczDQpI4buTaSBxdXkgdHV54bq/biB0w61uaCBi4buZaSAoYmFzZWxpbmUpLDMsMC45MTI4MzQ4MjU5MjM5MTg0LDUyLjUyNzYwMTIzODA5NjIzLDAuODM2MDk4Nzc0NjEyOTg1OSw4NC4zNDE5MTY2MDY4MTQ0MiwzMDYuOTM2OTUwMDQ1NTQwNCw3Ni40NzA4ODI0MjY0MzA2Myw5NS4wNjQ0Njg4NjE4NjksOTYuOTc0ODI3NTMwNzg3ODYsMC43OTU0MDk4NDk4ODk3NTY4LDk1LjkwMDQxMDQ0MDQ1ODA3DQrEkGEgdGjhu6ljIGLhuq1jIDIgKG3DtCBow6xuaCBjaMOtbmgpLDQsMC45OTIxOTA4MDUxNzE1MTA0LDExLjE5MzE4MTYwNzI4NjM3MSwwLjk4ODQ1MTE4Nzg5MjA0MTYsMTUuNjExMzY4NzUyNjU1OTg0LDM5LjQ1MDM4MDExMzE5MDI4NSwxMS44OTA3MTM0MjMzMjk4MzcsMTYuNDMwODkyNzI1NjAwNzU2LDE2LjE0NDg5MTUyODY0ODcyOCwwLjkzMzAzNzM2MTcxMjgwNDgsNTEuMzI3NTE1NDc0MTg1NzMNClJhbmRvbSBmb3Jlc3QgKMSR4buRaSBjaOG7qW5nKSw1LDAuOTkyNzA0MDY4NTkxNzU2Niw3LjYzNzIwNjM3MDg3MzUwNiwwLjkxMTkxMjkwMDUzODQ4NCw0NC42OTM0MDEzNTUwMzY1NiwxNDEuOTU2NzEzODQyNzMwMSw2MC4wNDI1NzMwMTgwNDg0NSw1Ny41NTY1MTg3OTEwOTQxOCw0MC40NjU4NjQ4NTE5NjMzNiwwLjkwODc4NjEzODgzMTkxMjgsNjEuMzczNjc5NTQyNzY4MTENCg==",
-					Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-					Typed = Table.TransformColumnTypes(Promoted, {{"model_name", type text}, {"sort_order", Int64.Type}, {"A_R2", type number}, {"A_med_pct", type number}, {"B_R2", type number}, {"B_med_pct", type number}, {"B_p90_pct", type number}, {"B_gop_med_pct", type number}, {"B_macro_model_pct", type number}, {"B_macro_task_pct", type number}, {"C_R2", type number}, {"C_med_pct", type number}}, "en-US")
-				in
-					Typed
-
+			let
+				Encoded = "bW9kZWxfbmFtZSxzb3J0X29yZGVyLEFfUjIsQV9tZWRfcGN0LEJfUjIsQl9tZWRfcGN0LEJfcDkwX3BjdCxCX2dvcF9tZWRfcGN0LEJfbWFjcm9fbW9kZWxfcGN0LEJfbWFjcm9fdGFza19wY3QsQ19SMixDX21lZF9wY3QNCkR1bW15ICh0cnVuZyBiw6xuaCBjaHVuZyksMSwtMC4wMDk5Mjk1NjU2MDI3NDgsNDE5Ljc2NTI5NDY2Mzc5NDgsLTAuMjc5NDg1NDkxNjA0NjE3NCw3MjAuOTE2MDUyNDc0NzU5MiwyNTEyLjczMTEwNTEyOTAyMSwzNDguMTY4MTkzMTg4MjYwOTQsNjk0LjA2NjQyMjE0NDY3MzUsNjg0LjE0NjE5Mjk0NTgwOSwtMC4xNDk1MDI0Nzk4MjYxLDUxNC4zMzg4MjYwMjk1NjU2DQpDaOG7iSB0YXNrLDIsMC42ODg0ODAyMjQ1OTM2NTk0LDEyNi4wMzI2NzI3NDU3MTc2LDAuNjc5MzM3OTczNDAxMDU0MSwxNDguNDQ1MTIzMDY2MjQ1MDMsNDY4LjA2NTU3MjcyNzkxOTUsMTUxLjY2NTk4Mzk0NjI4MTk4LDE0My45ODYyNjkwODYzMTAyMiwxNDMuODA1ODg0NDkzMDQwMzQsMC42Mzk1MDg0Njg1MzM4NzYyLDE1MC4yNjA3OTM1ODk4NjczDQpI4buTaSBxdXkgdHV54bq/biB0w61uaCBi4buZaSAoYmFzZWxpbmUpLDMsMC45MTI4MzQ4MjU5MjM5MTg0LDUyLjUyNzYwMTIzODA5NjIzLDAuODM2MDk4Nzc0NjEyOTg1OSw4NC4zNDE5MTY2MDY4MTQ0MiwzMDYuOTM2OTUwMDQ1NTQwNCw3Ni40NzA4ODI0MjY0MzA2Myw5NS4wNjQ0Njg4NjE4NjksOTYuOTc0ODI3NTMwNzg3ODYsMC43OTU0MDk4NDk4ODk3NTY4LDk1LjkwMDQxMDQ0MDQ1ODA3DQrEkGEgdGjhu6ljIGLhuq1jIDIgKG3DtCBow6xuaCBjaMOtbmgpLDQsMC45OTIxOTA4MDUxNzE1MTA0LDExLjE5MzE4MTYwNzI4NjM3MSwwLjk4ODQ1MTE4Nzg5MjA0MTYsMTUuNjExMzY4NzUyNjU1OTg0LDM5LjQ1MDM4MDExMzE5MDI4NSwxMS44OTA3MTM0MjMzMjk4MzcsMTYuNDMwODkyNzI1NjAwNzU2LDE2LjE0NDg5MTUyODY0ODcyOCwwLjkzMzAzNzM2MTcxMjgwNDgsNTEuMzI3NTE1NDc0MTg1NzMNClJhbmRvbSBmb3Jlc3QgKMSR4buRaSBjaOG7qW5nKSw1LDAuOTkyNzA0MDY4NTkxNzU2Niw3LjYzNzIwNjM3MDg3MzUwNiwwLjkxMTkxMjkwMDUzODQ4NCw0NC42OTM0MDEzNTUwMzY1NiwxNDEuOTU2NzEzODQyNzMwMSw2MC4wNDI1NzMwMTgwNDg0NSw1Ny41NTY1MTg3OTEwOTQxOCw0MC40NjU4NjQ4NTE5NjMzNiwwLjkwODc4NjEzODgzMTkxMjgsNjEuMzczNjc5NTQyNzY4MTENCg==",
+				Source = Csv.Document(Binary.FromText(Encoded, BinaryEncoding.Base64), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"model_name", type text}, {"sort_order", Int64.Type}, {"A_R2", type number}, {"A_med_pct", type number}, {"B_R2", type number}, {"B_med_pct", type number}, {"B_p90_pct", type number}, {"B_gop_med_pct", type number}, {"B_macro_model_pct", type number}, {"B_macro_task_pct", type number}, {"C_R2", type number}, {"C_med_pct", type number}}, "en-US")
+			in
+				Typed

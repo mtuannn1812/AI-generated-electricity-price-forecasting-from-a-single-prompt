@@ -8,7 +8,7 @@ df = dataset.dropna(subset=["wh_per_query_mean"]).copy()
 df["x"] = np.log10(df["wh_per_query_mean"])
 mau = {"Không sinh": "#1F3A5F", "Sinh nội dung": "#F18F01"}
 
-fig, ax = plt.subplots(figsize=(7, 6.5))  # khớp tỉ lệ khung 522×520 trên trang
+fig, ax = plt.subplots(figsize=(14.4, 3.65))  # khớp tỉ lệ khung rộng 1056 trên trang
 bins = np.arange(-4.75, -1.24, 0.25)
 for nhom, c in mau.items():
     x = df.loc[df["task_group"] == nhom, "x"]
@@ -30,5 +30,5 @@ sns.despine(ax=ax)
 if not df.empty:
     ax.set_ylim(0, ax.get_ylim()[1] * 1.15)  # chừa chỗ cho chú thích
     ax.legend(frameon=False, loc="upper right", ncols=2)
-plt.tight_layout()
+fig.subplots_adjust(left=0.09, right=0.985, top=0.97, bottom=0.17)  # lề giống nhau để hai hình thẳng trục
 plt.show()

@@ -3,9 +3,9 @@
   "name": "01d7c5617e464dfdab26",
   "position": {
     "x": 208,
-    "y": 174,
+    "y": 150,
     "z": 200,
-    "height": 250,
+    "height": 274,
     "width": 522,
     "tabOrder": 200
   },
@@ -329,7 +329,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Batch 1 → 8 giảm mạnh ở task sinh (5,9–6,9×); 8 → 32 bão hoà (~1,1×)'"
+                  "Value": "'Tác động của giảm batch lên điện năng tiêu thụ'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

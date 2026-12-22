@@ -1,24 +1,23 @@
-relationship FactByConfig_to_DimTask
+relationship 'FactByConfig_to_DimTask'
 	fromColumn: FactByConfig.task
 	toColumn: DimTask.task
 
-relationship FactByConfig_to_DimModel
+relationship 'FactByConfig_to_DimModel'
 	fromColumn: FactByConfig.model
 	toColumn: DimModel.model
 
-relationship FactRuns_to_DimTask
+relationship 'FactRuns_to_DimTask'
 	fromColumn: FactRuns.task
 	toColumn: DimTask.task
 
-relationship FactRuns_to_DimModel
+relationship 'FactRuns_to_DimModel'
 	fromColumn: FactRuns.model
 	toColumn: DimModel.model
 
-relationship FactByConfig_to_DimBatch
+relationship 'FactByConfig_to_DimBatch'
 	fromColumn: FactByConfig.batch_size
 	toColumn: DimBatch.batch_size
 
-relationship FactRuns_to_DimBatch
+relationship 'FactRuns_to_DimBatch'
 	fromColumn: FactRuns.batch_size
 	toColumn: DimBatch.batch_size
-

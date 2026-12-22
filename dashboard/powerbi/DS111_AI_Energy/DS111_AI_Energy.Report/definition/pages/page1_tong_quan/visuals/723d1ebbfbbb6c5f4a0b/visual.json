@@ -3,7 +3,7 @@
   "name": "723d1ebbfbbb6c5f4a0b",
   "position": {
     "x": 10,
-    "y": 81,
+    "y": 20,
     "z": 80,
     "height": 22,
     "width": 4,
@@ -22,7 +22,7 @@
                 }
               }
             },
-            "roundEdge": {
+            "rectangleRoundedCurve": {
               "expr": {
                 "Literal": {
                   "Value": "2L"
@@ -69,9 +69,6 @@
                 }
               }
             }
-          },
-          "selector": {
-            "id": "default"
           }
         }
       ]

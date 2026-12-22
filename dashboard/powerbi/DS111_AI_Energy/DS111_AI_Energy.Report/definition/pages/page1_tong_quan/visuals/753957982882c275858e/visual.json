@@ -3,9 +3,9 @@
   "name": "753957982882c275858e",
   "position": {
     "x": 742,
-    "y": 236,
+    "y": 324,
     "z": 200,
-    "height": 222,
+    "height": 200,
     "width": 522,
     "tabOrder": 201
   },
@@ -112,13 +112,6 @@
                 }
               }
             },
-            "innerPadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "10L"
-                }
-              }
-            },
             "maxMarginFactor": {
               "expr": {
                 "Literal": {
@@ -135,7 +128,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -423,7 +416,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cơ cấu điện CodeCarbon theo task: GPU ~77%, RAM ~21%, CPU ~2%'"
+                  "Value": "'Cơ cấu điện CodeCarbon theo task'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

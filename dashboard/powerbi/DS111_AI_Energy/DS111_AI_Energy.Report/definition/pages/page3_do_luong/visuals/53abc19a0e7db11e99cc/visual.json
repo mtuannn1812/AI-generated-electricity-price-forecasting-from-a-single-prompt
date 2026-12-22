@@ -3,9 +3,9 @@
   "name": "53abc19a0e7db11e99cc",
   "position": {
     "x": 208,
-    "y": 174,
+    "y": 150,
     "z": 200,
-    "height": 254,
+    "height": 362,
     "width": 522,
     "tabOrder": 200
   },
@@ -398,6 +398,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Nhóm đo T4 (xanh) thấp hơn Luccioni A100 (cam) 6–36× (kWh/1.000q, log)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },

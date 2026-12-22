@@ -1,14 +1,11 @@
 table Sim_Batch
-	lineageTag: e3c3d965-d8ac-49aa-9a01-acfc8a3a29e1
 
 	column batch_size
 		dataType: int64
 		formatString: 0
-		lineageTag: 80aee6d9-d107-440a-9fca-924391711a86
 		summarizeBy: none
 		sourceColumn: [batch_size]
 
 	partition Sim_Batch = calculated
 		mode: import
 		source = DATATABLE ( "batch_size", INTEGER, { {1}, {2}, {4}, {8}, {16}, {32} } )
-
