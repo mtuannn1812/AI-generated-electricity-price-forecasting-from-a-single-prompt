@@ -1382,7 +1382,7 @@ def goal_panel(pid: str, x: int, y: int, w: int, h: int) -> list[dict]:
     return [
         make_rect(pid, "goal_bg", x, y, w, h, C_NAVY, z=90, radius=8),
         make_textbox(pid, "goal_txt", x + 20, y + 6, w - 480, h - 8, [
-            para(run("Mục tiêu (Goal)", 11, "#FDBA5C", bold=True)),
+            para(run("Mục tiêu", 11, "#FDBA5C", bold=True)),
             para(run(f"Giảm ít nhất {GOAL_CUT_MIN:.0%} điện, chi phí và CO₂", 16, "#FFFFFF", bold=True)),
             para(run("trên mỗi truy vấn của nhóm sinh nội dung", 16, "#FFFFFF", bold=True)),
         ], z=95),
@@ -2178,7 +2178,7 @@ def build_report() -> None:
 
         make_line_chart(
             "page2_cau_hinh", "batch_line",
-            "Tác động của giảm batch lên điện năng tiêu thụ",
+            "Tác động của batch lên điện năng tiêu thụ",
             208, 150, 522, 274,
             "DimBatch", "batch_size", "DimTask", "task",
             wh_med, log_y=True, tab=200,

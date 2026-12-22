@@ -329,7 +329,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tác động của giảm batch lên điện năng tiêu thụ'"
+                  "Value": "'Tác động của batch lên điện năng tiêu thụ'"
                 }
               }
             },
