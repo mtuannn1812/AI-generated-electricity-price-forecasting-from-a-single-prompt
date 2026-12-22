@@ -1,7 +1,7 @@
 #import "lib.typ": *
 
 #show: presentation.with(
-  title: "Phân tích lượng điện tiêu thụ mỗi tác vụ lệnh với AI",
+  title: "Phân tích và dự đoán điện năng suy luận của mô hình AI bằng hồi quy đa thức",
   author: ("Ngô Minh Tuấn", "Đặng Quang Vinh", "Lê Anh Tiến"),
   keywords: ("DS111", "điện năng suy luận", "hồi quy", "Power BI"),
 )
@@ -9,7 +9,7 @@
 #slide-cover(
   "DS111",
   "Phân tích dữ liệu",
-  [Phân tích lượng điện tiêu thụ mỗi tác vụ lệnh với AI \ để dự đoán giá trị điện bằng mô hình hồi quy],
+  [Phân tích và dự đoán điện năng suy luận \ của mô hình AI bằng hồi quy đa thức],
   [Nhóm 20 \ #v(2pt) #text(size: 15pt, weight: "regular")[Ngô Minh Tuấn - 24521930 \ Đặng Quang Vinh - 24522007 \ Lê Anh Tiến - 24521764]],
   [Trường Đại học Công nghệ Thông tin - ĐHQG TP. HCM],
   "Khoa Khoa học Máy tính",
